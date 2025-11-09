@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: articles-db
+    environment:
+      POSTGRES_DB: ArticlesAppDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - articles-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend/ArticlesApp.API
+      dockerfile: Dockerfile
+    container_name: articles-backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5001
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=ArticlesAppDb;Username=postgres;Password=postgres123
+    ports:
+      - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - articles-network
+    volumes:
+      - ./backend/ArticlesApp.API/wwwroot/uploads:/app/wwwroot/uploads
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: articles-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - articles-network
+
+volumes:
+  postgres_data:
+
+networks:
+  articles-network:
+    driver: bridge

@@ -1,0 +1,131 @@
+using ArticlesApp.API.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace ArticlesApp.API.Data;
+
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+{
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Article> Articles { get; set; }
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Tag> Tags { get; set; }
+    public DbSet<ArticleTag> ArticleTags { get; set; }
+    public DbSet<Comment> Comments { get; set; }
+    public DbSet<Reaction> Reactions { get; set; }
+    public DbSet<Upload> Uploads { get; set; }
+    public DbSet<AuditLog> AuditLogs { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // Article configuration
+        builder.Entity<Article>(entity =>
+        {
+            entity.HasIndex(e => e.Slug).IsUnique();
+            entity.HasIndex(e => e.PublishedAt);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.AuthorId);
+
+            entity.HasOne(e => e.Author)
+                .WithMany(u => u.Articles)
+                .HasForeignKey(e => e.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Category)
+                .WithMany(c => c.Articles)
+                .HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // Category configuration
+        builder.Entity<Category>(entity =>
+        {
+            entity.HasIndex(e => e.Slug).IsUnique();
+        });
+
+        // Tag configuration
+        builder.Entity<Tag>(entity =>
+        {
+            entity.HasIndex(e => e.Slug).IsUnique();
+        });
+
+        // ArticleTag (many-to-many) configuration
+        builder.Entity<ArticleTag>(entity =>
+        {
+            entity.HasKey(at => new { at.ArticleId, at.TagId });
+
+            entity.HasOne(at => at.Article)
+                .WithMany(a => a.ArticleTags)
+                .HasForeignKey(at => at.ArticleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(at => at.Tag)
+                .WithMany(t => t.ArticleTags)
+                .HasForeignKey(at => at.TagId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Comment configuration
+        builder.Entity<Comment>(entity =>
+        {
+            entity.HasIndex(e => e.ArticleId);
+            entity.HasIndex(e => e.CreatedAt);
+
+            entity.HasOne(e => e.Article)
+                .WithMany(a => a.Comments)
+                .HasForeignKey(e => e.ArticleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.User)
+                .WithMany(u => u.Comments)
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Parent)
+                .WithMany(c => c.Replies)
+                .HasForeignKey(e => e.ParentId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Reaction configuration
+        builder.Entity<Reaction>(entity =>
+        {
+            entity.HasIndex(e => new { e.ArticleId, e.UserId }).IsUnique();
+
+            entity.HasOne(e => e.Article)
+                .WithMany(a => a.Reactions)
+                .HasForeignKey(e => e.ArticleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Upload configuration
+        builder.Entity<Upload>(entity =>
+        {
+            entity.HasOne(e => e.Uploader)
+                .WithMany(u => u.Uploads)
+                .HasForeignKey(e => e.UploadedBy)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // AuditLog configuration
+        builder.Entity<AuditLog>(entity =>
+        {
+            entity.HasIndex(e => e.ActorId);
+            entity.HasIndex(e => e.CreatedAt);
+            entity.HasIndex(e => new { e.ResourceType, e.ResourceId });
+        });
+    }
+}

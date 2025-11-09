@@ -1,0 +1,155 @@
+using ArticlesApp.API.Data;
+using ArticlesApp.API.DTOs;
+using ArticlesApp.API.Models;
+using ArticlesApp.API.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+
+namespace ArticlesApp.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize(Policy = "AdminOnly")]
+public class AdminController : ControllerBase
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ApplicationDbContext _context;
+    private readonly IAuditLogService _auditLogService;
+
+    public AdminController(
+        UserManager<ApplicationUser> userManager,
+        ApplicationDbContext context,
+        IAuditLogService auditLogService)
+    {
+        _userManager = userManager;
+        _context = context;
+        _auditLogService = auditLogService;
+    }
+
+    [HttpGet("users")]
+    public async Task<IActionResult> GetUsers([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        var totalCount = await _userManager.Users.CountAsync();
+
+        var users = await _userManager.Users
+            .OrderByDescending(u => u.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        var userResponses = new List<UserResponse>();
+
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            userResponses.Add(new UserResponse
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                DisplayName = user.DisplayName ?? user.Email!,
+                Role = roles.FirstOrDefault() ?? "Reader",
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt,
+                LastLoginAt = user.LastLoginAt
+            });
+        }
+
+        return Ok(new
+        {
+            users = userResponses,
+            totalCount,
+            page,
+            pageSize,
+            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+        });
+    }
+
+    [HttpPut("users/{id}/role")]
+    public async Task<IActionResult> UpdateUserRole(string id, [FromBody] UpdateUserRoleRequest request)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound(new { message = "User not found" });
+        }
+
+        var validRoles = new[] { "Admin", "Author", "Reader" };
+        if (!validRoles.Contains(request.Role))
+        {
+            return BadRequest(new { message = "Invalid role" });
+        }
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+        await _userManager.RemoveFromRolesAsync(user, currentRoles);
+        await _userManager.AddToRoleAsync(user, request.Role);
+
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        await _auditLogService.LogAsync(actorId, "UpdateRole", "User", id, request.Role);
+
+        return Ok(new { message = "User role updated successfully" });
+    }
+
+    [HttpPut("users/{id}/status")]
+    public async Task<IActionResult> UpdateUserStatus(string id, [FromBody] UpdateUserStatusRequest request)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound(new { message = "User not found" });
+        }
+
+        user.IsActive = request.IsActive;
+        await _userManager.UpdateAsync(user);
+
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        await _auditLogService.LogAsync(actorId, "UpdateStatus", "User", id, request.IsActive.ToString());
+
+        return Ok(new { message = "User status updated successfully" });
+    }
+
+    [HttpDelete("users/{id}")]
+    public async Task<IActionResult> DeleteUser(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound(new { message = "User not found" });
+        }
+
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        if (id == actorId)
+        {
+            return BadRequest(new { message = "Cannot delete your own account" });
+        }
+
+        await _userManager.DeleteAsync(user);
+
+        await _auditLogService.LogAsync(actorId, "Delete", "User", id);
+
+        return Ok(new { message = "User deleted successfully" });
+    }
+
+    [HttpGet("audit-logs")]
+    public async Task<IActionResult> GetAuditLogs([FromQuery] int page = 1, [FromQuery] int pageSize = 50)
+    {
+        var totalCount = await _context.AuditLogs.CountAsync();
+
+        var logs = await _context.AuditLogs
+            .OrderByDescending(l => l.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return Ok(new
+        {
+            logs,
+            totalCount,
+            page,
+            pageSize,
+            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+        });
+    }
+}

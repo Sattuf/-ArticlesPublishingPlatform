@@ -1,0 +1,348 @@
+import React, { useState, useEffect } from 'react';
+import analyticsService from '../../services/analyticsService';
+import StatsCard from '../../components/analytics/StatsCard';
+import LineChart from '../../components/analytics/LineChart';
+import { RefreshCw, Download } from 'lucide-react';
+import './AnalyticsDashboard.css';
+
+const AnalyticsDashboard = () => {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [timeRange, setTimeRange] = useState(30);
+  const [refreshing, setRefreshing] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(false);
+
+  useEffect(() => {
+    fetchDashboardStats();
+  }, [timeRange]);
+
+  useEffect(() => {
+    let interval;
+    if (autoRefresh) {
+      interval = setInterval(() => {
+        fetchDashboardStats(true);
+      }, 60000); // تحديث كل دقيقة
+    }
+    return () => clearInterval(interval);
+  }, [autoRefresh, timeRange]);
+
+  const fetchDashboardStats = async (isRefresh = false) => {
+    try {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+      const data = await analyticsService.getDashboardStats(timeRange);
+      setStats(data);
+    } catch (err) {
+      console.error('Error fetching analytics:', err);
+      setError(err.response?.data?.message || 'فشل تحميل الإحصائيات');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const handleExport = () => {
+    if (!stats) return;
+    
+    const dataStr = JSON.stringify(stats, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `analytics-${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (loading) {
+    return (
+      <div className="analytics-loading">
+        <div className="spinner"></div>
+        <p>جاري تحميل الإحصائيات...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="analytics-error">
+        <h2>⚠️ خطأ</h2>
+        <p>{error}</p>
+        <button onClick={fetchDashboardStats} className="retry-btn">
+          إعادة المحاولة
+        </button>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return null;
+  }
+
+  return (
+    <div className="analytics-dashboard">
+      <header className="dashboard-header">
+        <div>
+          <h1>📊 لوحة الإحصائيات</h1>
+          <p className="dashboard-subtitle">
+            نظرة شاملة على أداء المنصة
+          </p>
+        </div>
+        <div className="dashboard-controls">
+          <label className="auto-refresh-toggle">
+            <input
+              type="checkbox"
+              checked={autoRefresh}
+              onChange={(e) => setAutoRefresh(e.target.checked)}
+            />
+            <span>تحديث تلقائي</span>
+          </label>
+          <button
+            onClick={() => fetchDashboardStats(true)}
+            disabled={refreshing}
+            className="refresh-btn"
+            title="تحديث البيانات"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'spinning' : ''}`} />
+          </button>
+          <button
+            onClick={handleExport}
+            className="export-btn"
+            title="تصدير البيانات"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+          <select 
+            value={timeRange} 
+            onChange={(e) => setTimeRange(Number(e.target.value))}
+            className="time-range-select"
+          >
+            <option value={7}>آخر 7 أيام</option>
+            <option value={30}>آخر 30 يوم</option>
+            <option value={90}>آخر 3 أشهر</option>
+          </select>
+        </div>
+      </header>
+
+      {/* Quick Stats Summary */}
+      <div className="quick-summary">
+        <div className="summary-item">
+          <span className="summary-label">آخر تحديث</span>
+          <span className="summary-value">{new Date().toLocaleString('ar-EG')}</span>
+        </div>
+        <div className="summary-item">
+          <span className="summary-label">الفترة الزمنية</span>
+          <span className="summary-value">{timeRange} يوم</span>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="stats-grid">
+        <StatsCard 
+          title="إجمالي المستخدمين"
+          value={stats.totalUsers}
+          icon="👥"
+          color="#3B82F6"
+        />
+        <StatsCard 
+          title="المستخدمين النشطين"
+          value={stats.activeUsers}
+          icon="✨"
+          color="#10B981"
+        />
+        <StatsCard 
+          title="إجمالي المقالات"
+          value={stats.totalArticles}
+          icon="📝"
+          color="#8B5CF6"
+        />
+        <StatsCard 
+          title="المقالات المنشورة"
+          value={stats.publishedArticles}
+          icon="✅"
+          color="#10B981"
+        />
+        <StatsCard 
+          title="إجمالي المشاهدات"
+          value={stats.totalViews}
+          icon="👁️"
+          color="#F59E0B"
+        />
+        <StatsCard 
+          title="إجمالي الإعجابات"
+          value={stats.totalLikes}
+          icon="❤️"
+          color="#EF4444"
+        />
+        <StatsCard 
+          title="إجمالي التعليقات"
+          value={stats.totalComments}
+          icon="💬"
+          color="#06B6D4"
+        />
+        <StatsCard 
+          title="معدل التفاعل"
+          value={`${stats.engagementRate.toFixed(2)}%`}
+          icon="📈"
+          color="#8B5CF6"
+        />
+      </div>
+
+      {/* Growth Charts */}
+      {stats.userGrowthChart && stats.userGrowthChart.length > 0 && (
+        <div className="charts-section">
+          <div className="charts-grid">
+            <LineChart
+              data={stats.userGrowthChart}
+              title="📈 نمو المستخدمين"
+              color="#3B82F6"
+              height={250}
+            />
+            {stats.articleGrowthChart && stats.articleGrowthChart.length > 0 && (
+              <LineChart
+                data={stats.articleGrowthChart}
+                title="📝 نمو المقالات"
+                color="#8B5CF6"
+                height={250}
+              />
+            )}
+          </div>
+          {stats.engagementChart && stats.engagementChart.length > 0 && (
+            <LineChart
+              data={stats.engagementChart}
+              title="💬 التفاعل اليومي (إعجابات + تعليقات)"
+              color="#10B981"
+              height={250}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Article Status Distribution */}
+      {stats.articleStatusDistribution && stats.articleStatusDistribution.length > 0 && (
+        <div className="section">
+          <h2>📊 توزيع حالة المقالات</h2>
+          <div className="status-distribution">
+            {stats.articleStatusDistribution.map((item, index) => (
+              <div key={index} className="status-item">
+                <div className="status-bar" style={{ 
+                  width: `${item.percentage}%`,
+                  backgroundColor: item.color 
+                }}></div>
+                <div className="status-info">
+                  <span className="status-name">{item.name}</span>
+                  <span className="status-value">{item.value} ({item.percentage.toFixed(1)}%)</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Top Authors */}
+      {stats.topAuthors && stats.topAuthors.length > 0 && (
+        <div className="section">
+          <h2>🏆 أفضل الكتّاب</h2>
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>الكاتب</th>
+                  <th>المقالات</th>
+                  <th>المشاهدات</th>
+                  <th>الإعجابات</th>
+                  <th>التعليقات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.topAuthors.map((author, index) => (
+                  <tr key={author.authorId}>
+                    <td>
+                      <div className="author-cell">
+                        <span className="rank">#{index + 1}</span>
+                        <span className="author-name">{author.authorName}</span>
+                      </div>
+                    </td>
+                    <td>{author.articleCount}</td>
+                    <td>{author.totalViews.toLocaleString('ar-EG')}</td>
+                    <td>{author.totalLikes.toLocaleString('ar-EG')}</td>
+                    <td>{author.totalComments.toLocaleString('ar-EG')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Top Articles */}
+      {stats.topArticles && stats.topArticles.length > 0 && (
+        <div className="section">
+          <h2>🔥 أكثر المقالات مشاهدة</h2>
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>العنوان</th>
+                  <th>الكاتب</th>
+                  <th>المشاهدات</th>
+                  <th>الإعجابات</th>
+                  <th>التعليقات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.topArticles.map((article, index) => (
+                  <tr key={article.articleId}>
+                    <td>
+                      <div className="article-cell">
+                        <span className="rank">#{index + 1}</span>
+                        <span className="article-title">{article.title}</span>
+                      </div>
+                    </td>
+                    <td>{article.authorName}</td>
+                    <td>{article.viewCount.toLocaleString('ar-EG')}</td>
+                    <td>{article.likeCount.toLocaleString('ar-EG')}</td>
+                    <td>{article.commentCount.toLocaleString('ar-EG')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* AI Insights */}
+      {stats.insights && stats.insights.length > 0 && (
+        <div className="section">
+          <h2>💡 رؤى ذكية</h2>
+          <div className="insights-grid">
+            {stats.insights.map((insight, index) => (
+              <div key={index} className="insight-card" style={{ borderLeftColor: insight.color }}>
+                <div className="insight-header">
+                  <span className="insight-icon">{insight.icon}</span>
+                  <span className={`insight-type ${insight.type}`}>{insight.type}</span>
+                </div>
+                <h3 className="insight-title">{insight.title}</h3>
+                <p className="insight-description">{insight.description}</p>
+                {insight.actionItems && insight.actionItems.length > 0 && (
+                  <ul className="insight-actions">
+                    {insight.actionItems.map((action, i) => (
+                      <li key={i}>{action}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AnalyticsDashboard;
