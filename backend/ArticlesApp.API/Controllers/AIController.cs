@@ -215,7 +215,7 @@ public class AIController : ControllerBase
     /// توليد ملخص للمقال
     /// </summary>
     [HttpPost("writing/generate-summary")]
-    [Authorize(Roles = "Author,Admin")]
+    [Authorize(Roles = "Reader,Author,Admin")]
     public async Task<ActionResult<string>> GenerateSummary(
         [FromBody] ContentRequest request,
         [FromQuery] int maxLength = 200)

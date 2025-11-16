@@ -1,17 +1,26 @@
 import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, Link } from 'react-router-dom'
-import { login, clearError } from '../../store/slices/authSlice'
+import { login, clearError, resendConfirmationEmail } from '../../store/slices/authSlice'
 import toast from 'react-hot-toast'
-import { LogIn, Mail, Lock, Eye, EyeOff, Shield, CheckCircle } from 'lucide-react'
+import { LogIn, Mail, Lock, Eye, EyeOff, Shield, CheckCircle, Send } from 'lucide-react'
 
 function LoginPage() {
   const [formData, setFormData] = useState({ email: '', password: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(false)
+  const [resendLoading, setResendLoading] = useState(false)
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { loading, error } = useSelector((state) => state.auth)
+  
+  // Check if error is related to email confirmation
+  const isEmailConfirmationError = error && (
+    error.includes('confirm') || 
+    error.includes('تأكيد') || 
+    error.includes('تفعيل') ||
+    error.includes('Please confirm')
+  )
 
   useEffect(() => {
     if (error) {
@@ -26,6 +35,24 @@ function LoginPage() {
     if (login.fulfilled.match(result)) {
       toast.success('تم تسجيل الدخول بنجاح')
       navigate('/dashboard')
+    }
+  }
+
+  const handleResendConfirmation = async () => {
+    if (!formData.email) {
+      toast.error('يرجى إدخال البريد الإلكتروني أولاً')
+      return
+    }
+    setResendLoading(true)
+    try {
+      const result = await dispatch(resendConfirmationEmail(formData.email))
+      if (resendConfirmationEmail.fulfilled.match(result)) {
+        toast.success('تم إرسال رابط تفعيل جديد إلى بريدك الإلكتروني')
+      }
+    } catch (err) {
+      toast.error('فشل إرسال رابط التفعيل')
+    } finally {
+      setResendLoading(false)
     }
   }
 
@@ -49,15 +76,41 @@ function LoginPage() {
 
                     {/* Error Alert */}
                     {error && (
-                      <div className="mb-6 p-4 bg-danger-50 border border-danger-200 rounded-xl flex items-start gap-3">
-                        <div className="text-danger-600 mt-0.5">⚠️</div>
-                        <div className="flex-1 text-danger-800">{error}</div>
-                        <button
-                          onClick={() => dispatch(clearError())}
-                          className="text-danger-400 hover:text-danger-600 transition-colors"
-                        >
-                          ✕
-                        </button>
+                      <div className="mb-6 p-4 bg-danger-50 border border-danger-200 rounded-xl">
+                        <div className="flex items-start gap-3 mb-3">
+                          <div className="text-danger-600 mt-0.5">⚠️</div>
+                          <div className="flex-1 text-danger-800">{error}</div>
+                          <button
+                            onClick={() => dispatch(clearError())}
+                            className="text-danger-400 hover:text-danger-600 transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        {isEmailConfirmationError && (
+                          <div className="mt-3 pt-3 border-t border-danger-200">
+                            <button
+                              onClick={handleResendConfirmation}
+                              disabled={resendLoading || !formData.email}
+                              className="w-full flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                            >
+                              {resendLoading ? (
+                                <>
+                                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                  </svg>
+                                  <span>جاري الإرسال...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Send size={16} />
+                                  <span>إعادة إرسال رابط التفعيل</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
 

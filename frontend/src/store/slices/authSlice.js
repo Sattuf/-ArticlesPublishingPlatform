@@ -27,10 +27,15 @@ export const register = createAsyncThunk(
   'auth/register',
   async (credentials, { rejectWithValue }) => {
     try {
+      console.log('Registering with credentials:', credentials)
       const response = await api.post('/auth/register', credentials)
+      console.log('Registration response:', response.data)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل التسجيل')
+      console.error('Registration error:', error)
+      const errorMessage = error.response?.data?.message || error.message || 'فشل التسجيل'
+      console.error('Error message:', errorMessage)
+      return rejectWithValue(errorMessage)
     }
   }
 )
@@ -43,6 +48,18 @@ export const login = createAsyncThunk(
       return response.data
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'فشل تسجيل الدخول')
+    }
+  }
+)
+
+export const resendConfirmationEmail = createAsyncThunk(
+  'auth/resendConfirmationEmail',
+  async (email, { rejectWithValue }) => {
+    try {
+      const response = await api.post('/auth/resend-confirmation-email', { email })
+      return response.data
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || 'فشل إرسال رابط التفعيل')
     }
   }
 )
@@ -75,16 +92,7 @@ const authSlice = createSlice({
       })
       .addCase(register.fulfilled, (state, action) => {
         state.loading = false
-        state.token = action.payload.token
-        state.user = {
-          userId: action.payload.userId,
-          email: action.payload.email,
-          displayName: action.payload.displayName,
-          role: action.payload.role,
-        }
-        localStorage.setItem('token', action.payload.token)
-        localStorage.setItem('user', JSON.stringify(state.user))
-        api.defaults.headers.common['Authorization'] = `Bearer ${action.payload.token}`
+        state.error = null
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false
@@ -103,12 +111,27 @@ const authSlice = createSlice({
           email: action.payload.email,
           displayName: action.payload.displayName,
           role: action.payload.role,
+          profilePictureUrl: action.payload.profilePictureUrl,
+          bio: action.payload.bio,
         }
         localStorage.setItem('token', action.payload.token)
         localStorage.setItem('user', JSON.stringify(state.user))
         api.defaults.headers.common['Authorization'] = `Bearer ${action.payload.token}`
       })
       .addCase(login.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload
+      })
+      // Resend Confirmation Email
+      .addCase(resendConfirmationEmail.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(resendConfirmationEmail.fulfilled, (state) => {
+        state.loading = false
+        state.error = null
+      })
+      .addCase(resendConfirmationEmail.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload
       })

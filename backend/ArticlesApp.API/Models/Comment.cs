@@ -13,7 +13,7 @@ public class Comment
     public string UserId { get; set; } = string.Empty;
 
     [Required]
-    [MaxLength(2000)]
+    [MaxLength(500)]
     public string Content { get; set; } = string.Empty;
 
     public int? ParentId { get; set; }

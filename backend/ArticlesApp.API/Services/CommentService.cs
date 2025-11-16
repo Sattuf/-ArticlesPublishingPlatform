@@ -15,12 +15,18 @@ public class CommentService : ICommentService
     }
 
     public async Task<(bool Success, string? Error, CommentResponse? Comment)> CreateCommentAsync(
-        int articleId, CreateCommentRequest request, string userId)
+        int articleId, CreateCommentRequest request, string userId, bool isAdmin)
     {
         var article = await _context.Articles.FindAsync(articleId);
         if (article == null)
         {
             return (false, "Article not found", null);
+        }
+
+        // التحقق من أن المستخدم هو كاتب المقال أو مدير
+        if (article.AuthorId != userId && !isAdmin)
+        {
+            return (false, "Only the article author or admin can comment", null);
         }
 
         if (request.ParentId.HasValue)

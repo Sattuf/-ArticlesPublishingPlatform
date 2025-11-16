@@ -1,23 +1,42 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { fetchArticles } from '../store/slices/articlesSlice'
-import { Eye, MessageCircle, Heart, Calendar, TrendingUp, User, ArrowLeft, PenTool, Mail } from 'lucide-react'
+import { Eye, MessageCircle, Heart, Calendar, TrendingUp, User, ArrowLeft } from 'lucide-react'
 import ArticleCardStats from '../components/Article/ArticleCardStats'
+import SmartSearchBar from '../components/AI/SmartSearchBar'
+import api from '../services/api'
 
 function HomePage() {
   const dispatch = useDispatch()
   const { articles, loading } = useSelector((state) => state.articles)
   const { user } = useSelector((state) => state.auth)
+  const [stats, setStats] = useState({
+    totalArticles: 0,
+    totalAuthors: 0,
+    totalReaders: 0,
+    totalComments: 0
+  })
 
   useEffect(() => {
-    dispatch(fetchArticles({ status: 2 })) // Published only
+    dispatch(fetchArticles({ status: 2, pageSize: 100 })) // Published only - limit to 100 articles
+    fetchPlatformStats()
   }, [dispatch])
+
+  const fetchPlatformStats = async () => {
+    try {
+      const response = await api.get('/stats/platform')
+      setStats(response.data)
+    } catch (error) {
+      console.error('Error fetching platform stats:', error)
+    }
+  }
 
   // Debug: Log articles data
   useEffect(() => {
     if (articles.length > 0) {
       console.log('Articles data:', articles[0])
+      console.log('Article slug:', articles[0].slug)
       console.log('Reactions count:', articles[0].reactionsCount)
     }
   }, [articles])
@@ -36,17 +55,23 @@ function HomePage() {
   return (
     <div className="space-y-16">
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary-50 via-white to-accent-50 -mt-8 pt-16 pb-20 px-4">
+      <section className="bg-primary-50 -mt-8 pt-16 pb-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
             مرحباً بك في{' '}
-            <span className="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+            <span className="text-primary-700">
               منصة المقالات
             </span>
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
             اقرأ أحدث المقالات والمحتوى المميز من كتّاب متميزين. انضم إلى مجتمعنا وابدأ رحلتك في عالم الكتابة
           </p>
+          
+          {/* Smart Search Bar */}
+          <div className="mb-8 max-w-2xl mx-auto">
+            <SmartSearchBar />
+          </div>
+
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link
               to="/register"
@@ -70,70 +95,30 @@ function HomePage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-primary-600 mb-2">
-              {articles.length}+
+              {stats.totalArticles.toLocaleString('en-US')}
             </div>
             <div className="text-gray-600 font-medium">مقال منشور</div>
           </div>
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-success-600 mb-2">
-              50+
+              {stats.totalAuthors.toLocaleString('en-US')}
             </div>
             <div className="text-gray-600 font-medium">كاتب نشط</div>
           </div>
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-accent-600 mb-2">
-              10K+
+              {stats.totalReaders.toLocaleString('en-US')}
             </div>
-            <div className="text-gray-600 font-medium">قارئ</div>
+            <div className="text-gray-600 font-medium">مستخدم</div>
           </div>
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-warning-600 mb-2">
-              500+
+              {stats.totalComments.toLocaleString('en-US')}
             </div>
             <div className="text-gray-600 font-medium">تعليق</div>
           </div>
         </div>
       </section>
-
-      {/* Become Author Banner - Only for Readers */}
-      {user && user.role === 'Reader' && (
-        <section className="max-w-7xl mx-auto px-4">
-          <div className="bg-gradient-to-br from-accent-500 to-primary-600 rounded-3xl p-8 md:p-12 shadow-large">
-            <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8">
-              {/* Icon */}
-              <div className="flex-shrink-0">
-                <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                  <PenTool className="text-white" size={40} />
-                </div>
-              </div>
-              
-              {/* Content */}
-              <div className="flex-1 text-center md:text-right text-white">
-                <h3 className="text-2xl md:text-3xl font-bold mb-3">
-                  هل أنت مهتم بالكتابة؟
-                </h3>
-                <p className="text-lg text-white/90 mb-1">
-                  انضم إلى فريق الكتّاب لدينا وشارك معرفتك مع الآلاف من القراء
-                </p>
-                <p className="text-white/80">
-                  قدّم طلبك للإدارة وسنقوم بمراجعته في أقرب وقت
-                </p>
-              </div>
-              
-              {/* Button */}
-              <div className="flex-shrink-0">
-                <a
-                  href="mailto:admin@articles-platform.com?subject=طلب الترقية إلى كاتب&body=مرحباً،%0D%0A%0D%0Aأرغب في التقدم بطلب للترقية من قارئ إلى كاتب.%0D%0A%0D%0Aالاسم: [اسمك]%0D%0Aالبريد الإلكتروني: [بريدك]%0D%0A%0D%0Aنبذة عني:%0D%0A[اكتب نبذة مختصرة عنك وعن اهتماماتك في الكتابة]%0D%0A%0D%0Aالمواضيع التي أرغب في الكتابة عنها:%0D%0A[اذكر المواضيع]%0D%0A%0D%0Aشكراً لكم"
-                  className="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-gray-50 font-bold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200"
-                >
-                  <Mail size={22} />
-                  <span>تقديم طلب الترقية</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Articles Section */}
       <section className="max-w-7xl mx-auto px-4" id="articles">
@@ -155,7 +140,13 @@ function HomePage() {
             {articles.map((article) => (
               <Link
                 key={article.id}
-                to={`/article/${article.slug}`}
+                to={article.slug ? `/article/${article.slug}` : '#'}
+                onClick={(e) => {
+                  if (!article.slug) {
+                    e.preventDefault();
+                    console.error('Article missing slug:', article);
+                  }
+                }}
                 className="group bg-white rounded-2xl shadow-soft hover:shadow-large transition-all duration-300 overflow-hidden transform hover:-translate-y-1"
               >
                 {/* Article Image */}
@@ -236,26 +227,47 @@ function HomePage() {
             ))}
           </div>
         )}
+
+        {/* Search Hint */}
+        {articles.length > 0 && (
+          <div className="text-center py-8 bg-primary-50 rounded-2xl border border-primary-100">
+            <p className="text-gray-700 text-lg mb-2">
+              تبحث عن المزيد من المقالات؟
+            </p>
+            <p className="text-gray-600">
+              استخدم <span className="font-semibold text-primary-600">البحث الذكي</span> أعلى الصفحة أو تصفح المقالات حسب <span className="font-semibold text-primary-600">التصنيفات والتاغات</span>
+            </p>
+          </div>
+        )}
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-gradient-to-br from-primary-600 to-accent-600 py-16 px-4 rounded-3xl mx-4">
-        <div className="max-w-4xl mx-auto text-center text-white">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            هل أنت مستعد لمشاركة أفكارك؟
-          </h2>
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-            انضم إلى آلاف الكتّاب واب دأ في نشر مقالاتك اليوم
-          </p>
-          <Link
-            to="/register"
-            className="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-gray-50 font-semibold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
-          >
-            <span>ابدأ الكتابة الآن</span>
-            <ArrowLeft size={20} />
-          </Link>
-        </div>
-      </section>
+      {/* CTA Section - Only for non-logged-in users and Readers */}
+      {(!user || user.role === 'Reader') && (
+        <section className="bg-primary-600 py-8 px-4 rounded-2xl mx-4 mt-12">
+          <div className="max-w-3xl mx-auto text-center text-white">
+            <h2 className="text-xl md:text-2xl font-bold mb-2">
+              هل أنت مهتم بالكتابة؟
+            </h2>
+            <p className="text-sm md:text-base text-white/90 mb-2">
+              انضم إلى فريق الكتّاب لدينا وشارك معرفتك مع الآلاف من القراء
+            </p>
+            <p className="text-xs md:text-sm text-white/80 mb-6">
+              قدّم طلبك للإدارة وسنقوم بمراجعته في أقرب وقت
+            </p>
+            <Link
+              to={user ? "#" : "/register"}
+              onClick={user ? (e) => {
+                e.preventDefault();
+                window.location.href = "mailto:sattufmuhammedhayr@gmail.com?subject=طلب الترقية إلى كاتب&body=مرحباً،%0D%0A%0D%0Aأرغب في التقدم بطلب للترقية من قارئ إلى كاتب.%0D%0A%0D%0Aالاسم: [اسمك]%0D%0Aالبريد الإلكتروني: [بريدك]%0D%0A%0D%0Aنبذة عني:%0D%0A[اكتب نبذة مختصرة عنك وعن اهتماماتك في الكتابة]%0D%0A%0D%0Aالمواضيع التي أرغب في الكتابة عنها:%0D%0A[اذكر المواضيع]%0D%0A%0D%0Aشكراً لكم";
+              } : undefined}
+              className="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-gray-50 font-semibold px-6 py-2.5 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 text-sm"
+            >
+              <span>{user ? 'تقديم طلب الترقية' : 'ابدأ الكتابة الآن'}</span>
+              <ArrowLeft size={16} />
+            </Link>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

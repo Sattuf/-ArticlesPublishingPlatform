@@ -1,19 +1,57 @@
+using ArticlesApp.API.Configuration;
 using ArticlesApp.API.Data;
+using ArticlesApp.API.HealthChecks;
 using ArticlesApp.API.Models;
 using ArticlesApp.API.Services;
 using ArticlesApp.API.Services.AI;
+using ArticlesApp.API.Services.AI.Providers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using System.Text.Json;
+using System.Linq;
+using System.IO;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+
+// Load .env from repo root to populate environment variables (e.g., GEMINI_API_KEY)
+try
+{
+    var currentDir = Directory.GetCurrentDirectory();
+    // Try project dir, solution root, and its parent
+    var candidates = new[]
+    {
+        Path.Combine(currentDir, ".env"),
+        Path.GetFullPath(Path.Combine(currentDir, "..", "..", ".env")),
+        Path.GetFullPath(Path.Combine(currentDir, "..", ".env"))
+    };
+    var envPath = candidates.FirstOrDefault(File.Exists);
+    if (envPath is not null)
+    {
+        foreach (var line in File.ReadAllLines(envPath))
+        {
+            var trimmed = line.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith("#")) continue;
+            var idx = trimmed.IndexOf('=');
+            if (idx <= 0) continue;
+            var key = trimmed.Substring(0, idx).Trim();
+            var value = trimmed.Substring(idx + 1).Trim().Trim('"');
+            if (!string.IsNullOrWhiteSpace(key))
+            {
+                Environment.SetEnvironmentVariable(key, value);
+            }
+        }
+    }
+}
+catch { /* ignore .env loading errors */ }
 
 // Swagger configuration with JWT support
 builder.Services.AddSwaggerGen(options =>
@@ -64,11 +102,19 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireUppercase = true;
     options.Password.RequireLowercase = true;
     options.User.RequireUniqueEmail = true;
+    
+    // Email confirmation requirement
+    options.SignIn.RequireConfirmedEmail = true;
+    
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     options.Lockout.MaxFailedAccessAttempts = 5;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
+
+// Email configuration
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 // JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
@@ -104,6 +150,29 @@ builder.Services.AddAuthorization(options =>
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(Program));
 
+// Configuration Settings
+builder.Services.Configure<AISettings>(builder.Configuration.GetSection("AISettings"));
+builder.Services.PostConfigure<AISettings>(settings =>
+{
+    // Allow using plain GEMINI_API_KEY from environment if AISettings:GeminiApiKey is not set
+    var envKey = string.IsNullOrWhiteSpace(settings.GeminiApiKey)
+        ? Environment.GetEnvironmentVariable("GEMINI_API_KEY")
+        : settings.GeminiApiKey;
+    if (!string.IsNullOrWhiteSpace(envKey))
+    {
+        settings.GeminiApiKey = envKey;
+        if (string.IsNullOrWhiteSpace(settings.DefaultProvider) ||
+            string.Equals(settings.DefaultProvider, "OpenAI", StringComparison.OrdinalIgnoreCase))
+        {
+            settings.DefaultProvider = "Gemini";
+        }
+    }
+});
+
+// Health Checks
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "db", "sql" });
+
 // Application services
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -111,6 +180,11 @@ builder.Services.AddScoped<IArticleService, ArticleService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IUploadService, UploadService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+
+// AI Provider Factory and Providers
+builder.Services.AddScoped<AIProviderFactory>();
+builder.Services.AddScoped<LocalSummarizationProvider>();
+builder.Services.AddScoped<GeminiSummarizationProvider>();
 
 // AI Services - Existing
 builder.Services.AddScoped<IAISearchService, AISearchService>();
@@ -159,6 +233,38 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles(); // For serving uploaded files
+
+// Health Check Endpoints
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        var result = JsonSerializer.Serialize(new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(e => new
+            {
+                name = e.Key,
+                status = e.Value.Status.ToString(),
+                description = e.Value.Description,
+                duration = e.Value.Duration.ToString()
+            }),
+            totalDuration = report.TotalDuration.ToString()
+        });
+        await context.Response.WriteAsync(result);
+    }
+});
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
 
 app.MapControllers();
 

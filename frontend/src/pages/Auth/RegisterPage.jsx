@@ -19,17 +19,30 @@ function RegisterPage() {
 
   useEffect(() => {
     if (error) {
-      toast.error(error)
+      console.log('Displaying error:', error)
+      toast.error(error, {
+        duration: 5000,
+        position: 'top-center',
+      })
       dispatch(clearError())
     }
   }, [error, dispatch])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    console.log('Sending registration data:', formData)
+    const email = formData.email.trim().toLowerCase()
+    if (!email.endsWith('@gmail.com')) {
+      toast.error('التسجيل متاح حالياً لعناوين Gmail فقط')
+      return
+    }
     const result = await dispatch(register(formData))
+    console.log('Registration result:', result)
     if (register.fulfilled.match(result)) {
-      toast.success('تم إنشاء الحساب بنجاح')
-      navigate('/dashboard')
+      toast.success('تم إنشاء الحساب بنجاح، يرجى التحقق من بريدك الإلكتروني لتفعيل الحساب قبل تسجيل الدخول')
+      navigate('/login')
+    } else if (register.rejected.match(result)) {
+      console.error('Registration failed:', result.payload)
     }
   }
 
@@ -170,6 +183,8 @@ function RegisterPage() {
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                         required
                         minLength={8}
+                        pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                        title="يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، حرف كبير، حرف صغير، رقم، ورمز خاص"
                       />
                       <button
                         type="button"
@@ -179,7 +194,9 @@ function RegisterPage() {
                         {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                       </button>
                     </div>
-                    <p className="mt-1.5 text-xs text-gray-500">يجب أن تكون 8 أحرف على الأقل</p>
+                    <p className="mt-1.5 text-xs text-gray-500">
+                      يجب أن تحتوي على: 8 أحرف على الأقل، حرف كبير، حرف صغير، رقم، ورمز خاص (@$!%*?&)
+                    </p>
                   </div>
 
                   {/* Terms Checkbox */}

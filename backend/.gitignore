@@ -41,9 +41,6 @@ wwwroot/uploads/*
 !wwwroot/uploads/.gitkeep
 
 # Environment files
-appsettings.json
-appsettings.Development.json
-appsettings.Production.json
 *.env
 
 # Rider

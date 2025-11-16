@@ -95,6 +95,7 @@ public class AuthorInfo
     public string Email { get; set; } = string.Empty;
     public string? ProfilePictureUrl { get; set; }
     public string? Bio { get; set; }
+    public DateTime? PromotedToAuthorAt { get; set; }
 }
 
 public class CategoryInfo

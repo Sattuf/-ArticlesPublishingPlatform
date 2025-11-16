@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
-import { Users, Shield } from 'lucide-react'
+import { Users, Shield, Mail, CheckCircle, Send, Trash2 } from 'lucide-react'
 
 function AdminUsersPage() {
   const [users, setUsers] = useState([])
@@ -42,6 +42,45 @@ function AdminUsersPage() {
     }
   }
 
+  const handleConfirmEmail = async (userId) => {
+    try {
+      await api.post(`/admin/users/${userId}/confirm-email`)
+      toast.success('تم تأكيد البريد الإلكتروني بنجاح')
+      fetchUsers()
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'فشل تأكيد البريد الإلكتروني')
+    }
+  }
+
+  const handleResendConfirmation = async (userId) => {
+    try {
+      await api.post(`/admin/users/${userId}/resend-confirmation`)
+      toast.success('تم إرسال بريد التأكيد بنجاح')
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'فشل إرسال بريد التأكيد')
+    }
+  }
+
+  const handleDeleteUser = async (userId, userEmail) => {
+    // تأكيد قبل الحذف
+    const confirmed = window.confirm(
+      `هل أنت متأكد من حذف الحساب نهائياً؟\n\nالبريد الإلكتروني: ${userEmail}\n\n⚠️ تحذير: لا يمكن التراجع عن هذا الإجراء!`
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    try {
+      await api.delete(`/admin/users/${userId}`)
+      toast.success('تم حذف الحساب بنجاح')
+      fetchUsers()
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 'فشل حذف الحساب'
+      toast.error(errorMessage)
+    }
+  }
+
   if (loading) {
     return <div className="text-center py-12">جاري التحميل...</div>
   }
@@ -61,6 +100,7 @@ function AdminUsersPage() {
               <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">البريد</th>
               <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">الدور</th>
               <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">الحالة</th>
+              <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">البريد مؤكد</th>
               <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">إجراءات</th>
             </tr>
           </thead>
@@ -92,16 +132,67 @@ function AdminUsersPage() {
                   </span>
                 </td>
                 <td className="px-6 py-4">
-                  <button
-                    onClick={() => handleStatusToggle(user.id, user.isActive)}
-                    className={`px-3 py-1 rounded text-sm ${
-                      user.isActive
-                        ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                        : 'bg-green-100 text-green-700 hover:bg-green-200'
+                  <span
+                    className={`px-2 py-1 rounded-full text-xs flex items-center gap-1 w-fit ${
+                      user.emailConfirmed
+                        ? 'bg-green-200 text-green-800'
+                        : 'bg-yellow-200 text-yellow-800'
                     }`}
                   >
-                    {user.isActive ? 'تعطيل' : 'تفعيل'}
-                  </button>
+                    {user.emailConfirmed ? (
+                      <>
+                        <CheckCircle size={14} />
+                        <span>مؤكد</span>
+                      </>
+                    ) : (
+                      <>
+                        <Mail size={14} />
+                        <span>غير مؤكد</span>
+                      </>
+                    )}
+                  </span>
+                </td>
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      onClick={() => handleStatusToggle(user.id, user.isActive)}
+                      className={`px-3 py-1 rounded text-sm ${
+                        user.isActive
+                          ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                          : 'bg-green-100 text-green-700 hover:bg-green-200'
+                      }`}
+                    >
+                      {user.isActive ? 'تعطيل' : 'تفعيل'}
+                    </button>
+                    {!user.emailConfirmed && (
+                      <>
+                        <button
+                          onClick={() => handleConfirmEmail(user.id)}
+                          className="px-3 py-1 rounded text-sm bg-blue-100 text-blue-700 hover:bg-blue-200 flex items-center gap-1"
+                          title="تأكيد البريد يدوياً"
+                        >
+                          <CheckCircle size={14} />
+                          <span>تأكيد</span>
+                        </button>
+                        <button
+                          onClick={() => handleResendConfirmation(user.id)}
+                          className="px-3 py-1 rounded text-sm bg-purple-100 text-purple-700 hover:bg-purple-200 flex items-center gap-1"
+                          title="إعادة إرسال بريد التأكيد"
+                        >
+                          <Send size={14} />
+                          <span>إعادة إرسال</span>
+                        </button>
+                      </>
+                    )}
+                    <button
+                      onClick={() => handleDeleteUser(user.id, user.email)}
+                      className="px-3 py-1 rounded text-sm bg-red-600 text-white hover:bg-red-700 flex items-center gap-1 transition-colors"
+                      title="حذف الحساب نهائياً"
+                    >
+                      <Trash2 size={14} />
+                      <span>حذف</span>
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

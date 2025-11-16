@@ -25,7 +25,7 @@ public class AuthController : ControllerBase
             return BadRequest(new { message = error });
         }
 
-        return Ok(response);
+        return Ok(new { message = "Registration successful. Please check your email to confirm your account." });
     }
 
     [HttpPost("login")]
@@ -65,5 +65,31 @@ public class AuthController : ControllerBase
         }
 
         return Ok(new { message = "Password reset successfully" });
+    }
+
+    [HttpPost("confirm-email")]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request)
+    {
+        var (success, error) = await _authService.ConfirmEmailAsync(request);
+
+        if (!success)
+        {
+            return BadRequest(new { message = error });
+        }
+
+        return Ok(new { message = "Email confirmed successfully" });
+    }
+
+    [HttpPost("resend-confirmation-email")]
+    public async Task<IActionResult> ResendConfirmationEmail([FromBody] ForgotPasswordRequest request)
+    {
+        var (success, error) = await _authService.ResendConfirmationEmailAsync(request.Email);
+
+        if (!success)
+        {
+            return BadRequest(new { message = error });
+        }
+
+        return Ok(new { message = "Confirmation email sent if account exists and is not confirmed" });
     }
 }

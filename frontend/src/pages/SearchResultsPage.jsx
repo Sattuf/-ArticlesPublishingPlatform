@@ -85,7 +85,7 @@ const SearchResultsPage = () => {
             {results.results.map((article) => (
               <Link
                 key={article.id}
-                to={`/articles/${article.slug}`}
+                to={`/article/${article.slug}`}
                 className="block bg-white rounded-2xl shadow-soft hover:shadow-medium transition-all duration-300 p-6 group"
               >
                 {/* Title */}

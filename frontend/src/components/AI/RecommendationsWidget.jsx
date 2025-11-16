@@ -111,7 +111,7 @@ const RecommendationsWidget = ({ type = 'personalized', articleId = null, count 
         {articles.map((article) => (
           <Link
             key={article.id}
-            to={`/articles/${article.slug}`}
+            to={`/article/${article.slug}`}
             className="block group"
           >
             <div className="p-4 rounded-xl hover:bg-gray-50 transition-colors border border-transparent hover:border-primary-200">
@@ -141,18 +141,6 @@ const RecommendationsWidget = ({ type = 'personalized', articleId = null, count 
           </Link>
         ))}
       </div>
-
-      {/* View More Link */}
-      {type === 'trending' && (
-        <div className="mt-4 text-center">
-          <Link
-            to="/trending"
-            className="text-primary-600 hover:text-primary-700 font-medium text-sm"
-          >
-            عرض المزيد ←
-          </Link>
-        </div>
-      )}
     </div>
   );
 };

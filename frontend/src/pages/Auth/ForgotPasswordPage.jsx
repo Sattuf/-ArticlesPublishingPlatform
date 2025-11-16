@@ -154,9 +154,16 @@ function ForgotPasswordPage() {
         <div className="text-center mt-6 text-white/90">
           <p className="text-sm">
             هل تحتاج مساعدة؟{' '}
-            <a href="mailto:support@articles-platform.com" className="underline hover:text-white transition-colors">
+            <a 
+              href="mailto:sattufmuhammedhayr@gmail.com" 
+              className="underline hover:text-white transition-colors"
+            >
               تواصل معنا
             </a>
+            {' '}أو{' '}
+            <Link to="/login" className="underline hover:text-white transition-colors">
+              العودة لتسجيل الدخول
+            </Link>
           </p>
         </div>
       </div>

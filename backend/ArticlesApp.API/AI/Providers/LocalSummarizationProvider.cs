@@ -1,21 +1,25 @@
 using ArticlesApp.API.DTOs;
+using ArticlesApp.API.Services.AI.Abstractions;
 using System.Text.RegularExpressions;
 
-namespace ArticlesApp.API.Services.AI;
+namespace ArticlesApp.API.Services.AI.Providers;
 
 /// <summary>
-/// خدمة التلخيص التلقائي - نسخة مجانية باستخدام TextRank
+/// مزود محلي للتلخيص باستخدام خوارزمية TextRank (بدون API خارجي)
 /// </summary>
-public class SummarizationService : ISummarizationService
+public class LocalSummarizationProvider : ISummarizationProvider
 {
-    private readonly ILogger<SummarizationService> _logger;
+    private readonly ILogger<LocalSummarizationProvider> _logger;
 
-    public SummarizationService(ILogger<SummarizationService> logger)
+    public string ProviderName => "Local TextRank";
+    public bool IsAvailable => true;
+
+    public LocalSummarizationProvider(ILogger<LocalSummarizationProvider> logger)
     {
         _logger = logger;
     }
 
-    public async Task<SummaryDto> GenerateSummaryAsync(string content, int maxSentences = 3)
+    public async Task<SummaryDto> GenerateSummaryAsync(string content, int maxSentences = 3, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -24,7 +28,6 @@ public class SummarizationService : ISummarizationService
                 OriginalWordCount = CountWords(content)
             };
 
-            // تقسيم إلى جمل
             var sentences = SplitIntoSentences(content);
 
             if (sentences.Count <= maxSentences)
@@ -36,15 +39,13 @@ public class SummarizationService : ISummarizationService
                 return summary;
             }
 
-            // حساب أهمية كل جملة باستخدام TextRank
             var sentenceScores = CalculateSentenceScores(sentences);
 
-            // اختيار أهم الجمل
             var topSentenceIndices = sentenceScores
                 .OrderByDescending(s => s.Value)
                 .Take(maxSentences)
                 .Select(s => s.Key)
-                .OrderBy(i => i) // ترتيب حسب الظهور الأصلي
+                .OrderBy(i => i)
                 .ToList();
 
             var selectedSentences = topSentenceIndices
@@ -62,8 +63,7 @@ public class SummarizationService : ISummarizationService
                 _ => "طويل"
             };
 
-            // استخراج النقاط الرئيسية
-            summary.KeyPoints = await ExtractKeyPointsAsync(content, maxSentences);
+            summary.KeyPoints = await ExtractKeyPointsAsync(content, maxSentences, cancellationToken);
 
             return summary;
         }
@@ -74,7 +74,7 @@ public class SummarizationService : ISummarizationService
         }
     }
 
-    public async Task<List<string>> ExtractKeyPointsAsync(string content, int maxPoints = 5)
+    public async Task<List<string>> ExtractKeyPointsAsync(string content, int maxPoints = 5, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -97,7 +97,7 @@ public class SummarizationService : ISummarizationService
         }
     }
 
-    public async Task<string> GenerateShortSummaryAsync(string content, int maxWords = 50)
+    public async Task<string> GenerateShortSummaryAsync(string content, int maxWords = 50, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -107,7 +107,6 @@ public class SummarizationService : ISummarizationService
             var summary = string.Empty;
             var wordCount = 0;
 
-            // اختيار الجمل حسب الأهمية حتى نصل للحد الأقصى
             foreach (var sentenceIndex in scores.OrderByDescending(s => s.Value).Select(s => s.Key))
             {
                 var sentence = sentences[sentenceIndex];
@@ -124,7 +123,6 @@ public class SummarizationService : ISummarizationService
                 }
             }
 
-            // إذا لم نجد جمل كافية، نأخذ الجملة الأولى
             if (string.IsNullOrEmpty(summary) && sentences.Any())
             {
                 var firstSentence = sentences[0];
@@ -147,13 +145,20 @@ public class SummarizationService : ISummarizationService
         if (string.IsNullOrWhiteSpace(text))
             return new List<string>();
 
-        // إزالة HTML tags
+        // إزالة الوسوم ثم تطبيع المسافات
         text = Regex.Replace(text, @"<[^>]+>", " ");
+        text = Regex.Replace(text, @"\s+", " ").Trim();
 
-        // تقسيم إلى جمل
-        var sentences = Regex.Split(text, @"[.!?]+")
-            .Select(s => s.Trim())
-            .Where(s => s.Length > 20) // تجاهل الجمل القصيرة جداً
+        // تقسيم إلى جمل مع الاحتفاظ بعلامات الوقف النهائية.
+        // نتجنب استخدام الفاصلة العربية '،' كفاصل للجمل لأنها تقطع المعنى.
+        // علامات انتهاء الجملة: . ! ؟ (\u061F) … (\u2026) و ؟ و ! و .
+        var pattern = @"[^\.\!\?\u061F\u2026]+[\.\!\?\u061F\u2026]+|[^\.\!\?\u061F\u2026]+$";
+        var matches = Regex.Matches(text, pattern);
+
+        var sentences = matches
+            .Select(m => m.Value.Trim())
+            // تقليل حد الطول قليلاً لتفادي استبعاد الجمل الصحيحة القصيرة
+            .Where(s => s.Length >= 12)
             .ToList();
 
         return sentences;
@@ -166,7 +171,6 @@ public class SummarizationService : ISummarizationService
         if (!sentences.Any())
             return scores;
 
-        // حساب TF-IDF لكل جملة
         var allWords = sentences
             .SelectMany(s => TokenizeSentence(s))
             .ToList();
@@ -182,35 +186,26 @@ public class SummarizationService : ISummarizationService
 
             foreach (var word in words)
             {
-                // TF (Term Frequency)
                 var tf = (double)wordFrequency[word] / allWords.Count;
-
-                // IDF (Inverse Document Frequency)
                 var sentencesWithWord = sentences.Count(s => 
                     TokenizeSentence(s).Contains(word));
                 var idf = Math.Log((double)sentences.Count / sentencesWithWord);
-
-                // TF-IDF
                 score += tf * idf;
             }
 
-            // إضافة وزن للجمل الأولى (عادة تحتوي على معلومات مهمة)
             if (i < 3)
                 score *= 1.5;
 
-            // إضافة وزن للجمل الطويلة (ولكن ليس الطويلة جداً)
             var wordCount = words.Count;
             if (wordCount >= 10 && wordCount <= 30)
                 score *= 1.2;
 
-            // إضافة وزن للجمل التي تحتوي على كلمات مفتاحية
             if (ContainsKeyIndicators(sentences[i]))
                 score *= 1.3;
 
             scores[i] = score;
         }
 
-        // Normalize scores
         if (scores.Any())
         {
             var maxScore = scores.Values.Max();
@@ -234,7 +229,8 @@ public class SummarizationService : ISummarizationService
 
         return sentence
             .ToLower()
-            .Split(new[] { ' ', '\n', '\r', '\t', ',', ';', ':', '-', '(', ')', '[', ']', '"', '\'' },
+            // أضف فواصل عربية: '،' و '؛' و '؟' و '…'
+            .Split(new[] { ' ', '\n', '\r', '\t', ',', ';', ':', '-', '(', ')', '[', ']', '"', '\'', '،', '؛', '؟', '…' },
                    StringSplitOptions.RemoveEmptyEntries)
             .Where(w => w.Length > 2)
             .Where(w => !IsStopWord(w))
@@ -257,11 +253,9 @@ public class SummarizationService : ISummarizationService
     {
         var stopWords = new HashSet<string>
         {
-            // كلمات عربية شائعة
             "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
             "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
             "كما", "لكن", "أو", "بل", "حتى", "لأن", "إذا", "لو", "ما", "لا", "نعم", "أيضا",
-            // كلمات إنجليزية شائعة
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new",
             "now", "old", "see", "two", "way", "who", "boy", "did", "its", "let", "put",

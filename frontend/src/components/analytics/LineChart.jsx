@@ -77,7 +77,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
               <div className="chart-tooltip">
                 <div className="tooltip-label">{item.label}</div>
                 <div className="tooltip-value" style={{ color }}>
-                  {item.value.toLocaleString('ar-EG')}
+                  {item.value.toLocaleString('en-US')}
                 </div>
               </div>
             </div>
@@ -99,19 +99,19 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
         <div className="chart-stat">
           <span className="stat-label">الحد الأقصى</span>
           <span className="stat-value" style={{ color }}>
-            {maxValue.toLocaleString('ar-EG')}
+            {maxValue.toLocaleString('en-US')}
           </span>
         </div>
         <div className="chart-stat">
           <span className="stat-label">الحد الأدنى</span>
           <span className="stat-value" style={{ color }}>
-            {minValue.toLocaleString('ar-EG')}
+            {minValue.toLocaleString('en-US')}
           </span>
         </div>
         <div className="chart-stat">
           <span className="stat-label">المتوسط</span>
           <span className="stat-value" style={{ color }}>
-            {Math.round(data.reduce((sum, d) => sum + d.value, 0) / data.length).toLocaleString('ar-EG')}
+            {Math.round(data.reduce((sum, d) => sum + d.value, 0) / data.length).toLocaleString('en-US')}
           </span>
         </div>
       </div>

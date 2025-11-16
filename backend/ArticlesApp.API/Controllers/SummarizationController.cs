@@ -24,17 +24,18 @@ public class SummarizationController : ControllerBase
     /// توليد ملخص
     /// </summary>
     [HttpPost("generate")]
-    [Authorize(Roles = "Author,Admin")]
+    [Authorize(Roles = "Reader,Author,Admin")]
     public async Task<ActionResult<SummaryDto>> GenerateSummary(
         [FromBody] ContentRequest request,
-        [FromQuery] int maxSentences = 3)
+        [FromQuery] int maxSentences = 3,
+        [FromQuery] string? provider = null)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
                 return BadRequest("المحتوى فارغ");
 
-            var summary = await _summarizationService.GenerateSummaryAsync(request.Content, maxSentences);
+            var summary = await _summarizationService.GenerateSummaryAsync(request.Content, maxSentences, provider);
             return Ok(summary);
         }
         catch (Exception ex)
@@ -48,17 +49,18 @@ public class SummarizationController : ControllerBase
     /// استخراج النقاط الرئيسية
     /// </summary>
     [HttpPost("key-points")]
-    [Authorize(Roles = "Author,Admin")]
+    [Authorize(Roles = "Reader,Author,Admin")]
     public async Task<ActionResult<List<string>>> ExtractKeyPoints(
         [FromBody] ContentRequest request,
-        [FromQuery] int maxPoints = 5)
+        [FromQuery] int maxPoints = 5,
+        [FromQuery] string? provider = null)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
                 return BadRequest("المحتوى فارغ");
 
-            var keyPoints = await _summarizationService.ExtractKeyPointsAsync(request.Content, maxPoints);
+            var keyPoints = await _summarizationService.ExtractKeyPointsAsync(request.Content, maxPoints, provider);
             return Ok(keyPoints);
         }
         catch (Exception ex)
@@ -72,17 +74,18 @@ public class SummarizationController : ControllerBase
     /// توليد ملخص قصير
     /// </summary>
     [HttpPost("short-summary")]
-    [Authorize(Roles = "Author,Admin")]
+    [Authorize(Roles = "Reader,Author,Admin")]
     public async Task<ActionResult<string>> GenerateShortSummary(
         [FromBody] ContentRequest request,
-        [FromQuery] int maxWords = 50)
+        [FromQuery] int maxWords = 50,
+        [FromQuery] string? provider = null)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
                 return BadRequest("المحتوى فارغ");
 
-            var summary = await _summarizationService.GenerateShortSummaryAsync(request.Content, maxWords);
+            var summary = await _summarizationService.GenerateShortSummaryAsync(request.Content, maxWords, provider);
             return Ok(new { summary });
         }
         catch (Exception ex)

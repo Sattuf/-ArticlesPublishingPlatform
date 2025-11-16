@@ -9,8 +9,10 @@ public class UserResponse
     public string DisplayName { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
     public bool IsActive { get; set; }
+    public bool EmailConfirmed { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
+    public DateTime? PromotedToAuthorAt { get; set; }
 }
 
 public class UpdateUserRoleRequest
@@ -31,6 +33,7 @@ public class UserProfileResponse
     public string? ProfilePictureUrl { get; set; }
     public string? Bio { get; set; }
     public string Role { get; set; } = string.Empty;
+    public DateTime? PromotedToAuthorAt { get; set; }
 }
 
 public class UpdateProfileRequest

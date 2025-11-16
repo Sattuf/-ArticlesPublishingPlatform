@@ -37,10 +37,11 @@ public class RecommendationService : IRecommendationService
             // إذا كان لدينا اهتمامات، نبحث عن مقالات مشابهة
             if (userInterests.Any())
             {
+                // استخدم ILike (غير حساس لحالة الأحرف) والمدعوم من Npgsql بدل ToLower+Like
                 query = query.Where(a =>
                     userInterests.Any(interest =>
-                        EF.Functions.Like(a.Title.ToLower(), $"%{interest}%") ||
-                        EF.Functions.Like(a.Content.ToLower(), $"%{interest}%")
+                        EF.Functions.ILike(a.Title ?? string.Empty, $"%{interest}%") ||
+                        EF.Functions.ILike(a.Content ?? string.Empty, $"%{interest}%")
                     )
                 );
             }
@@ -48,35 +49,36 @@ public class RecommendationService : IRecommendationService
             var articles = await query
                 .OrderByDescending(a => a.PublishedAt)
                 .Take(count)
-                .Select(a => new ArticleDto
-                {
-                    Id = a.Id,
-                    Title = a.Title,
-                    Slug = a.Slug,
-                    Summary = a.Excerpt,
-                    Content = a.Content,
-                    FeaturedImage = null,
-                    AuthorId = a.AuthorId,
-                    AuthorName = a.Author.DisplayName ?? a.Author.UserName ?? "Unknown",
-                    Status = a.Status.ToString(),
-                    PublishedAt = a.PublishedAt,
-                    ViewCount = a.ViewCount,
-                    LikeCount = a.Reactions.Count(r => r.Type == ReactionType.Like),
-                    CommentCount = a.Comments.Count,
-                    CreatedAt = a.CreatedAt,
-                    UpdatedAt = a.UpdatedAt
-                })
                 .ToListAsync();
 
-            // إذا لم نجد كفاية، نضيف مقالات رائجة
-            if (articles.Count < count)
+            var articleDtos = articles.Select(a => new ArticleDto
             {
-                var remaining = count - articles.Count;
+                Id = a.Id,
+                Title = a.Title,
+                Slug = a.Slug,
+                Summary = a.Excerpt,
+                Content = a.Content,
+                FeaturedImage = null,
+                AuthorId = a.AuthorId,
+                AuthorName = a.Author?.DisplayName ?? a.Author?.UserName ?? "Unknown",
+                Status = a.Status.ToString(),
+                PublishedAt = a.PublishedAt,
+                ViewCount = a.ViewCount,
+                LikeCount = a.Reactions?.Count(r => r.Type == ReactionType.Like) ?? 0,
+                CommentCount = a.Comments?.Count ?? 0,
+                CreatedAt = a.CreatedAt,
+                UpdatedAt = a.UpdatedAt
+            }).ToList();
+
+            // إذا لم نجد كفاية، نضيف مقالات رائجة
+            if (articleDtos.Count < count)
+            {
+                var remaining = count - articleDtos.Count;
                 var trending = await GetTrendingArticlesAsync(remaining);
-                articles.AddRange(trending.Where(t => !articles.Any(a => a.Id == t.Id)));
+                articleDtos.AddRange(trending.Where(t => !articleDtos.Any(a => a.Id == t.Id)));
             }
 
-            return articles.Take(count).ToList();
+            return articleDtos.Take(count).ToList();
         }
         catch (Exception ex)
         {
@@ -106,8 +108,8 @@ public class RecommendationService : IRecommendationService
                 .Include(a => a.Comments)
                 .Where(a => a.Id != articleId && a.Status == ArticleStatus.Published)
                 .Where(a => keywords.Any(k =>
-                    EF.Functions.Like(a.Title.ToLower(), $"%{k}%") ||
-                    EF.Functions.Like(a.Content.ToLower(), $"%{k}%")
+                    EF.Functions.ILike(a.Title ?? string.Empty, $"%{k}%") ||
+                    EF.Functions.ILike(a.Content ?? string.Empty, $"%{k}%")
                 ))
                 .OrderByDescending(a => a.ViewCount)
                 .Take(count)

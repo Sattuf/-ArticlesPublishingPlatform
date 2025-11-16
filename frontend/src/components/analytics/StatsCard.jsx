@@ -21,7 +21,7 @@ const StatsCard = ({ title, value, icon, trend, color = '#3B82F6', subtitle }) =
       <div className="stats-card-body">
         <h3 className="stats-title">{title}</h3>
         <p className="stats-value" style={{ color }}>
-          {typeof value === 'number' ? value.toLocaleString('ar-EG') : value}
+          {typeof value === 'number' ? value.toLocaleString('en-US') : value}
         </p>
         {subtitle && <p className="stats-subtitle">{subtitle}</p>}
       </div>

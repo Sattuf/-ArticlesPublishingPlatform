@@ -151,7 +151,7 @@ function PrivacyPage() {
             لا تتردد في التواصل معنا.
           </p>
           <a
-            href="mailto:privacy@articles-platform.com"
+            href="mailto:sattufmuhammedhayr@gmail.com"
             className="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-gray-50 font-semibold px-8 py-3 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
           >
             <FileText size={20} />

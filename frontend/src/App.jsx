@@ -9,12 +9,15 @@ import LoginPage from './pages/Auth/LoginPage'
 import RegisterPage from './pages/Auth/RegisterPage'
 import ForgotPasswordPage from './pages/Auth/ForgotPasswordPage'
 import ResetPasswordPage from './pages/Auth/ResetPasswordPage'
+import ConfirmEmailPage from './pages/Auth/ConfirmEmailPage'
 import ProfilePage from './pages/ProfilePage'
 import PrivacyPage from './pages/PrivacyPage'
 import ArticlePage from './pages/ArticlePage'
 import DashboardPage from './pages/Dashboard/DashboardPage'
 import EditorPage from './pages/Dashboard/EditorPage'
 import MyArticlesPage from './pages/Dashboard/MyArticlesPage'
+import AIToolsPage from './pages/Dashboard/AIToolsPage'
+import AIAnalyticsPage from './pages/Dashboard/AIAnalyticsPage'
 import AdminUsersPage from './pages/Admin/AdminUsersPage'
 import AnalyticsDashboard from './pages/Admin/AnalyticsDashboard'
 import SearchResultsPage from './pages/SearchResultsPage'
@@ -30,6 +33,7 @@ function App() {
       <Route path="register" element={user ? <Navigate to="/dashboard" /> : <RegisterPage />} />
       <Route path="forgot-password" element={user ? <Navigate to="/dashboard" /> : <ForgotPasswordPage />} />
       <Route path="reset-password" element={user ? <Navigate to="/dashboard" /> : <ResetPasswordPage />} />
+      <Route path="confirm-email" element={<ConfirmEmailPage />} />
 
       {/* Routes with Layout */}
       <Route path="/" element={<Layout />}>
@@ -82,7 +86,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         {/* Admin Only Routes */}
         <Route
           path="admin/users"

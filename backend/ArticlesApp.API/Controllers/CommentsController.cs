@@ -31,7 +31,8 @@ public class CommentsController : ControllerBase
     public async Task<IActionResult> CreateComment(int articleId, [FromBody] CreateCommentRequest request)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-        var (success, error, comment) = await _commentService.CreateCommentAsync(articleId, request, userId);
+        var isAdmin = User.IsInRole("Admin");
+        var (success, error, comment) = await _commentService.CreateCommentAsync(articleId, request, userId, isAdmin);
 
         if (!success)
         {

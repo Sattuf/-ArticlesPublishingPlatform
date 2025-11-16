@@ -34,6 +34,8 @@ public class LoginResponse
     public string Email { get; set; } = string.Empty;
     public string DisplayName { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
+    public string? ProfilePictureUrl { get; set; }
+    public string? Bio { get; set; }
     public DateTime ExpiresAt { get; set; }
 }
 
@@ -56,4 +58,14 @@ public class ResetPasswordRequest
     [Required]
     [MinLength(8)]
     public string NewPassword { get; set; } = string.Empty;
+}
+
+public class ConfirmEmailRequest
+{
+    [Required]
+    [EmailAddress]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    public string Token { get; set; } = string.Empty;
 }

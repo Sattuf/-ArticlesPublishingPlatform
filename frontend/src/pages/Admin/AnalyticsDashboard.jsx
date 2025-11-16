@@ -133,7 +133,7 @@ const AnalyticsDashboard = () => {
       <div className="quick-summary">
         <div className="summary-item">
           <span className="summary-label">آخر تحديث</span>
-          <span className="summary-value">{new Date().toLocaleString('ar-EG')}</span>
+          <span className="summary-value">{new Date().toLocaleString('en-US')}</span>
         </div>
         <div className="summary-item">
           <span className="summary-label">الفترة الزمنية</span>
@@ -269,9 +269,9 @@ const AnalyticsDashboard = () => {
                       </div>
                     </td>
                     <td>{author.articleCount}</td>
-                    <td>{author.totalViews.toLocaleString('ar-EG')}</td>
-                    <td>{author.totalLikes.toLocaleString('ar-EG')}</td>
-                    <td>{author.totalComments.toLocaleString('ar-EG')}</td>
+                    <td>{author.totalViews.toLocaleString('en-US')}</td>
+                    <td>{author.totalLikes.toLocaleString('en-US')}</td>
+                    <td>{author.totalComments.toLocaleString('en-US')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -305,9 +305,9 @@ const AnalyticsDashboard = () => {
                       </div>
                     </td>
                     <td>{article.authorName}</td>
-                    <td>{article.viewCount.toLocaleString('ar-EG')}</td>
-                    <td>{article.likeCount.toLocaleString('ar-EG')}</td>
-                    <td>{article.commentCount.toLocaleString('ar-EG')}</td>
+                    <td>{article.viewCount.toLocaleString('en-US')}</td>
+                    <td>{article.likeCount.toLocaleString('en-US')}</td>
+                    <td>{article.commentCount.toLocaleString('en-US')}</td>
                   </tr>
                 ))}
               </tbody>

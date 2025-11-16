@@ -205,6 +205,8 @@ public class ArticleService : IArticleService
             .Include(a => a.Author)
             .Include(a => a.Category)
             .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
+            .Include(a => a.Comments)
+            .Include(a => a.Reactions)
             .AsQueryable();
 
         if (status.HasValue)
@@ -295,7 +297,8 @@ public class ArticleService : IArticleService
                 DisplayName = article.Author.DisplayName ?? article.Author.Email!,
                 Email = article.Author.Email!,
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
-                Bio = article.Author.Bio
+                Bio = article.Author.Bio,
+                PromotedToAuthorAt = article.Author.PromotedToAuthorAt
             },
             Category = article.Category != null ? new CategoryInfo
             {
@@ -327,7 +330,8 @@ public class ArticleService : IArticleService
                 DisplayName = article.Author.DisplayName ?? article.Author.Email!,
                 Email = article.Author.Email!,
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
-                Bio = article.Author.Bio
+                Bio = article.Author.Bio,
+                PromotedToAuthorAt = article.Author.PromotedToAuthorAt
             },
             Category = article.Category != null ? new CategoryInfo
             {

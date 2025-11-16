@@ -10,6 +10,7 @@ public class ApplicationUser : IdentityUser
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }
+    public DateTime? PromotedToAuthorAt { get; set; } // تاريخ الترقية إلى كاتب
 
     // Navigation properties
     public virtual ICollection<Article> Articles { get; set; } = new List<Article>();

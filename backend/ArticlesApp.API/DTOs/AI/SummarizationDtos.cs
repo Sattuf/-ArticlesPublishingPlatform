@@ -9,3 +9,19 @@ public class SummaryDto
     public double CompressionRatio { get; set; }
     public string SummaryType { get; set; } = string.Empty; // قصير، متوسط، طويل
 }
+
+public class SummarizationOptions
+{
+    public string Audience { get; set; } = "عام"; // الجمهور المستهدف
+    public string Tone { get; set; } = "رسمي"; // النبرة: رسمي/تعليمي/إخباري...
+    public int? TargetLength { get; set; } // عدد الكلمات المستهدفة
+    public string OutputFormat { get; set; } = "mixed"; // paragraph | bullets | mixed
+    public string Language { get; set; } = "ar"; // لغة الإخراج
+    public bool IncludeKeyPoints { get; set; } = true; // تضمين النقاط الرئيسية
+}
+
+public class SummarizationRequest
+{
+    public string Content { get; set; } = string.Empty;
+    public SummarizationOptions? Options { get; set; }
+}

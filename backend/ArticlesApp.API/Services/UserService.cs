@@ -36,7 +36,8 @@ public class UserService : IUserService
             DisplayName = user.DisplayName ?? user.Email!,
             ProfilePictureUrl = user.ProfilePictureUrl,
             Bio = user.Bio,
-            Role = role
+            Role = role,
+            PromotedToAuthorAt = user.PromotedToAuthorAt
         };
 
         return (true, null, profile);
@@ -67,7 +68,8 @@ public class UserService : IUserService
             DisplayName = user.DisplayName ?? user.Email!,
             ProfilePictureUrl = user.ProfilePictureUrl,
             Bio = user.Bio,
-            Role = role
+            Role = role,
+            PromotedToAuthorAt = user.PromotedToAuthorAt
         };
 
         return (true, null, profile);

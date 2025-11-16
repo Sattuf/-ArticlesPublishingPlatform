@@ -52,8 +52,10 @@ public class AdminController : ControllerBase
                 DisplayName = user.DisplayName ?? user.Email!,
                 Role = roles.FirstOrDefault() ?? "Reader",
                 IsActive = user.IsActive,
+                EmailConfirmed = user.EmailConfirmed,
                 CreatedAt = user.CreatedAt,
-                LastLoginAt = user.LastLoginAt
+                LastLoginAt = user.LastLoginAt,
+                PromotedToAuthorAt = user.PromotedToAuthorAt
             });
         }
 
@@ -83,8 +85,23 @@ public class AdminController : ControllerBase
         }
 
         var currentRoles = await _userManager.GetRolesAsync(user);
+        var wasAuthor = currentRoles.Contains("Author");
+        
         await _userManager.RemoveFromRolesAsync(user, currentRoles);
         await _userManager.AddToRoleAsync(user, request.Role);
+
+        // إذا تم الترقية إلى كاتب لأول مرة، سجل الوقت
+        if (request.Role == "Author" && !wasAuthor)
+        {
+            user.PromotedToAuthorAt = DateTime.UtcNow;
+            await _userManager.UpdateAsync(user);
+        }
+        // إذا تم تغيير الدور من Author إلى دور آخر، احذف التاريخ
+        else if (wasAuthor && request.Role != "Author")
+        {
+            user.PromotedToAuthorAt = null;
+            await _userManager.UpdateAsync(user);
+        }
 
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         await _auditLogService.LogAsync(actorId, "UpdateRole", "User", id, request.Role);
@@ -108,6 +125,61 @@ public class AdminController : ControllerBase
         await _auditLogService.LogAsync(actorId, "UpdateStatus", "User", id, request.IsActive.ToString());
 
         return Ok(new { message = "User status updated successfully" });
+    }
+
+    [HttpPost("users/{id}/confirm-email")]
+    public async Task<IActionResult> ConfirmUserEmail(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound(new { message = "User not found" });
+        }
+
+        if (user.EmailConfirmed)
+        {
+            return BadRequest(new { message = "Email is already confirmed" });
+        }
+
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        var result = await _userManager.ConfirmEmailAsync(user, token);
+        
+        if (!result.Succeeded)
+        {
+            return BadRequest(new { message = string.Join(", ", result.Errors.Select(e => e.Description)) });
+        }
+
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        await _auditLogService.LogAsync(actorId, "ConfirmEmail", "User", id);
+
+        return Ok(new { message = "User email confirmed successfully" });
+    }
+
+    [HttpPost("users/{id}/resend-confirmation")]
+    public async Task<IActionResult> ResendConfirmationEmail(string id, [FromServices] IAuthService authService)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound(new { message = "User not found" });
+        }
+
+        if (user.EmailConfirmed)
+        {
+            return BadRequest(new { message = "Email is already confirmed" });
+        }
+
+        var (success, error) = await authService.ResendConfirmationEmailAsync(user.Email!);
+        
+        if (!success)
+        {
+            return BadRequest(new { message = error ?? "Failed to resend confirmation email" });
+        }
+
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        await _auditLogService.LogAsync(actorId, "ResendConfirmation", "User", id);
+
+        return Ok(new { message = "Confirmation email sent successfully" });
     }
 
     [HttpDelete("users/{id}")]

@@ -1,9 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { logout } from '../../store/slices/authSlice'
-import { Home, PenTool, User, LogOut, Users, Menu, X, ChevronDown, BarChart3 } from 'lucide-react'
+import { Home, PenTool, User, LogOut, Users, Menu, X, ChevronDown, BarChart3, Newspaper } from 'lucide-react'
 import { useState } from 'react'
-import SmartSearchBar from '../AI/SmartSearchBar'
 
 function Navbar() {
   const { user } = useSelector((state) => state.auth)
@@ -21,23 +20,22 @@ function Navbar() {
 
   return (
     <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex justify-between items-center h-16">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16 md:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <PenTool className="w-8 h-8 text-primary-600 group-hover:text-primary-700 transition-colors" />
-            <span className="text-xl font-bold text-gray-800 group-hover:text-primary-600 transition-colors">
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400 shadow-md group-hover:shadow-lg transition-shadow">
+              <div className="absolute inset-0 rounded-2xl border border-white/20" />
+              <Newspaper className="w-5 h-5 text-white/95" />
+              <PenTool className="w-3 h-3 text-primary-100 absolute -bottom-1 -left-1 rotate-12 drop-shadow-sm" />
+            </div>
+            <span className="text-xl font-extrabold text-gray-900 group-hover:text-primary-600 transition-colors">
               منصة المقالات
             </span>
           </Link>
 
-          {/* Search Bar */}
-          <div className="hidden md:block flex-1 max-w-xl mx-8">
-            <SmartSearchBar />
-          </div>
-
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-8 mr-auto ml-8">
             <Link
               to="/"
               className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
@@ -83,10 +81,18 @@ function Navbar() {
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
                     className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-gray-100 transition-colors"
                   >
-                    <div className="w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center font-semibold">
-                      {user.displayName.charAt(0)}
-                    </div>
-                    <span className="font-medium text-gray-700">{user.displayName}</span>
+                    {user.profilePictureUrl ? (
+                      <img
+                        src={user.profilePictureUrl}
+                        alt={user.displayName || user.email}
+                        className="w-8 h-8 rounded-full object-cover border-2 border-primary-100"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center font-semibold">
+                        {user.displayName?.charAt(0) || user.email?.charAt(0) || 'U'}
+                      </div>
+                    )}
+                    <span className="font-medium text-gray-700">{user.displayName || user.email}</span>
                     <ChevronDown
                       className={`w-4 h-4 text-gray-500 transition-transform ${
                         userMenuOpen ? 'rotate-180' : ''
@@ -130,13 +136,13 @@ function Navbar() {
               <div className="flex items-center gap-3">
                 <Link
                   to="/login"
-                  className="text-gray-700 hover:text-primary-600 font-medium transition-colors px-4 py-2"
+                  className="text-gray-700 hover:text-primary-600 font-medium transition-colors px-4 py-2 rounded-full"
                 >
                   تسجيل دخول
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
+                  className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-7 py-3 rounded-full shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
                 >
                   إنشاء حساب
                 </Link>
@@ -174,11 +180,19 @@ function Navbar() {
                 <>
                   {/* User Info */}
                   <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg my-2">
-                    <div className="w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-semibold">
-                      {user.displayName.charAt(0)}
-                    </div>
+                    {user.profilePictureUrl ? (
+                      <img
+                        src={user.profilePictureUrl}
+                        alt={user.displayName || user.email}
+                        className="w-10 h-10 rounded-full object-cover border-2 border-primary-100"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-semibold">
+                        {user.displayName?.charAt(0) || user.email?.charAt(0) || 'U'}
+                      </div>
+                    )}
                     <div>
-                      <div className="font-semibold text-gray-900">{user.displayName}</div>
+                      <div className="font-semibold text-gray-900">{user.displayName || user.email}</div>
                       <div className="text-sm text-gray-500">{user.email}</div>
                     </div>
                   </div>
