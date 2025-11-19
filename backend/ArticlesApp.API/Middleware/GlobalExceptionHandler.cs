@@ -1,0 +1,121 @@
+using System.Net;
+using System.Text.Json;
+
+namespace ArticlesApp.API.Middleware;
+
+/// <summary>
+/// معالج أخطاء عام للتطبيق
+/// </summary>
+public class GlobalExceptionHandler
+{
+    private readonly RequestDelegate _next;
+    private readonly ILogger<GlobalExceptionHandler> _logger;
+    private readonly IHostEnvironment _env;
+
+    public GlobalExceptionHandler(
+        RequestDelegate next,
+        ILogger<GlobalExceptionHandler> logger,
+        IHostEnvironment env)
+    {
+        _next = next;
+        _logger = logger;
+        _env = env;
+    }
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (Exception ex)
+        {
+            await HandleExceptionAsync(context, ex);
+        }
+    }
+
+    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    {
+        _logger.LogError(exception, "حدث خطأ غير متوقع: {Message}", exception.Message);
+
+        context.Response.ContentType = "application/json";
+        
+        var response = new ErrorResponse
+        {
+            Message = "حدث خطأ في الخادم",
+            StatusCode = (int)HttpStatusCode.InternalServerError
+        };
+
+        switch (exception)
+        {
+            case ArgumentNullException argNullEx:
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                response.Message = "بيانات مفقودة";
+                response.Details = _env.IsDevelopment() ? argNullEx.Message : null;
+                break;
+
+            case ArgumentException argEx:
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                response.Message = "بيانات غير صحيحة";
+                response.Details = _env.IsDevelopment() ? argEx.Message : null;
+                break;
+
+            case UnauthorizedAccessException:
+                response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                response.Message = "غير مصرح بالوصول";
+                break;
+
+            case KeyNotFoundException:
+                response.StatusCode = (int)HttpStatusCode.NotFound;
+                response.Message = "العنصر المطلوب غير موجود";
+                break;
+
+            case InvalidOperationException invalidOpEx:
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                response.Message = "عملية غير صالحة";
+                response.Details = _env.IsDevelopment() ? invalidOpEx.Message : null;
+                break;
+
+            default:
+                response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                response.Message = "حدث خطأ غير متوقع";
+                response.Details = _env.IsDevelopment() ? exception.Message : null;
+                response.StackTrace = _env.IsDevelopment() ? exception.StackTrace : null;
+                break;
+        }
+
+        context.Response.StatusCode = response.StatusCode;
+
+        var options = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = true
+        };
+
+        var json = JsonSerializer.Serialize(response, options);
+        await context.Response.WriteAsync(json);
+    }
+}
+
+/// <summary>
+/// نموذج استجابة الخطأ
+/// </summary>
+public class ErrorResponse
+{
+    public int StatusCode { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public string? Details { get; set; }
+    public string? StackTrace { get; set; }
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>
+/// Extension method لتسهيل إضافة Middleware
+/// </summary>
+public static class GlobalExceptionHandlerExtensions
+{
+    public static IApplicationBuilder UseGlobalExceptionHandler(this IApplicationBuilder app)
+    {
+        return app.UseMiddleware<GlobalExceptionHandler>();
+    }
+}

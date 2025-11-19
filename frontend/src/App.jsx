@@ -88,6 +88,22 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="dashboard/ai-tools"
+          element={
+            <ProtectedRoute allowedRoles={['Author', 'Admin']}>
+              <AIToolsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="dashboard/ai-analytics"
+          element={
+            <ProtectedRoute allowedRoles={['Author', 'Admin']}>
+              <AIAnalyticsPage />
+            </ProtectedRoute>
+          }
+        />
         {/* Admin Only Routes */}
         <Route
           path="admin/users"
