@@ -342,6 +342,33 @@ public class ArticleService : IArticleService
 	        };
     }
 
+    public async Task<(List<ArticleListItemResponse> Articles, int TotalCount)> GetArticlesByAuthorIdAsync(
+        string authorId,
+        int page = 1,
+        int pageSize = 10)
+    {
+        var query = _context.Articles
+            .Where(a => !a.IsDeleted && a.AuthorId == authorId && a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
+            .Include(a => a.Author)
+            .Include(a => a.Category)
+            .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
+            .Include(a => a.Comments)
+            .Include(a => a.Reactions)
+            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
+            .AsQueryable();
+
+        var totalCount = await query.CountAsync();
+
+        var articles = await query
+            .OrderByDescending(a => a.PublishedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        var response = articles.Select(MapToArticleListItemResponse).ToList();
+        return (response, totalCount);
+    }
+
     private static ArticleListItemResponse MapToArticleListItemResponse(Article article)
     {
 	        var seriesItem = article.SeriesItems.FirstOrDefault();

@@ -13,6 +13,7 @@ import ConfirmEmailPage from './pages/Auth/ConfirmEmailPage'
 import ProfilePage from './pages/ProfilePage'
 import PrivacyPage from './pages/PrivacyPage'
 import ArticlePage from './pages/ArticlePage'
+import AuthorPage from './pages/AuthorPage'
 import DashboardPage from './pages/Dashboard/DashboardPage'
 import EditorPage from './pages/Dashboard/EditorPage'
 import MyArticlesPage from './pages/Dashboard/MyArticlesPage'
@@ -40,6 +41,7 @@ function App() {
         {/* Public Routes */}
         <Route index element={<HomePage />} />
         <Route path="article/:slug" element={<ArticlePage />} />
+        <Route path="author/:authorId" element={<AuthorPage />} />
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
         

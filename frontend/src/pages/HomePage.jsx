@@ -196,10 +196,10 @@ function HomePage() {
                           {article.author?.displayName?.charAt(0) || 'ك'}
                         </div>
                       )}
-                      <div className="flex-1 min-w-0">
-                        <span className="text-sm font-medium text-gray-700 block">
-                          {article.author?.displayName || 'كاتب'}
-                        </span>
+	                      <div className="flex-1 min-w-0">
+	                        <Link to={`/author/${article.author?.id}`} className="text-sm font-medium text-gray-700 block hover:text-primary-600 transition-colors">
+	                          {article.author?.displayName || 'كاتب'}
+	                        </Link>
                         {article.author?.bio && (
                           <p className="text-xs text-gray-500 truncate" title={article.author.bio}>
                             {article.author.bio.length > 40 

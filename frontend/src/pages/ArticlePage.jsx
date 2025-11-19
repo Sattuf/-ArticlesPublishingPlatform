@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchArticleBySlug } from '../store/slices/articlesSlice'
@@ -173,10 +174,11 @@ function ArticlePage() {
               </div>
             )}
             
-            {/* Author Info */}
-            <div className="flex-1">
-              <div className="flex items-center gap-2 text-gray-900 font-semibold">
-                {currentArticle.author.displayName}
+	            {/* Author Info */}
+	            <div className="flex-1">
+	              <Link to={`/author/${currentArticle.author.id}`} className="flex items-center gap-2 text-gray-900 font-semibold hover:text-primary-600 transition-colors">
+	                {currentArticle.author.displayName}
+	              </Link>
                 {currentArticle.author.promotedToAuthorAt && 
                  (new Date() - new Date(currentArticle.author.promotedToAuthorAt)) < 12 * 60 * 60 * 1000 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-md">

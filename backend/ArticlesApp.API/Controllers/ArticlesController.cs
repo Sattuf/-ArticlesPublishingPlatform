@@ -20,6 +20,25 @@ public class ArticlesController : ControllerBase
         _auditLogService = auditLogService;
     }
 
+    [HttpGet("author/{authorId}")]
+    public async Task<IActionResult> GetArticlesByAuthor(
+        string authorId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var (articles, totalCount) = await _articleService.GetArticlesByAuthorIdAsync(
+            authorId, page, pageSize);
+
+        return Ok(new
+        {
+            articles,
+            totalCount,
+            page,
+            pageSize,
+            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+        });
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetArticles(
         [FromQuery] int page = 1,

@@ -18,4 +18,8 @@ public interface IArticleService
         string? authorId = null,
         int? categoryId = null,
         string? searchQuery = null);
+    Task<(List<ArticleListItemResponse> Articles, int TotalCount)> GetArticlesByAuthorIdAsync(
+        string authorId,
+        int page = 1,
+        int pageSize = 10);
 }
