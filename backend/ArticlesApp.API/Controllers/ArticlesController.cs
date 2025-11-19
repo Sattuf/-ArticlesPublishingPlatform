@@ -7,6 +7,9 @@ using System.Security.Claims;
 
 namespace ArticlesApp.API.Controllers;
 
+/// <summary>
+/// Controller لإدارة المقالات
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public class ArticlesController : ControllerBase
@@ -20,6 +23,13 @@ public class ArticlesController : ControllerBase
         _auditLogService = auditLogService;
     }
 
+    /// <summary>
+    /// الحصول على مقالات مؤلف محدد
+    /// </summary>
+    /// <param name="authorId">معرف المؤلف</param>
+    /// <param name="page">رقم الصفحة</param>
+    /// <param name="pageSize">عدد العناصر في الصفحة</param>
+    /// <returns>قائمة المقالات مع معلومات الترقيم</returns>
     [HttpGet("author/{authorId}")]
     public async Task<IActionResult> GetArticlesByAuthor(
         string authorId,
@@ -39,6 +49,16 @@ public class ArticlesController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// الحصول على قائمة المقالات مع إمكانية التصفية
+    /// </summary>
+    /// <param name="page">رقم الصفحة</param>
+    /// <param name="pageSize">عدد العناصر في الصفحة</param>
+    /// <param name="status">حالة المقال (اختياري)</param>
+    /// <param name="authorId">معرف المؤلف (اختياري)</param>
+    /// <param name="categoryId">معرف الفئة (اختياري)</param>
+    /// <param name="search">نص البحث (اختياري)</param>
+    /// <returns>قائمة المقالات المصفاة</returns>
     [HttpGet]
     public async Task<IActionResult> GetArticles(
         [FromQuery] int page = 1,
@@ -61,6 +81,11 @@ public class ArticlesController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// الحصول على مقال محدد بواسطة المعرف
+    /// </summary>
+    /// <param name="id">معرف المقال</param>
+    /// <returns>بيانات المقال</returns>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetArticleById(int id)
     {
@@ -74,6 +99,11 @@ public class ArticlesController : ControllerBase
         return Ok(article);
     }
 
+    /// <summary>
+    /// الحصول على مقال محدد بواسطة الـ slug
+    /// </summary>
+    /// <param name="slug">معرف المقال النصي</param>
+    /// <returns>بيانات المقال</returns>
     [HttpGet("slug/{slug}")]
     public async Task<IActionResult> GetArticleBySlug(string slug)
     {
@@ -87,6 +117,11 @@ public class ArticlesController : ControllerBase
         return Ok(article);
     }
 
+    /// <summary>
+    /// إنشاء مقال جديد
+    /// </summary>
+    /// <param name="request">بيانات المقال الجديد</param>
+    /// <returns>المقال المُنشأ</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpPost]
     public async Task<IActionResult> CreateArticle([FromBody] CreateArticleRequest request)
@@ -104,6 +139,12 @@ public class ArticlesController : ControllerBase
         return CreatedAtAction(nameof(GetArticleById), new { id = article.Id }, article);
     }
 
+    /// <summary>
+    /// تحديث مقال موجود
+    /// </summary>
+    /// <param name="id">معرف المقال</param>
+    /// <param name="request">البيانات المحدثة</param>
+    /// <returns>المقال المحدث</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateArticle(int id, [FromBody] UpdateArticleRequest request)
@@ -123,6 +164,12 @@ public class ArticlesController : ControllerBase
         return Ok(article);
     }
 
+    /// <summary>
+    /// تحديث حالة المقال (نشر، مسودة، إلخ)
+    /// </summary>
+    /// <param name="id">معرف المقال</param>
+    /// <param name="request">الحالة الجديدة</param>
+    /// <returns>رسالة نجاح</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpPut("{id}/status")]
     public async Task<IActionResult> UpdateArticleStatus(int id, [FromBody] UpdateArticleStatusRequest request)
@@ -142,6 +189,11 @@ public class ArticlesController : ControllerBase
         return Ok(new { message = "Article status updated successfully" });
     }
 
+    /// <summary>
+    /// حذف مقال
+    /// </summary>
+    /// <param name="id">معرف المقال</param>
+    /// <returns>رسالة نجاح</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteArticle(int id)
