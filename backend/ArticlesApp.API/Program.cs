@@ -5,6 +5,8 @@ using ArticlesApp.API.Models;
 using ArticlesApp.API.Services;
 using ArticlesApp.API.Services.AI;
 using ArticlesApp.API.Services.AI.Providers;
+using StackExchange.Redis.Extensions.Core.Configuration;
+using StackExchange.Redis.Extensions.System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
@@ -13,6 +15,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 using System.Text.Json;
+using Ganss.Xss;
 using System.Linq;
 using System.IO;
 
@@ -112,6 +115,14 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// Redis Caching
+builder.Services.Configure<RedisSettings>(builder.Configuration.GetSection("RedisSettings"));
+var redisConfiguration = builder.Configuration.GetSection("RedisSettings").Get<RedisConfiguration>();
+if (redisConfiguration is not null)
+{
+    builder.Services.AddStackExchangeRedisExtensions<SystemTextJsonSerializer>(redisConfiguration);
+}
+
 // Email configuration
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
@@ -172,6 +183,9 @@ builder.Services.PostConfigure<AISettings>(settings =>
 // Health Checks
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "db", "sql" });
+
+// HTML Sanitizer
+builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();
 
 // Application services
 builder.Services.AddScoped<IAuthService, AuthService>();

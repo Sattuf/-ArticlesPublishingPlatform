@@ -3,17 +3,22 @@ using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
+using Ganss.Xss;
 
 namespace ArticlesApp.API.Services;
 
 public class ArticleService : IArticleService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IHtmlSanitizer _sanitizer;
 
-    public ArticleService(ApplicationDbContext context)
+    public ArticleService(ApplicationDbContext context, IHtmlSanitizer sanitizer)
     {
         _context = context;
+        _sanitizer = sanitizer;
     }
+
+
 
     public async Task<(bool Success, string? Error, ArticleResponse? Article)> CreateArticleAsync(
         CreateArticleRequest request, string authorId)
@@ -32,8 +37,8 @@ public class ArticleService : IArticleService
         {
             Title = request.Title,
             Slug = slug,
-            Content = request.Content,
-            Excerpt = request.Excerpt,
+            Content = _sanitizer.Sanitize(request.Content), // Sanitize content
+            Excerpt = _sanitizer.Sanitize(request.Excerpt), // Sanitize excerpt
             AuthorId = authorId,
             CategoryId = request.CategoryId,
             Status = request.Status
@@ -73,8 +78,8 @@ public class ArticleService : IArticleService
         }
 
         article.Title = request.Title;
-        article.Content = request.Content;
-        article.Excerpt = request.Excerpt;
+        article.Content = _sanitizer.Sanitize(request.Content); // Sanitize content
+        article.Excerpt = _sanitizer.Sanitize(request.Excerpt); // Sanitize excerpt
         article.CategoryId = request.CategoryId;
         article.UpdatedAt = DateTime.UtcNow;
         article.VersionNumber++;

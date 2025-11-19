@@ -1,6 +1,19 @@
 version: '3.8'
 
 services:
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: articles-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - articles-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
@@ -42,6 +55,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
       - articles-network
     volumes:
@@ -54,19 +69,39 @@ services:
       start_period: 40s
 
   # Frontend
+  caddy:
+    image: caddy:2-alpine
+    container_name: articles-caddy
+    restart: unless-stopped
+    ports:
+      # The Caddyfile is configured to listen on port 80 for HTTP
+      - "80:80"
+      # In a production environment, you would map 443:443 for HTTPS
+      # - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - articles-network
+
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: articles-frontend
-    ports:
-      - "5173:80"
+    # Remove port mapping as Caddy will handle external access
+    # ports:
+    #   - "5173:80"
     depends_on:
       - backend
     networks:
       - articles-network
 
 volumes:
+  caddy_data:
   postgres_data:
 
 networks:
