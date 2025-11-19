@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using Ganss.Xss;
 
+
 namespace ArticlesApp.API.Services;
 
 public class ArticleService : IArticleService
@@ -41,7 +42,9 @@ public class ArticleService : IArticleService
             Excerpt = _sanitizer.Sanitize(request.Excerpt), // Sanitize excerpt
             AuthorId = authorId,
             CategoryId = request.CategoryId,
-            Status = request.Status
+            Status = request.Status,
+            Visibility = request.Visibility,
+            IsFeatured = request.IsFeatured
         };
 
         // Set PublishedAt if status is Published
@@ -84,16 +87,24 @@ public class ArticleService : IArticleService
         article.UpdatedAt = DateTime.UtcNow;
         article.VersionNumber++;
 
-        // Update status if provided
-        if (request.Status.HasValue)
-        {
-            article.Status = request.Status.Value;
-            // Set PublishedAt if changing to Published
-            if (request.Status.Value == ArticleStatus.Published && article.PublishedAt == null)
-            {
-                article.PublishedAt = DateTime.UtcNow;
-            }
-        }
+	        // Update status, visibility, and featured if provided
+	        if (request.Status.HasValue)
+	        {
+	            article.Status = request.Status.Value;
+	            // Set PublishedAt if changing to Published
+	            if (request.Status.Value == ArticleStatus.Published && article.PublishedAt == null)
+	            {
+	                article.PublishedAt = DateTime.UtcNow;
+	            }
+	        }
+	        if (request.Visibility.HasValue)
+	        {
+	            article.Visibility = request.Visibility.Value;
+	        }
+	        if (request.IsFeatured.HasValue)
+	        {
+	            article.IsFeatured = request.IsFeatured.Value;
+	        }
 
         // Update tags
         var existingTags = await _context.ArticleTags
@@ -162,8 +173,9 @@ public class ArticleService : IArticleService
             .Include(a => a.Category)
             .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
             .Include(a => a.Comments)
-            .Include(a => a.Reactions)
-            .FirstOrDefaultAsync(a => a.Id == id && !a.IsDeleted);
+	            .Include(a => a.Reactions)
+	            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
+	            .FirstOrDefaultAsync(a => a.Id == id && !a.IsDeleted);
 
         if (article == null) return null;
 
@@ -183,8 +195,9 @@ public class ArticleService : IArticleService
             .Include(a => a.Category)
             .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
             .Include(a => a.Comments)
-            .Include(a => a.Reactions)
-            .FirstOrDefaultAsync(a => a.Slug == slug && !a.IsDeleted);
+	            .Include(a => a.Reactions)
+	            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
+	            .FirstOrDefaultAsync(a => a.Slug == slug && !a.IsDeleted);
 
         if (article == null) return null;
 
@@ -211,8 +224,9 @@ public class ArticleService : IArticleService
             .Include(a => a.Category)
             .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
             .Include(a => a.Comments)
-            .Include(a => a.Reactions)
-            .AsQueryable();
+	            .Include(a => a.Reactions)
+	            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
+	            .AsQueryable();
 
         if (status.HasValue)
         {
@@ -283,19 +297,29 @@ public class ArticleService : IArticleService
 
     private static ArticleResponse MapToArticleResponse(Article article)
     {
-        return new ArticleResponse
-        {
-            Id = article.Id,
-            Title = article.Title,
-            Slug = article.Slug,
-            Content = article.Content,
-            Excerpt = article.Excerpt,
-            Status = article.Status,
-            PublishedAt = article.PublishedAt,
-            CreatedAt = article.CreatedAt,
-            UpdatedAt = article.UpdatedAt,
-            ViewCount = article.ViewCount,
-            VersionNumber = article.VersionNumber,
+	        var seriesItem = article.SeriesItems.FirstOrDefault();
+	        var seriesInfo = seriesItem != null ? new ArticleSeriesResponse
+	        {
+	            Id = seriesItem.SeriesId,
+	            Title = seriesItem.Series.Title,
+	            Order = seriesItem.Order
+	        } : null;
+
+	        return new ArticleResponse
+	        {
+	            Id = article.Id,
+	            Title = article.Title,
+	            Slug = article.Slug,
+	            Content = article.Content,
+	            Excerpt = article.Excerpt,
+	            Status = article.Status,
+	            Visibility = article.Visibility,
+	            IsFeatured = article.IsFeatured,
+	            PublishedAt = article.PublishedAt,
+	            CreatedAt = article.CreatedAt,
+	            UpdatedAt = article.UpdatedAt,
+	            ViewCount = article.ViewCount,
+	            VersionNumber = article.VersionNumber,
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
@@ -311,24 +335,35 @@ public class ArticleService : IArticleService
                 Name = article.Category.Name,
                 Slug = article.Category.Slug
             } : null,
-            Tags = article.ArticleTags.Select(at => at.Tag.Name).ToList(),
-            CommentsCount = article.Comments.Count,
-            ReactionsCount = article.Reactions.Count
-        };
+	            Tags = article.ArticleTags.Select(at => at.Tag.Name).ToList(),
+	            CommentsCount = article.Comments.Count,
+	            ReactionsCount = article.Reactions.Count,
+	            SeriesInfo = seriesInfo
+	        };
     }
 
     private static ArticleListItemResponse MapToArticleListItemResponse(Article article)
     {
-        return new ArticleListItemResponse
-        {
-            Id = article.Id,
-            Title = article.Title,
-            Slug = article.Slug,
-            Excerpt = article.Excerpt,
-            Status = article.Status,
-            PublishedAt = article.PublishedAt,
-            CreatedAt = article.CreatedAt,
-            ViewCount = article.ViewCount,
+	        var seriesItem = article.SeriesItems.FirstOrDefault();
+	        var seriesInfo = seriesItem != null ? new ArticleSeriesResponse
+	        {
+	            Id = seriesItem.SeriesId,
+	            Title = seriesItem.Series.Title,
+	            Order = seriesItem.Order
+	        } : null;
+
+	        return new ArticleListItemResponse
+	        {
+	            Id = article.Id,
+	            Title = article.Title,
+	            Slug = article.Slug,
+	            Excerpt = article.Excerpt,
+	            Status = article.Status,
+	            Visibility = article.Visibility,
+	            IsFeatured = article.IsFeatured,
+	            PublishedAt = article.PublishedAt,
+	            CreatedAt = article.CreatedAt,
+	            ViewCount = article.ViewCount,
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
@@ -344,9 +379,10 @@ public class ArticleService : IArticleService
                 Name = article.Category.Name,
                 Slug = article.Category.Slug
             } : null,
-            Tags = article.ArticleTags.Select(at => at.Tag.Name).ToList(),
-            CommentsCount = article.Comments.Count,
-            ReactionsCount = article.Reactions.Count
-        };
+	            Tags = article.ArticleTags.Select(at => at.Tag.Name).ToList(),
+	            CommentsCount = article.Comments.Count,
+	            ReactionsCount = article.Reactions.Count,
+	            SeriesInfo = seriesInfo
+	        };
     }
 }

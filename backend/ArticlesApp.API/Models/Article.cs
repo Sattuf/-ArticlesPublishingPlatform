@@ -24,6 +24,8 @@ public class Article
     public string AuthorId { get; set; } = string.Empty;
 
     public ArticleStatus Status { get; set; } = ArticleStatus.Draft;
+    public ArticleVisibility Visibility { get; set; } = ArticleVisibility.Public;
+    public bool IsFeatured { get; set; } = false;
 
     public DateTime? PublishedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -40,6 +42,13 @@ public class Article
     public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
     public virtual ICollection<ArticleTag> ArticleTags { get; set; } = new List<ArticleTag>();
     public virtual ICollection<Reaction> Reactions { get; set; } = new List<Reaction>();
+    public virtual ICollection<ArticleSeriesItem> SeriesItems { get; set; } = new List<ArticleSeriesItem>();
+}
+
+public enum ArticleVisibility
+{
+    Public = 0,
+    Private = 1
 }
 
 public enum ArticleStatus

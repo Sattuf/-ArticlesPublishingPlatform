@@ -136,6 +136,9 @@ namespace ArticlesApp.API.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -161,6 +164,9 @@ namespace ArticlesApp.API.Migrations
                     b.Property<int>("ViewCount")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Visibility")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
@@ -175,6 +181,58 @@ namespace ArticlesApp.API.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("Articles");
+                });
+
+            modelBuilder.Entity("ArticlesApp.API.Models.ArticleSeries", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("ArticleSeries");
+                });
+
+            modelBuilder.Entity("ArticlesApp.API.Models.ArticleSeriesItem", b =>
+                {
+                    b.Property<int>("SeriesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ArticleId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.HasKey("SeriesId", "ArticleId");
+
+                    b.HasIndex("ArticleId");
+
+                    b.HasIndex("SeriesId", "Order")
+                        .IsUnique();
+
+                    b.ToTable("ArticleSeriesItems");
                 });
 
             modelBuilder.Entity("ArticlesApp.API.Models.ArticleTag", b =>
@@ -552,6 +610,36 @@ namespace ArticlesApp.API.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("ArticlesApp.API.Models.ArticleSeries", b =>
+                {
+                    b.HasOne("ArticlesApp.API.Models.ApplicationUser", "Author")
+                        .WithMany("ArticleSeries")
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("ArticlesApp.API.Models.ArticleSeriesItem", b =>
+                {
+                    b.HasOne("ArticlesApp.API.Models.Article", "Article")
+                        .WithMany("SeriesItems")
+                        .HasForeignKey("ArticleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArticlesApp.API.Models.ArticleSeries", "Series")
+                        .WithMany("Items")
+                        .HasForeignKey("SeriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Article");
+
+                    b.Navigation("Series");
+                });
+
             modelBuilder.Entity("ArticlesApp.API.Models.ArticleTag", b =>
                 {
                     b.HasOne("ArticlesApp.API.Models.Article", "Article")
@@ -680,6 +768,8 @@ namespace ArticlesApp.API.Migrations
 
             modelBuilder.Entity("ArticlesApp.API.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("ArticleSeries");
+
                     b.Navigation("Articles");
 
                     b.Navigation("Comments");
@@ -694,6 +784,13 @@ namespace ArticlesApp.API.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Reactions");
+
+                    b.Navigation("SeriesItems");
+                });
+
+            modelBuilder.Entity("ArticlesApp.API.Models.ArticleSeries", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("ArticlesApp.API.Models.Category", b =>

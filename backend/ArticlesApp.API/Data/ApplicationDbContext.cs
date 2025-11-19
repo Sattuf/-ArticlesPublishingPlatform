@@ -19,6 +19,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Reaction> Reactions { get; set; }
     public DbSet<Upload> Uploads { get; set; }
     public DbSet<AuditLog> AuditLogs { get; set; }
+    public DbSet<ArticleSeries> ArticleSeries { get; set; }
+    public DbSet<ArticleSeriesItem> ArticleSeriesItems { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -118,6 +120,34 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany(u => u.Uploads)
                 .HasForeignKey(e => e.UploadedBy)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ArticleSeries configuration
+        builder.Entity<ArticleSeries>(entity =>
+        {
+            entity.HasOne(e => e.Author)
+                .WithMany(u => u.ArticleSeries)
+                .HasForeignKey(e => e.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ArticleSeriesItem configuration (Many-to-Many with payload)
+        builder.Entity<ArticleSeriesItem>(entity =>
+        {
+            entity.HasKey(e => new { e.SeriesId, e.ArticleId });
+
+            entity.HasOne(e => e.Series)
+                .WithMany(s => s.Items)
+                .HasForeignKey(e => e.SeriesId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Article)
+                .WithMany(a => a.SeriesItems)
+                .HasForeignKey(e => e.ArticleId)
+                .OnDelete(DeleteBehavior.Restrict); // Prevent deleting article if it's part of a series
+
+            entity.HasIndex(e => new { e.SeriesId, e.Order }).IsUnique(); // Ensure unique order within a series
+            entity.Property(e => e.Order).IsRequired();
         });
 
         // AuditLog configuration

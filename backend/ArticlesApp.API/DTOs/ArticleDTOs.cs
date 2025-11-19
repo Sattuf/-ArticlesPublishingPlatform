@@ -22,6 +22,10 @@ public class CreateArticleRequest
     public List<string> Tags { get; set; } = new();
 
     public ArticleStatus Status { get; set; } = ArticleStatus.Draft;
+    public ArticleVisibility Visibility { get; set; } = ArticleVisibility.Public;
+    public bool IsFeatured { get; set; } = false;
+    public int? SeriesId { get; set; }
+    public int? SeriesOrder { get; set; }
 }
 
 public class UpdateArticleRequest
@@ -41,12 +45,18 @@ public class UpdateArticleRequest
     public List<string> Tags { get; set; } = new();
 
     public ArticleStatus? Status { get; set; }
+    public ArticleVisibility? Visibility { get; set; }
+    public bool? IsFeatured { get; set; }
+    public int? SeriesId { get; set; }
+    public int? SeriesOrder { get; set; }
 }
 
 public class UpdateArticleStatusRequest
 {
     [Required]
     public ArticleStatus Status { get; set; }
+    public ArticleVisibility Visibility { get; set; }
+    public bool IsFeatured { get; set; }
 }
 
 public class ArticleResponse
@@ -57,6 +67,8 @@ public class ArticleResponse
     public string Content { get; set; } = string.Empty;
     public string? Excerpt { get; set; }
     public ArticleStatus Status { get; set; }
+    public ArticleVisibility Visibility { get; set; }
+    public bool IsFeatured { get; set; }
     public DateTime? PublishedAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
@@ -68,6 +80,7 @@ public class ArticleResponse
     public List<string> Tags { get; set; } = new();
     public int CommentsCount { get; set; }
     public int ReactionsCount { get; set; }
+    public ArticleSeriesResponse? SeriesInfo { get; set; }
 }
 
 public class ArticleListItemResponse
@@ -77,6 +90,8 @@ public class ArticleListItemResponse
     public string Slug { get; set; } = string.Empty;
     public string? Excerpt { get; set; }
     public ArticleStatus Status { get; set; }
+    public ArticleVisibility Visibility { get; set; }
+    public bool IsFeatured { get; set; }
     public DateTime? PublishedAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public int ViewCount { get; set; }
@@ -86,6 +101,7 @@ public class ArticleListItemResponse
     public List<string> Tags { get; set; } = new();
     public int CommentsCount { get; set; }
     public int ReactionsCount { get; set; }
+    public ArticleSeriesResponse? SeriesInfo { get; set; }
 }
 
 public class AuthorInfo
@@ -96,6 +112,13 @@ public class AuthorInfo
     public string? ProfilePictureUrl { get; set; }
     public string? Bio { get; set; }
     public DateTime? PromotedToAuthorAt { get; set; }
+}
+
+public class ArticleSeriesResponse
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public int Order { get; set; }
 }
 
 public class CategoryInfo

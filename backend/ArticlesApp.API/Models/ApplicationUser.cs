@@ -16,4 +16,5 @@ public class ApplicationUser : IdentityUser
     public virtual ICollection<Article> Articles { get; set; } = new List<Article>();
     public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
     public virtual ICollection<Upload> Uploads { get; set; } = new List<Upload>();
+    public virtual ICollection<ArticleSeries> ArticleSeries { get; set; } = new List<ArticleSeries>();
 }

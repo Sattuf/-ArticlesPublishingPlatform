@@ -9,6 +9,10 @@ const initialState = {
     excerpt: '',
     categoryId: null,
     tags: [],
+    visibility: 1, // Public by default
+    isFeatured: false,
+    seriesId: null,
+    seriesOrder: null,
   },
   saving: false,
   loading: false,
@@ -83,6 +87,10 @@ const editorSlice = createSlice({
         excerpt: '',
         categoryId: null,
         tags: [],
+        visibility: 1,
+        isFeatured: false,
+        seriesId: null,
+        seriesOrder: null,
       }
       state.article = null
     },
@@ -94,6 +102,10 @@ const editorSlice = createSlice({
         excerpt: article.excerpt || '',
         categoryId: article.category?.id || null,
         tags: article.tags || [],
+        visibility: article.visibility,
+        isFeatured: article.isFeatured,
+        seriesId: article.seriesInfo?.id || null,
+        seriesOrder: article.seriesInfo?.order || null,
       }
       state.article = article
     },
@@ -144,8 +156,12 @@ const editorSlice = createSlice({
           content: action.payload.content,
           excerpt: action.payload.excerpt || '',
           categoryId: action.payload.category?.id || null,
-          tags: action.payload.tags || [],
-        }
+        tags: action.payload.tags || [],
+        visibility: action.payload.visibility,
+        isFeatured: action.payload.isFeatured,
+        seriesId: action.payload.seriesInfo?.id || null,
+        seriesOrder: action.payload.seriesInfo?.order || null,
+      }
       })
       .addCase(fetchArticleForEdit.rejected, (state, action) => {
         state.loading = false
