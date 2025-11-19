@@ -9,6 +9,7 @@ function ConfirmEmailPage() {
   const navigate = useNavigate()
   const email = searchParams.get('email')
   const token = searchParams.get('token')
+  const isRedirectFromRegister = !token && email
 
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -16,6 +17,13 @@ function ConfirmEmailPage() {
   const [resendLoading, setResendLoading] = useState(false)
 
   useEffect(() => {
+    if (isRedirectFromRegister) {
+      // User was redirected from register page, no token yet, just display info
+      setLoading(false)
+      setError('تم إرسال رابط التفعيل إلى بريدك الإلكتروني. يرجى التحقق من صندوق الوارد أو البريد المزعج (Spam).')
+      return
+    }
+
     if (!email || !token) {
       setError('رابط تأكيد غير صالح أو منتهي الصلاحية')
       return
@@ -59,7 +67,7 @@ function ConfirmEmailPage() {
     navigate('/login')
   }
 
-  const invalidLink = !email || !token
+  const invalidLink = !email || (!token && !isRedirectFromRegister)
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-600 via-primary-700 to-accent-600 px-4 py-12">

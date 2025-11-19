@@ -39,8 +39,9 @@ function RegisterPage() {
     const result = await dispatch(register(formData))
     console.log('Registration result:', result)
     if (register.fulfilled.match(result)) {
-      toast.success('تم إنشاء الحساب بنجاح، يرجى التحقق من بريدك الإلكتروني لتفعيل الحساب قبل تسجيل الدخول')
-      navigate('/login')
+      toast.success('تم إنشاء الحساب بنجاح. يرجى التحقق من بريدك الإلكتروني لتفعيل الحساب.')
+      // Redirect to a dedicated page to inform the user and allow resend
+      navigate(`/confirm-email?email=${formData.email.trim().toLowerCase()}`)
     } else if (register.rejected.match(result)) {
       console.error('Registration failed:', result.payload)
     }
