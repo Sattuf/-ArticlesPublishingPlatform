@@ -1,0 +1,243 @@
+### ========================================
+### اختبارات APIs الذكاء الاصطناعي
+### ========================================
+
+@baseUrl = http://localhost:5001/api
+@token = YOUR_TOKEN_HERE
+
+### ========================================
+### 1. التسجيل والدخول
+### ========================================
+
+### تسجيل دخول
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "author@test.com",
+  "password": "Test@123"
+}
+
+### ========================================
+### 2. البحث الذكي (لا يحتاج Token)
+### ========================================
+
+### بحث دلالي
+GET {{baseUrl}}/ai/search?query=الذكاء الاصطناعي&page=1&pageSize=10
+
+### اقتراحات البحث
+GET {{baseUrl}}/ai/search/suggestions?query=ذكاء
+
+### بحث متقدم
+POST {{baseUrl}}/ai/search/advanced
+Content-Type: application/json
+
+{
+  "query": "الذكاء الاصطناعي",
+  "page": 1,
+  "pageSize": 10,
+  "sortBy": 0
+}
+
+### استخراج كلمات مفتاحية
+POST {{baseUrl}}/ai/extract-keywords
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً."
+}
+
+### ========================================
+### 3. مساعد الكتابة (يحتاج Token)
+### ========================================
+
+### تحسين النص
+POST {{baseUrl}}/ai/writing/improve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "هذا   نص  يحتاج  تحسين .يوجد  مسافات  زائدة"
+}
+
+### توليد عناوين
+POST {{baseUrl}}/ai/writing/generate-titles?count=5
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي يغير العالم. التطبيقات متعددة في كل المجالات. المستقبل واعد بإمكانيات لا حصر لها."
+}
+
+### اقتراح تاجات
+POST {{baseUrl}}/ai/writing/suggest-tags?count=10
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي والتعلم الآلي ومعالجة اللغات الطبيعية والرؤية الحاسوبية هي من أهم مجالات التقنية الحديثة."
+}
+
+### تحليل قابلية القراءة
+POST {{baseUrl}}/ai/writing/analyze-readability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية. تطبيقات الذكاء الاصطناعي موجودة في كل مكان من حولنا، من المساعدات الصوتية إلى السيارات ذاتية القيادة. المستقبل يحمل إمكانيات لا حصر لها لهذه التقنية المذهلة."
+}
+
+### توليد ملخص
+POST {{baseUrl}}/ai/writing/generate-summary?maxLength=200
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية."
+}
+
+### فحص القواعد
+POST {{baseUrl}}/ai/writing/check-grammar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "هذا  نص  للاختبار .يوجد  مسافات  زائدة"
+}
+
+### ========================================
+### 4. التلخيص التلقائي (يحتاج Token)
+### ========================================
+
+### توليد ملخص تلقائي
+POST {{baseUrl}}/summarization/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية. تطبيقات الذكاء الاصطناعي موجودة في كل مكان من حولنا، من المساعدات الصوتية إلى السيارات ذاتية القيادة. المستقبل يحمل إمكانيات لا حصر لها لهذه التقنية المذهلة. التطور السريع في هذا المجال يفتح آفاقاً جديدة للابتكار والتقدم.",
+  "maxSentences": 3
+}
+
+### استخراج النقاط الرئيسية
+POST {{baseUrl}}/summarization/key-points
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية. تطبيقات الذكاء الاصطناعي موجودة في كل مكان من حولنا.",
+  "maxPoints": 5
+}
+
+### توليد ملخص قصير
+POST {{baseUrl}}/summarization/short-summary
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً.",
+  "maxWords": 50
+}
+
+### ========================================
+### 5. كشف الانتحال (يحتاج Token)
+### ========================================
+
+### فحص الانتحال
+POST {{baseUrl}}/plagiarism/check
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية."
+}
+
+### مقارنة مقالين
+POST {{baseUrl}}/plagiarism/compare
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content1": "الذكاء الاصطناعي يغير العالم",
+  "content2": "الذكاء الاصطناعي يحدث ثورة في العالم"
+}
+
+### نسبة التشابه بين مقالين
+GET {{baseUrl}}/plagiarism/similarity/1/2
+Authorization: Bearer {{token}}
+
+### ========================================
+### 6. مراقبة المحتوى (يحتاج Token)
+### ========================================
+
+### مراقبة مقال
+POST {{baseUrl}}/moderation/article
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "هذا محتوى نظيف وآمن للنشر. يتحدث عن الذكاء الاصطناعي وتطبيقاته المختلفة."
+}
+
+### مراقبة تعليق
+POST {{baseUrl}}/moderation/comment
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "comment": "تعليق جيد ومفيد"
+}
+
+### ========================================
+### 7. التوصيات
+### ========================================
+
+### توصيات مخصصة (يحتاج Token)
+GET {{baseUrl}}/ai/recommendations/personalized?count=10
+Authorization: Bearer {{token}}
+
+### مقالات مشابهة (لا يحتاج Token)
+GET {{baseUrl}}/ai/recommendations/similar/1?count=5
+
+### المقالات الرائجة (لا يحتاج Token)
+GET {{baseUrl}}/ai/recommendations/trending?count=10
+
+### تحديث تفضيلات المستخدم (يحتاج Token)
+POST {{baseUrl}}/ai/recommendations/update-preferences
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "articleId": 1,
+  "action": 1
+}
+
+### ========================================
+### 8. التحليلات (يحتاج Token)
+### ========================================
+
+### تحليل سلوك المستخدم
+GET {{baseUrl}}/analytics/user-behavior
+Authorization: Bearer {{token}}
+
+### التنبؤ بالاتجاهات
+GET {{baseUrl}}/analytics/predict-trends?days=7
+Authorization: Bearer {{token}}
+
+### أداء المحتوى
+GET {{baseUrl}}/analytics/content-performance/1
+Authorization: Bearer {{token}}
+
+### ========================================
+### 9. Health Check (لا يحتاج Token)
+### ========================================
+
+### فحص صحة النظام
+GET {{baseUrl}}/../health
+
+### فحص الجاهزية
+GET {{baseUrl}}/../health/ready
+
+### فحص التشغيل
+GET {{baseUrl}}/../health/live

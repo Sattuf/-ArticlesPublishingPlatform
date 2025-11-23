@@ -1,0 +1,51 @@
+# HTTP (Development)
+:80 {
+    # Reverse proxy for the frontend
+    handle / {
+        reverse_proxy frontend:80
+    }
+
+    # Reverse proxy for the backend API
+    handle /api/* {
+        reverse_proxy backend:5001
+    }
+
+    # Serve static files from the backend (e.g., uploaded images)
+    handle /uploads/* {
+        reverse_proxy backend:5001
+    }
+}
+
+# HTTPS (Production)
+# Uncomment and configure the following block for production with SSL
+# Replace 'yourdomain.com' with your actual domain
+# 
+# yourdomain.com {
+#     # Enable automatic HTTPS with Let's Encrypt
+#     tls {
+#         dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+#         # Or use other DNS providers: route53, digitalocean, etc.
+#         # Or use HTTP challenge: tls email@example.com
+#     }
+# 
+#     # Reverse proxy for the frontend
+#     handle / {
+#         reverse_proxy frontend:80
+#     }
+# 
+#     # Reverse proxy for the backend API
+#     handle /api/* {
+#         reverse_proxy backend:5001
+#     }
+# 
+#     # Serve static files from the backend
+#     handle /uploads/* {
+#         reverse_proxy backend:5001
+#     }
+# 
+#     # Redirect HTTP to HTTPS
+#     @http {
+#         protocol http
+#     }
+#     redir @http https://{host}{uri} permanent
+# }

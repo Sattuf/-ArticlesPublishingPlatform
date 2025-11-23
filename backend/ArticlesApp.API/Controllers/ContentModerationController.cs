@@ -1,0 +1,132 @@
+using ArticlesApp.API.DTOs;
+using ArticlesApp.API.Services.AI;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ArticlesApp.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ContentModerationController : ControllerBase
+{
+    private readonly IContentModerationService _moderationService;
+    private readonly ILogger<ContentModerationController> _logger;
+
+    public ContentModerationController(
+        IContentModerationService moderationService,
+        ILogger<ContentModerationController> logger)
+    {
+        _moderationService = moderationService;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// مراقبة مقال
+    /// </summary>
+    [HttpPost("moderate-article")]
+    [Authorize(Roles = "Author,Admin")]
+    public async Task<ActionResult<ModerationResultDto>> ModerateArticle([FromBody] ContentRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Content))
+                return BadRequest("المحتوى فارغ");
+
+            var result = await _moderationService.ModerateArticleAsync(request.Content);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "خطأ في مراقبة المقال");
+            return StatusCode(500, "حدث خطأ أثناء مراقبة المحتوى");
+        }
+    }
+
+    /// <summary>
+    /// مراقبة تعليق
+    /// </summary>
+    [HttpPost("moderate-comment")]
+    [Authorize]
+    public async Task<ActionResult<ModerationResultDto>> ModerateComment([FromBody] ContentRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Content))
+                return BadRequest("التعليق فارغ");
+
+            var result = await _moderationService.ModerateCommentAsync(request.Content);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "خطأ في مراقبة التعليق");
+            return StatusCode(500, "حدث خطأ أثناء مراقبة التعليق");
+        }
+    }
+
+    /// <summary>
+    /// فحص أمان المحتوى
+    /// </summary>
+    [HttpPost("check-safety")]
+    [Authorize(Roles = "Author,Admin")]
+    public async Task<ActionResult<bool>> CheckContentSafety([FromBody] ContentRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Content))
+                return BadRequest("المحتوى فارغ");
+
+            var isSafe = await _moderationService.IsContentSafeAsync(request.Content);
+            return Ok(new { isSafe });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "خطأ في فحص أمان المحتوى");
+            return StatusCode(500, "حدث خطأ أثناء الفحص");
+        }
+    }
+
+    /// <summary>
+    /// تقييم جودة المحتوى
+    /// </summary>
+    [HttpPost("assess-quality")]
+    [Authorize(Roles = "Author,Admin")]
+    public async Task<ActionResult<ContentQualityDto>> AssessContentQuality([FromBody] ContentRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Content))
+                return BadRequest("المحتوى فارغ");
+
+            var quality = await _moderationService.AssessContentQualityAsync(request.Content);
+            return Ok(quality);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "خطأ في تقييم جودة المحتوى");
+            return StatusCode(500, "حدث خطأ أثناء التقييم");
+        }
+    }
+
+    /// <summary>
+    /// كشف الكلمات المحظورة
+    /// </summary>
+    [HttpPost("detect-bad-words")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<List<string>>> DetectBadWords([FromBody] ContentRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(request.Content))
+                return BadRequest("المحتوى فارغ");
+
+            var badWords = await _moderationService.DetectBadWordsAsync(request.Content);
+            return Ok(badWords);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "خطأ في كشف الكلمات المحظورة");
+            return StatusCode(500, "حدث خطأ أثناء الكشف");
+        }
+    }
+}

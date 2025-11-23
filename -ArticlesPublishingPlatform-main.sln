@@ -1,0 +1,36 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArticlesApp.API", "backend\ArticlesApp.API\ArticlesApp.API.csproj", "{44BA9307-DA6C-4628-F196-4FC52B8CCEBD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArticlesApp.API.Tests", "backend\ArticlesApp.API.Tests\ArticlesApp.API.Tests.csproj", "{7032B5DA-EE22-ADED-D64E-01FFD92B702B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{44BA9307-DA6C-4628-F196-4FC52B8CCEBD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44BA9307-DA6C-4628-F196-4FC52B8CCEBD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44BA9307-DA6C-4628-F196-4FC52B8CCEBD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44BA9307-DA6C-4628-F196-4FC52B8CCEBD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7032B5DA-EE22-ADED-D64E-01FFD92B702B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7032B5DA-EE22-ADED-D64E-01FFD92B702B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7032B5DA-EE22-ADED-D64E-01FFD92B702B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7032B5DA-EE22-ADED-D64E-01FFD92B702B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{44BA9307-DA6C-4628-F196-4FC52B8CCEBD} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{7032B5DA-EE22-ADED-D64E-01FFD92B702B} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7E18DAC7-8FCD-4334-99F0-F6EE24321EE3}
+	EndGlobalSection
+EndGlobal

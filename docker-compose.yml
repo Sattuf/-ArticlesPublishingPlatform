@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: articles-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ArticlesAppDb}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env file}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - articles-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend/ArticlesApp.API
+      dockerfile: Dockerfile
+    container_name: articles-backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
+      - ASPNETCORE_URLS=${ASPNETCORE_URLS:-http://+:5001}
+      - ConnectionStrings__DefaultConnection=Host=${DB_HOST:-postgres};Database=${POSTGRES_DB:-ArticlesAppDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      - JwtSettings__SecretKey=${JWT_SECRET_KEY:?Please set JWT_SECRET_KEY in .env file}
+      - JwtSettings__Issuer=${JWT_ISSUER:-ArticlesApp}
+      - JwtSettings__Audience=${JWT_AUDIENCE:-ArticlesAppUsers}
+      - JwtSettings__ExpiryInMinutes=${JWT_EXPIRY_MINUTES:-60}
+      - AISettings__OpenAIApiKey=${OPENAI_API_KEY:-}
+      - AISettings__GeminiApiKey=${GEMINI_API_KEY:-}
+    ports:
+      - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - articles-network
+    volumes:
+      - ./backend/ArticlesApp.API/wwwroot/uploads:/app/wwwroot/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: articles-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - articles-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: redis-server --appendonly yes
+
+  # Frontend
+  caddy:
+    image: caddy:2-alpine
+    container_name: articles-caddy
+    restart: unless-stopped
+    ports:
+      # The Caddyfile is configured to listen on port 80 for HTTP
+      - "80:80"
+      # In a production environment, you would map 443:443 for HTTPS
+      # - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - articles-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: articles-frontend
+    # Remove port mapping as Caddy will handle external access
+    # ports:
+    #   - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - articles-network
+
+volumes:
+  caddy_data:
+  postgres_data:
+  redis_data:
+
+networks:
+  articles-network:
+    driver: bridge
