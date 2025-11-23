@@ -35,7 +35,7 @@ public class ArticlePerformanceDto
     public Dictionary<string, double> Factors { get; set; } = new();
 }
 
-public class InsightDto
+public class ContentInsightDto
 {
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

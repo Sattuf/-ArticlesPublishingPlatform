@@ -12,5 +12,11 @@ export default defineConfig({
         secure: false
       }
     }
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-router-dom', '@reduxjs/toolkit', 'react-redux'],
+    esbuildOptions: {
+      target: 'esnext'
+    }
   }
 })

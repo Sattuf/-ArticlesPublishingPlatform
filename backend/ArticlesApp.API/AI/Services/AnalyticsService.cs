@@ -221,18 +221,18 @@ public class AnalyticsService : IAnalyticsService
         }
     }
 
-    public async Task<List<InsightDto>> GetContentInsightsAsync()
+    public async Task<List<ContentInsightDto>> GetContentInsightsAsync()
     {
         try
         {
-            var insights = new List<InsightDto>();
+            var insights = new List<ContentInsightDto>();
 
             // تحليل الاتجاهات
             var trends = await PredictTrendsAsync(7);
             if (trends.Any())
             {
                 var topTrend = trends.First();
-                insights.Add(new InsightDto
+                insights.Add(new ContentInsightDto
                 {
                     Title = $"الموضوع الرائج: {topTrend.Keyword}",
                     Description = $"تم ذكر هذا الموضوع {topTrend.Frequency} مرة مع تفاعل إجمالي {topTrend.TotalEngagement}",
@@ -258,7 +258,7 @@ public class AnalyticsService : IAnalyticsService
             if (recentArticles.Any())
             {
                 var avgViews = recentArticles.Average(a => a.ViewCount);
-                insights.Add(new InsightDto
+                insights.Add(new ContentInsightDto
                 {
                     Title = "أداء المقالات الأخيرة",
                     Description = $"متوسط المشاهدات: {avgViews:F0} مشاهدة",
@@ -281,7 +281,7 @@ public class AnalyticsService : IAnalyticsService
 
             if (poorPerformingArticles > 5)
             {
-                insights.Add(new InsightDto
+                insights.Add(new ContentInsightDto
                 {
                     Title = "تحذير: مقالات بأداء ضعيف",
                     Description = $"{poorPerformingArticles} مقال حصل على أقل من 50 مشاهدة",

@@ -90,7 +90,7 @@ public class AnalyticsController : ControllerBase
     /// </summary>
     [HttpGet("insights")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<List<InsightDto>>> GetContentInsights()
+    public async Task<ActionResult<List<ContentInsightDto>>> GetContentInsights()
     {
         try
         {

@@ -48,13 +48,13 @@ function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-success-600 via-success-700 to-primary-600 px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-600 via-primary-700 to-accent-600 px-4 py-12">
       <div className="w-full max-w-6xl">
         {/* Main Card */}
         <div className="bg-white rounded-3xl shadow-large overflow-hidden">
           <div className="grid lg:grid-cols-2">
             {/* Info Side */}
-            <div className="order-1 lg:order-1 hidden lg:flex bg-gradient-to-br from-success-600 to-primary-600 p-12 flex-col justify-center items-center text-white">
+            <div className="order-1 lg:order-1 hidden lg:flex bg-gradient-to-br from-primary-600 to-accent-600 p-12 flex-col justify-center items-center text-white">
               <div className="max-w-md text-center">
                 <div className="mb-8">
                   <div className="inline-flex items-center justify-center w-24 h-24 bg-white/20 backdrop-blur-sm rounded-full mb-6">
@@ -65,7 +65,7 @@ function RegisterPage() {
                 <p className="text-white/90 mb-12">
                   ابدأ رحلتك في عالم الكتابة والنشر
                 </p>
-                
+
                 {/* Benefits */}
                 <div className="space-y-6 text-right">
                   <div className="flex items-start gap-4">
@@ -98,8 +98,8 @@ function RegisterPage() {
               <div className="p-8 lg:p-12">
                 {/* Logo & Title */}
                 <div className="text-center mb-8">
-                  <div className="inline-flex items-center justify-center w-16 h-16 bg-success-100 rounded-full mb-4">
-                    <UserPlus className="text-success-600" size={32} />
+                  <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-100 rounded-full mb-4">
+                    <UserPlus className="text-primary-600" size={32} />
                   </div>
                   <h2 className="text-3xl font-bold text-gray-900 mb-2">إنشاء حساب جديد</h2>
                   <p className="text-gray-600">انضم إلى مجتمع الكتّاب والقراء</p>
@@ -134,7 +134,7 @@ function RegisterPage() {
                       <input
                         type="text"
                         id="displayName"
-                        className="w-full pr-12 pl-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-success-500 focus:border-transparent transition-all"
+                        className="w-full pr-12 pl-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                         placeholder="أحمد محمد"
                         value={formData.displayName}
                         onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
@@ -156,7 +156,7 @@ function RegisterPage() {
                       <input
                         type="email"
                         id="email"
-                        className="w-full pr-12 pl-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-success-500 focus:border-transparent transition-all"
+                        className="w-full pr-12 pl-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                         placeholder="example@email.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -178,7 +178,7 @@ function RegisterPage() {
                       <input
                         type={showPassword ? 'text' : 'password'}
                         id="password"
-                        className="w-full pr-12 pl-12 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-success-500 focus:border-transparent transition-all"
+                        className="w-full pr-12 pl-12 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                         placeholder="••••••••"
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -207,16 +207,16 @@ function RegisterPage() {
                       id="acceptTerms"
                       checked={acceptTerms}
                       onChange={(e) => setAcceptTerms(e.target.checked)}
-                      className="mt-1 w-4 h-4 text-success-600 border-gray-300 rounded focus:ring-success-500"
+                      className="mt-1 w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
                       required
                     />
                     <label htmlFor="acceptTerms" className="text-sm text-gray-700">
                       أوافق على{' '}
-                      <a href="/terms" className="text-success-600 hover:text-success-700 font-medium transition-colors">
+                      <a href="/terms" className="text-primary-600 hover:text-primary-700 font-medium transition-colors">
                         الشروط والأحكام
                       </a>
                       {' '}و{' '}
-                      <a href="/privacy" className="text-success-600 hover:text-success-700 font-medium transition-colors">
+                      <a href="/privacy" className="text-primary-600 hover:text-primary-700 font-medium transition-colors">
                         سياسة الخصوصية
                       </a>
                     </label>
@@ -226,7 +226,7 @@ function RegisterPage() {
                   <button
                     type="submit"
                     disabled={loading || !acceptTerms}
-                    className="w-full flex items-center justify-center gap-2 bg-success-600 hover:bg-success-700 text-white font-semibold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    className="w-full flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                   >
                     {loading ? (
                       <>
@@ -257,7 +257,7 @@ function RegisterPage() {
                   {/* Login Link */}
                   <div className="text-center">
                     <span className="text-gray-600">لديك حساب بالفعل؟ </span>
-                    <Link to="/login" className="text-success-600 hover:text-success-700 font-semibold transition-colors">
+                    <Link to="/login" className="text-primary-600 hover:text-primary-700 font-semibold transition-colors">
                       تسجيل الدخول
                     </Link>
                   </div>

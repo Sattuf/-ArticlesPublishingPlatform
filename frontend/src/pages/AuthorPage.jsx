@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import api from '../../services/api'
+import api from '../services/api.js'
 import toast from 'react-hot-toast'
-import { User, Mail, Globe, Loader2 } from 'lucide-react'
-import ArticleCard from '../../components/Article/ArticleCard'
-import Pagination from '../../components/Common/Pagination'
+import { User, Mail, Globe, Loader2, FileText } from 'lucide-react'
+import ArticleCard from '../components/Article/ArticleCard.jsx'
+import Pagination from '../components/Common/Pagination.jsx'
 
 function AuthorPage() {
   const { authorId } = useParams()
@@ -26,30 +26,30 @@ function AuthorPage() {
       // 1. Fetch Author Info (assuming a separate endpoint exists or using a placeholder)
       // Since there is no dedicated Author endpoint, we'll use the User endpoint if available.
       // For now, we'll rely on the author info embedded in the articles response.
-      
+
       // 2. Fetch Articles by Author
       const articlesResponse = await api.get(`/articles/author/${authorId}`, {
         params: { page, pageSize: pagination.pageSize },
       })
 
       const { articles: fetchedArticles, totalCount, totalPages, pageSize } = articlesResponse.data
-      
+
       if (fetchedArticles.length > 0) {
         // Extract author info from the first article
         setAuthor(fetchedArticles[0].author)
       } else {
         // If no articles, try to fetch user info directly (assuming a /users/{id} endpoint)
         try {
-            const userResponse = await api.get(`/users/${authorId}`);
-            setAuthor(userResponse.data);
+          const userResponse = await api.get(`/users/${authorId}`);
+          setAuthor(userResponse.data);
         } catch (e) {
-            // If user endpoint fails, set a default author structure
-            setAuthor({
-                id: authorId,
-                displayName: 'كاتب غير معروف',
-                bio: 'لا توجد مقالات منشورة لهذا الكاتب.',
-                profilePictureUrl: null
-            });
+          // If user endpoint fails, set a default author structure
+          setAuthor({
+            id: authorId,
+            displayName: 'كاتب غير معروف',
+            bio: 'لا توجد مقالات منشورة لهذا الكاتب.',
+            profilePictureUrl: null
+          });
         }
       }
 

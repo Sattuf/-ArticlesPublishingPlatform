@@ -14,11 +14,11 @@ function ArticlePage() {
   const dispatch = useDispatch()
   const { currentArticle, loading } = useSelector((state) => state.articles)
   const { user } = useSelector((state) => state.auth)
-  
+
   const [liked, setLiked] = useState(false)
   const [likeCount, setLikeCount] = useState(0)
   const [isLiking, setIsLiking] = useState(false)
-  
+
   // AI Summary states
   const [showSummary, setShowSummary] = useState(false)
   const [generatingSummary, setGeneratingSummary] = useState(false)
@@ -37,7 +37,7 @@ function ArticlePage() {
 
   const fetchReactionStatus = async () => {
     if (!currentArticle) return
-    
+
     try {
       const response = await api.get(`/articles/${currentArticle.id}/reactions`)
       setLiked(response.data.liked)
@@ -80,26 +80,26 @@ function ArticlePage() {
 
   const handleGenerateSummary = async () => {
     if (generatingSummary) return
-    
+
     setGeneratingSummary(true)
     try {
       // Extract text from HTML content
       const tempDiv = document.createElement('div')
       tempDiv.innerHTML = currentArticle.content
       const textContent = tempDiv.textContent || tempDiv.innerText || ''
-      
+
       // Generate summary
       const summaryText = await aiService.generateSummary(textContent, 300)
-      
+
       // Extract key points
       const keyPoints = await aiService.extractKeyPoints(textContent, 5)
-      
+
       // Calculate stats
       const wordCount = textContent.split(/\s+/).length
       const charCount = textContent.length
       const summaryWordCount = summaryText.split(/\s+/).length
       const compressionRatio = ((1 - summaryWordCount / wordCount) * 100).toFixed(1)
-      
+
       setSummary({
         text: summaryText,
         keyPoints: keyPoints,
@@ -110,7 +110,7 @@ function ArticlePage() {
           compressionRatio: compressionRatio
         }
       })
-      
+
       setShowSummary(true)
       toast.success('تم توليد الملخص بنجاح!')
     } catch (error) {
@@ -173,24 +173,23 @@ function ArticlePage() {
                 {currentArticle.author.displayName.charAt(0)}
               </div>
             )}
-            
-	            {/* Author Info */}
-	            <div className="flex-1">
-	              <Link to={`/author/${currentArticle.author.id}`} className="flex items-center gap-2 text-gray-900 font-semibold hover:text-primary-600 transition-colors">
-	                {currentArticle.author.displayName}
-	              </Link>
-                {currentArticle.author.promotedToAuthorAt && 
-                 (new Date() - new Date(currentArticle.author.promotedToAuthorAt)) < 12 * 60 * 60 * 1000 && (
+
+            {/* Author Info */}
+            <div className="flex-1">
+              <Link to={`/author/${currentArticle.author.id}`} className="flex items-center gap-2 text-gray-900 font-semibold hover:text-primary-600 transition-colors">
+                {currentArticle.author.displayName}
+              </Link>
+              {currentArticle.author.promotedToAuthorAt &&
+                (new Date() - new Date(currentArticle.author.promotedToAuthorAt)) < 12 * 60 * 60 * 1000 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-md">
                     <Sparkles size={10} />
                     <span>كاتب جديد</span>
                   </span>
                 )}
-              </div>
               {currentArticle.author.bio && (
                 <p className="text-sm text-gray-600 mt-1 max-w-md" title={currentArticle.author.bio}>
-                  {currentArticle.author.bio.length > 80 
-                    ? `${currentArticle.author.bio.substring(0, 80)}...` 
+                  {currentArticle.author.bio.length > 80
+                    ? `${currentArticle.author.bio.substring(0, 80)}...`
                     : currentArticle.author.bio}
                 </p>
               )}
@@ -210,18 +209,20 @@ function ArticlePage() {
           </div>
         </div>
 
-        {currentArticle.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {currentArticle.tags.map((tag, index) => (
-              <span
-                key={index}
-                className="bg-primary-50 text-primary-700 px-3 py-1 rounded-full text-sm"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
+        {
+          currentArticle.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-6">
+              {currentArticle.tags.map((tag, index) => (
+                <span
+                  key={index}
+                  className="bg-primary-50 text-primary-700 px-3 py-1 rounded-full text-sm"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )
+        }
 
         <div
           className="prose max-w-none prose-img:rounded-xl prose-img:shadow-soft prose-img:max-w-full prose-img:h-auto mb-10 leading-relaxed"
@@ -241,7 +242,7 @@ function ArticlePage() {
                   <p className="text-sm text-gray-600">احصل على ملخص سريع للمقال مع النقاط الرئيسية</p>
                 </div>
               </div>
-              
+
               {!showSummary && (
                 <button
                   onClick={handleGenerateSummary}
@@ -352,16 +353,14 @@ function ArticlePage() {
             <button
               onClick={handleLike}
               disabled={isLiking}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
-                liked
-                  ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${liked
+                ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               <Heart
-                className={`w-5 h-5 transition-all ${
-                  liked ? 'fill-red-600' : ''
-                }`}
+                className={`w-5 h-5 transition-all ${liked ? 'fill-red-600' : ''
+                  }`}
               />
               <span>{liked ? 'أعجبني' : 'إعجاب'}</span>
               <span className="bg-white px-2 py-0.5 rounded-full text-sm">
@@ -384,14 +383,14 @@ function ArticlePage() {
             </div>
           </div>
         </div>
-      </article>
+      </article >
 
       {/* Comments Section */}
-      <CommentSection 
-        articleId={currentArticle.id} 
+      < CommentSection
+        articleId={currentArticle.id}
         authorId={currentArticle.author.id}
       />
-    </div>
+    </div >
   )
 }
 
