@@ -38,8 +38,8 @@ public class ArticleService : IArticleService
         {
             Title = request.Title,
             Slug = slug,
-            Content = _sanitizer.Sanitize(request.Content), // Sanitize content
-            Excerpt = _sanitizer.Sanitize(request.Excerpt), // Sanitize excerpt
+            Content = _sanitizer.Sanitize(request.Content ?? string.Empty), // Sanitize content
+            Excerpt = _sanitizer.Sanitize(request.Excerpt ?? string.Empty), // Sanitize excerpt
             AuthorId = authorId,
             CategoryId = request.CategoryId,
             Status = request.Status,
@@ -81,8 +81,8 @@ public class ArticleService : IArticleService
         }
 
         article.Title = request.Title;
-        article.Content = _sanitizer.Sanitize(request.Content); // Sanitize content
-        article.Excerpt = _sanitizer.Sanitize(request.Excerpt); // Sanitize excerpt
+        article.Content = _sanitizer.Sanitize(request.Content ?? string.Empty); // Sanitize content
+        article.Excerpt = _sanitizer.Sanitize(request.Excerpt ?? string.Empty); // Sanitize excerpt
         article.CategoryId = request.CategoryId;
         article.UpdatedAt = DateTime.UtcNow;
         article.VersionNumber++;

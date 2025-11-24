@@ -140,12 +140,7 @@ function Navbar() {
                 >
                   تسجيل دخول
                 </Link>
-                <Link
-                  to="/register"
-                  className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-7 py-3 rounded-full shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  إنشاء حساب
-                </Link>
+
               </div>
             )}
           </div>
@@ -255,13 +250,7 @@ function Navbar() {
                   >
                     تسجيل دخول
                   </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-center bg-primary-600 hover:bg-primary-700 text-white font-semibold px-4 py-3 rounded-xl shadow-md transition-colors"
-                  >
-                    إنشاء حساب
-                  </Link>
+
                 </div>
               )}
             </div>

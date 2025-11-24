@@ -74,7 +74,7 @@ function HomePage() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link
-              to="/register"
+              to="/login"
               className="group flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-8 py-4 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
             >
               <span>ابدأ الآن</span>
@@ -255,7 +255,7 @@ function HomePage() {
               قدّم طلبك للإدارة وسنقوم بمراجعته في أقرب وقت
             </p>
             <Link
-              to={user ? "#" : "/register"}
+              to={user ? "#" : "/login"}
               onClick={user ? (e) => {
                 e.preventDefault();
                 window.location.href = "mailto:sattufmuhammedhayr@gmail.com?subject=طلب الترقية إلى كاتب&body=مرحباً،%0D%0A%0D%0Aأرغب في التقدم بطلب للترقية من قارئ إلى كاتب.%0D%0A%0D%0Aالاسم: [اسمك]%0D%0Aالبريد الإلكتروني: [بريدك]%0D%0A%0D%0Aنبذة عني:%0D%0A[اكتب نبذة مختصرة عنك وعن اهتماماتك في الكتابة]%0D%0A%0D%0Aالمواضيع التي أرغب في الكتابة عنها:%0D%0A[اذكر المواضيع]%0D%0A%0D%0Aشكراً لكم";

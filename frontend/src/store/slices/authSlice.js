@@ -22,48 +22,7 @@ const initialState = {
   error: null,
 }
 
-// Async thunks
-export const register = createAsyncThunk(
-  'auth/register',
-  async (credentials, { rejectWithValue }) => {
-    try {
-      console.log('Registering with credentials:', credentials)
-      const response = await api.post('/auth/register', credentials)
-      console.log('Registration response:', response.data)
-      return response.data
-    } catch (error) {
-      console.error('Registration error:', error)
-      const errorMessage = error.response?.data?.message || error.message || 'فشل التسجيل'
-      console.error('Error message:', errorMessage)
-      return rejectWithValue(errorMessage)
-    }
-  }
-)
-
-export const login = createAsyncThunk(
-  'auth/login',
-  async (credentials, { rejectWithValue }) => {
-    try {
-      const response = await api.post('/auth/login', credentials)
-      return response.data
-    } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل تسجيل الدخول')
-    }
-  }
-)
-
-export const resendConfirmationEmail = createAsyncThunk(
-  'auth/resendConfirmationEmail',
-  async (email, { rejectWithValue }) => {
-    try {
-      const response = await api.post('/auth/resend-confirmation-email', { email })
-      return response.data
-    } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل إرسال رابط التفعيل')
-    }
-  }
-)
-
+// Google Login - الطريقة الوحيدة لتسجيل الدخول
 export const googleLogin = createAsyncThunk(
   'auth/googleLogin',
   async (idToken, { rejectWithValue }) => {
@@ -72,18 +31,6 @@ export const googleLogin = createAsyncThunk(
       return response.data
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'فشل تسجيل الدخول عبر Google')
-    }
-  }
-)
-
-export const setPassword = createAsyncThunk(
-  'auth/setPassword',
-  async ({ userId, newPassword }, { rejectWithValue }) => {
-    try {
-      const response = await api.post('/auth/set-password', { userId, newPassword })
-      return response.data
-    } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل تعيين كلمة المرور')
     }
   }
 )
@@ -109,56 +56,6 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Register
-      .addCase(register.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(register.fulfilled, (state, action) => {
-        state.loading = false
-        state.error = null
-      })
-      .addCase(register.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Login
-      .addCase(login.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(login.fulfilled, (state, action) => {
-        state.loading = false
-        state.token = action.payload.token
-        state.user = {
-          userId: action.payload.userId,
-          email: action.payload.email,
-          displayName: action.payload.displayName,
-          role: action.payload.role,
-          profilePictureUrl: action.payload.profilePictureUrl,
-          bio: action.payload.bio,
-        }
-        localStorage.setItem('token', action.payload.token)
-        localStorage.setItem('user', JSON.stringify(state.user))
-        api.defaults.headers.common['Authorization'] = `Bearer ${action.payload.token}`
-      })
-      .addCase(login.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Resend Confirmation Email
-      .addCase(resendConfirmationEmail.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(resendConfirmationEmail.fulfilled, (state) => {
-        state.loading = false
-        state.error = null
-      })
-      .addCase(resendConfirmationEmail.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
       // Google Login
       .addCase(googleLogin.pending, (state) => {
         state.loading = true
@@ -180,19 +77,6 @@ const authSlice = createSlice({
         api.defaults.headers.common['Authorization'] = `Bearer ${action.payload.token}`
       })
       .addCase(googleLogin.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Set Password
-      .addCase(setPassword.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(setPassword.fulfilled, (state) => {
-        state.loading = false
-        state.error = null
-      })
-      .addCase(setPassword.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload
       })

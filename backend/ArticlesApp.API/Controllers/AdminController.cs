@@ -155,32 +155,6 @@ public class AdminController : ControllerBase
         return Ok(new { message = "User email confirmed successfully" });
     }
 
-    [HttpPost("users/{id}/resend-confirmation")]
-    public async Task<IActionResult> ResendConfirmationEmail(string id, [FromServices] IAuthService authService)
-    {
-        var user = await _userManager.FindByIdAsync(id);
-        if (user == null)
-        {
-            return NotFound(new { message = "User not found" });
-        }
-
-        if (user.EmailConfirmed)
-        {
-            return BadRequest(new { message = "Email is already confirmed" });
-        }
-
-        var (success, error) = await authService.ResendConfirmationEmailAsync(user.Email!);
-        
-        if (!success)
-        {
-            return BadRequest(new { message = error ?? "Failed to resend confirmation email" });
-        }
-
-        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-        await _auditLogService.LogAsync(actorId, "ResendConfirmation", "User", id);
-
-        return Ok(new { message = "Confirmation email sent successfully" });
-    }
 
     [HttpDelete("users/{id}")]
     public async Task<IActionResult> DeleteUser(string id)
