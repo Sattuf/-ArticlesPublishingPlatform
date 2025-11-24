@@ -10,4 +10,6 @@ public interface IAuthService
     Task<(bool Success, string? Error)> ResetPasswordAsync(ResetPasswordRequest request);
     Task<(bool Success, string? Error)> ConfirmEmailAsync(ConfirmEmailRequest request);
     Task<(bool Success, string? Error)> ResendConfirmationEmailAsync(string email);
+    Task<(bool Success, string? Error, LoginResponse? Response)> GoogleLoginAsync(GoogleLoginRequest request);
+    Task<(bool Success, string? Error)> SetPasswordAsync(SetPasswordRequest request);
 }

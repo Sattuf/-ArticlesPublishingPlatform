@@ -10,6 +10,7 @@ import RegisterPage from './pages/Auth/RegisterPage'
 import ForgotPasswordPage from './pages/Auth/ForgotPasswordPage'
 import ResetPasswordPage from './pages/Auth/ResetPasswordPage'
 import ConfirmEmailPage from './pages/Auth/ConfirmEmailPage'
+import SetPasswordPage from './pages/Auth/SetPasswordPage'
 import ProfilePage from './pages/ProfilePage'
 import PrivacyPage from './pages/PrivacyPage'
 import ArticlePage from './pages/ArticlePage'
@@ -36,6 +37,7 @@ function App() {
       <Route path="forgot-password" element={user ? <Navigate to="/dashboard" /> : <ForgotPasswordPage />} />
       <Route path="reset-password" element={user ? <Navigate to="/dashboard" /> : <ResetPasswordPage />} />
       <Route path="confirm-email" element={<ConfirmEmailPage />} />
+      <Route path="set-password" element={<SetPasswordPage />} />
 
       {/* Routes with Layout */}
       <Route path="/" element={<Layout />}>

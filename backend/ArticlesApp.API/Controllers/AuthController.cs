@@ -93,3 +93,29 @@ public class AuthController : ControllerBase
         return Ok(new { message = "Confirmation email sent if account exists and is not confirmed" });
     }
 }
+
+    [HttpPost("google-login")]
+    public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
+    {
+        var (success, error, response) = await _authService.GoogleLoginAsync(request);
+
+        if (!success)
+        {
+            return Unauthorized(new { message = error });
+        }
+
+        return Ok(response);
+    }
+
+    [HttpPost("set-password")]
+    public async Task<IActionResult> SetPassword([FromBody] SetPasswordRequest request)
+    {
+        var (success, error) = await _authService.SetPasswordAsync(request);
+
+        if (!success)
+        {
+            return BadRequest(new { message = error });
+        }
+
+        return Ok(new { message = "Password set successfully" });
+    }

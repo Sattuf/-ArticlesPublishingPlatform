@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Google.Apis.Auth;
 
 namespace ArticlesApp.API.Services;
 
@@ -41,7 +42,9 @@ public class AuthService : IAuthService
             Email = email,
             DisplayName = request.DisplayName,
             IsActive = true,
-            EmailConfirmed = false // Explicitly set to false - requires email confirmation
+            EmailConfirmed = false, // Explicitly set to false - requires email confirmation
+            IsOAuthUser = false,
+            HasPassword = true
         };
 
         var result = await _userManager.CreateAsync(user, request.Password);
@@ -272,3 +275,111 @@ public class AuthService : IAuthService
         };
     }
 }
+
+    public async Task<(bool Success, string? Error, LoginResponse? Response)> GoogleLoginAsync(GoogleLoginRequest request)
+    {
+        try
+        {
+            // Verify Google ID Token
+            var payload = await Google.Apis.Auth.GoogleJsonWebSignature.ValidateAsync(request.IdToken);
+            
+            if (payload == null)
+            {
+                return (false, "Invalid Google token", null);
+            }
+
+            var email = payload.Email;
+            var googleUserId = payload.Subject;
+            var displayName = payload.Name;
+
+            // Check if user already exists
+            var user = await _userManager.FindByEmailAsync(email);
+            
+            if (user == null)
+            {
+                // Create new user with Google OAuth
+                user = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    DisplayName = displayName,
+                    IsActive = true,
+                    EmailConfirmed = true, // Google users are pre-verified
+                    OAuthProvider = "Google",
+                    OAuthProviderId = googleUserId,
+                    IsOAuthUser = true,
+                    HasPassword = false // No password initially
+                };
+
+                var result = await _userManager.CreateAsync(user);
+                if (!result.Succeeded)
+                {
+                    return (false, string.Join(", ", result.Errors.Select(e => e.Description)), null);
+                }
+
+                await _userManager.AddToRoleAsync(user, "Reader");
+            }
+            else
+            {
+                // Update existing user with Google OAuth info if not already set
+                if (string.IsNullOrEmpty(user.OAuthProvider))
+                {
+                    user.OAuthProvider = "Google";
+                    user.OAuthProviderId = googleUserId;
+                    user.IsOAuthUser = true;
+                    user.EmailConfirmed = true; // Confirm email if logging in via Google
+                    await _userManager.UpdateAsync(user);
+                }
+                
+                // Check if account is active
+                if (!user.IsActive)
+                {
+                    return (false, "Your account has been deactivated. Please contact support.", null);
+                }
+            }
+
+            user.LastLoginAt = DateTime.UtcNow;
+            await _userManager.UpdateAsync(user);
+
+            var loginResponse = await GenerateJwtToken(user);
+            return (true, null, loginResponse);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Google login error: {ex.Message}");
+            return (false, "فشل تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.", null);
+        }
+    }
+
+    public async Task<(bool Success, string? Error)> SetPasswordAsync(SetPasswordRequest request)
+    {
+        var user = await _userManager.FindByIdAsync(request.UserId);
+        if (user == null)
+        {
+            return (false, "User not found");
+        }
+
+        // Check if user is OAuth user
+        if (!user.IsOAuthUser)
+        {
+            return (false, "This endpoint is only for OAuth users");
+        }
+
+        // Remove existing password if any
+        if (user.HasPassword)
+        {
+            await _userManager.RemovePasswordAsync(user);
+        }
+
+        // Add new password
+        var result = await _userManager.AddPasswordAsync(user, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            return (false, string.Join(", ", result.Errors.Select(e => e.Description)));
+        }
+
+        user.HasPassword = true;
+        await _userManager.UpdateAsync(user);
+
+        return (true, null);
+    }

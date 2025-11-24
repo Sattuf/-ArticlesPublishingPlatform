@@ -11,6 +11,12 @@ public class ApplicationUser : IdentityUser
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }
     public DateTime? PromotedToAuthorAt { get; set; } // تاريخ الترقية إلى كاتب
+    
+    // OAuth fields
+    public string? OAuthProvider { get; set; } // "Google", "Facebook", null for traditional
+    public string? OAuthProviderId { get; set; } // Google User ID or other provider ID
+    public bool IsOAuthUser { get; set; } = false; // true if registered via OAuth
+    public bool HasPassword { get; set; } = true; // false for OAuth-only users
 
     // Navigation properties
     public virtual ICollection<Article> Articles { get; set; } = new List<Article>();

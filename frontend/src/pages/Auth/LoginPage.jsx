@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { login, clearError, resendConfirmationEmail } from '../../store/slices/authSlice'
 import toast from 'react-hot-toast'
 import { LogIn, Mail, Lock, Eye, EyeOff, Shield, CheckCircle, Send } from 'lucide-react'
+import GoogleLoginButton from '../../components/GoogleLoginButton'
 
 function LoginPage() {
   const [formData, setFormData] = useState({ email: '', password: '' })
@@ -72,6 +73,21 @@ function LoginPage() {
                       </div>
                       <h2 className="text-3xl font-bold text-gray-900 mb-2">مرحباً بعودتك!</h2>
                       <p className="text-gray-600">سجل دخولك للوصول إلى حسابك</p>
+                    </div>
+
+                    {/* Google Login Button */}
+                    <div className="mb-6">
+                      <GoogleLoginButton text="تسجيل الدخول عبر Google" />
+                    </div>
+
+                    {/* Divider */}
+                    <div className="relative my-6">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-300"></div>
+                      </div>
+                      <div className="relative flex justify-center text-sm">
+                        <span className="px-4 bg-white text-gray-500">أو استخدم البريد الإلكتروني</span>
+                      </div>
                     </div>
 
                     {/* Error Alert */}
@@ -205,18 +221,8 @@ function LoginPage() {
                         )}
                       </button>
 
-                      {/* Divider */}
-                      <div className="relative my-6">
-                        <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-gray-300"></div>
-                        </div>
-                        <div className="relative flex justify-center text-sm">
-                          <span className="px-4 bg-white text-gray-500">أو</span>
-                        </div>
-                      </div>
-
                       {/* Register Link */}
-                      <div className="text-center">
+                      <div className="text-center pt-4">
                         <span className="text-gray-600">ليس لديك حساب؟ </span>
                         <Link to="/register" className="text-primary-600 hover:text-primary-700 font-semibold transition-colors">
                           إنشاء حساب جديد
@@ -236,30 +242,30 @@ function LoginPage() {
                     </div>
                     <h3 className="text-3xl font-bold mb-4">منصة المقالات</h3>
                     <p className="text-white/90 mb-12">
-                      انضم إلى مجتمعنا من الكتّاب والقراء المتميزين
+                      اكتب، شارك، واقرأ المقالات من مجتمع متنوع من الكتّاب
                     </p>
-                    
-                    {/* Features */}
+
+                    {/* Benefits */}
                     <div className="space-y-6 text-right">
                       <div className="flex items-start gap-4">
                         <CheckCircle size={24} className="flex-shrink-0 mt-1" />
                         <div>
-                          <h6 className="font-bold text-lg mb-1">نشر مقالاتك</h6>
-                          <p className="text-white/80 text-sm">شارك معرفتك مع الآلاف</p>
+                          <h6 className="font-bold text-lg mb-1">محتوى متنوع</h6>
+                          <p className="text-white/80 text-sm">آلاف المقالات في مختلف المجالات</p>
                         </div>
                       </div>
                       <div className="flex items-start gap-4">
                         <CheckCircle size={24} className="flex-shrink-0 mt-1" />
                         <div>
-                          <h6 className="font-bold text-lg mb-1">تفاعل مع القراء</h6>
-                          <p className="text-white/80 text-sm">تعليقات وإعجابات</p>
+                          <h6 className="font-bold text-lg mb-1">أدوات ذكية</h6>
+                          <p className="text-white/80 text-sm">استخدم الذكاء الاصطناعي في الكتابة</p>
                         </div>
                       </div>
                       <div className="flex items-start gap-4">
                         <CheckCircle size={24} className="flex-shrink-0 mt-1" />
                         <div>
-                          <h6 className="font-bold text-lg mb-1">إحصائيات متقدمة</h6>
-                          <p className="text-white/80 text-sm">تتبع أداء مقالاتك</p>
+                          <h6 className="font-bold text-lg mb-1">مجتمع نشط</h6>
+                          <p className="text-white/80 text-sm">تفاعل مع الكتّاب والقراء</p>
                         </div>
                       </div>
                     </div>
@@ -268,15 +274,12 @@ function LoginPage() {
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="text-center mt-8 text-white/90">
-              <p className="text-sm">
-                بتسجيل الدخول، أنت توافق على{' '}
-                <a href="/terms" className="underline hover:text-white transition-colors">الشروط والأحكام</a>
-                {' '}و{' '}
-                <a href="/privacy" className="underline hover:text-white transition-colors">سياسة الخصوصية</a>
-              </p>
-            </div>
+        {/* Footer */}
+        <div className="text-center mt-8 text-white/90">
+          <p className="text-sm">
+            بتسجيل الدخول، أنت توافق على شروط الاستخدام وسياسة الخصوصية
+          </p>
+        </div>
       </div>
     </div>
   )

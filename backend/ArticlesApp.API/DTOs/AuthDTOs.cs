@@ -69,3 +69,19 @@ public class ConfirmEmailRequest
     [Required]
     public string Token { get; set; } = string.Empty;
 }
+
+public class GoogleLoginRequest
+{
+    [Required]
+    public string IdToken { get; set; } = string.Empty;
+}
+
+public class SetPasswordRequest
+{
+    [Required]
+    public string UserId { get; set; } = string.Empty;
+
+    [Required]
+    [MinLength(8)]
+    public string NewPassword { get; set; } = string.Empty;
+}
