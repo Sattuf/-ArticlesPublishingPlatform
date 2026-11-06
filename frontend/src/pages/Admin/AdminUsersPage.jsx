@@ -16,7 +16,7 @@ function AdminUsersPage() {
       const response = await api.get('/admin/users')
       setUsers(response.data.users)
     } catch (error) {
-      toast.error('فشل جلب المستخدمين')
+      toast.error(error.message || 'فشل جلب المستخدمين')
     } finally {
       setLoading(false)
     }
@@ -49,15 +49,6 @@ function AdminUsersPage() {
       fetchUsers()
     } catch (error) {
       toast.error(error.response?.data?.message || 'فشل تأكيد البريد الإلكتروني')
-    }
-  }
-
-  const handleResendConfirmation = async (userId) => {
-    try {
-      await api.post(`/admin/users/${userId}/resend-confirmation`)
-      toast.success('تم إرسال بريد التأكيد بنجاح')
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل إرسال بريد التأكيد')
     }
   }
 

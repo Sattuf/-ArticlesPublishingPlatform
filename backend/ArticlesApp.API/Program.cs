@@ -313,7 +313,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 // HTML Sanitizer
-builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();
+builder.Services.AddSingleton<IHtmlSanitizer>(_ => ArticleHtmlSanitizer.Create());
 
 // Health Checks
 builder.Services.AddHealthChecks()

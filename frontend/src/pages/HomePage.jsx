@@ -166,7 +166,7 @@ function HomePage() {
                   {/* Category Badge */}
                   {article.category && (
                     <span className="inline-block px-3 py-1 bg-primary-100 text-primary-700 text-xs font-semibold rounded-full mb-3">
-                      {article.category}
+                      {article.category.name}
                     </span>
                   )}
 

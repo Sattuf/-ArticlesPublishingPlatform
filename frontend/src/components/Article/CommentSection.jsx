@@ -11,8 +11,7 @@ function CommentSection({ articleId, authorId }) {
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
-  // التحقق من صلاحية التعليق (كاتب المقال أو مدير)
-  const canComment = user && (user.id === authorId || user.role === 'Admin')
+  const canComment = Boolean(user)
 
   useEffect(() => {
     fetchComments()
@@ -82,7 +81,7 @@ function CommentSection({ articleId, authorId }) {
 
   const canDeleteComment = (comment) => {
     if (!user) return false
-    return user.id === comment.user.id || user.role === 'Admin' || user.id === authorId
+    return user.userId === comment.user.id || user.role === 'Admin' || user.userId === authorId
   }
 
   return (

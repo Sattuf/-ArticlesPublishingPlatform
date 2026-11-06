@@ -1,5 +1,6 @@
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
+using ArticlesApp.API.Middleware;
 using ArticlesApp.API.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -11,6 +12,8 @@ namespace ArticlesApp.API.Services;
 
 public class ArticleService : IArticleService
 {
+    private const int MaxSeriesOrder = 10;
+
     private readonly ApplicationDbContext _context;
     private readonly IHtmlSanitizer _sanitizer;
 
@@ -25,15 +28,19 @@ public class ArticleService : IArticleService
     public async Task<(bool Success, string? Error, ArticleResponse? Article)> CreateArticleAsync(
         CreateArticleRequest request, string authorId, bool isAdmin)
     {
-        var slug = !string.IsNullOrEmpty(request.Slug)
-            ? GenerateSlug(request.Slug)
-            : GenerateSlug(request.Title);
-
-        // Check if slug exists
-        if (await _context.Articles.AnyAsync(a => a.Slug == slug))
+        var categoryError = await ValidateCategoryAsync(request.CategoryId);
+        if (categoryError != null)
         {
-            slug = $"{slug}-{Guid.NewGuid().ToString()[..8]}";
+            return (false, categoryError, null);
         }
+
+        var (seriesError, seriesOrder) = await ResolveSeriesOrderAsync(null, request.SeriesId, request.SeriesOrder, authorId, isAdmin);
+        if (seriesError != null)
+        {
+            return (false, seriesError, null);
+        }
+
+        var slug = await CreateUniqueSlugAsync(request.Slug, request.Title);
 
         var article = new Article
         {
@@ -63,6 +70,8 @@ public class ArticleService : IArticleService
             await AddTagsToArticleAsync(article.Id, request.Tags);
         }
 
+        await ApplySeriesAsync(article.Id, request.SeriesId, seriesOrder);
+
         var response = await GetArticleByIdAsync(article.Id);
         return (true, null, response);
     }
@@ -73,12 +82,24 @@ public class ArticleService : IArticleService
         var article = await _context.Articles.FindAsync(id);
         if (article == null)
         {
-            return (false, "Article not found", null);
+            throw new KeyNotFoundException("Article not found");
         }
 
         if (article.AuthorId != userId && !isAdmin)
         {
-            return (false, "You don't have permission to edit this article", null);
+            throw new ForbiddenException("You don't have permission to edit this article");
+        }
+
+        var categoryError = await ValidateCategoryAsync(request.CategoryId);
+        if (categoryError != null)
+        {
+            return (false, categoryError, null);
+        }
+
+        var (seriesError, seriesOrder) = await ResolveSeriesOrderAsync(id, request.SeriesId, request.SeriesOrder, userId, isAdmin);
+        if (seriesError != null)
+        {
+            return (false, seriesError, null);
         }
 
         article.Title = request.Title;
@@ -119,6 +140,7 @@ public class ArticleService : IArticleService
             await AddTagsToArticleAsync(id, request.Tags);
         }
 
+        await ApplySeriesAsync(id, request.SeriesId, seriesOrder);
         await _context.SaveChangesAsync();
 
         var response = await GetArticleByIdAsync(id);
@@ -131,12 +153,12 @@ public class ArticleService : IArticleService
         var article = await _context.Articles.FindAsync(id);
         if (article == null)
         {
-            return (false, "Article not found");
+            throw new KeyNotFoundException("Article not found");
         }
 
         if (article.AuthorId != userId && !isAdmin)
         {
-            return (false, "You don't have permission to change this article's status");
+            throw new ForbiddenException("You don't have permission to change this article's status");
         }
 
         article.Status = status;
@@ -154,15 +176,17 @@ public class ArticleService : IArticleService
         var article = await _context.Articles.FindAsync(id);
         if (article == null)
         {
-            return (false, "Article not found");
+            throw new KeyNotFoundException("Article not found");
         }
 
         if (article.AuthorId != userId && !isAdmin)
         {
-            return (false, "You don't have permission to delete this article");
+            throw new ForbiddenException("You don't have permission to delete this article");
         }
 
         article.IsDeleted = true;
+        _context.ArticleSeriesItems.RemoveRange(
+            await _context.ArticleSeriesItems.Where(i => i.ArticleId == id).ToListAsync());
         await _context.SaveChangesAsync();
         return (true, null);
     }
@@ -292,14 +316,19 @@ public class ArticleService : IArticleService
 
     private async Task AddTagsToArticleAsync(int articleId, List<string> tagNames)
     {
-        foreach (var tagName in tagNames.Distinct())
+        var tags = tagNames
+            .Select(name => name.Trim())
+            .Select(name => (Name: name.Length > 50 ? name[..50] : name, Slug: Truncate(GenerateSlug(name), 60)))
+            .Where(tag => tag.Slug.Length > 0)
+            .DistinctBy(tag => tag.Slug);
+
+        foreach (var (name, slug) in tags)
         {
-            var slug = GenerateSlug(tagName);
             var tag = await _context.Tags.FirstOrDefaultAsync(t => t.Slug == slug);
 
             if (tag == null)
             {
-                tag = new Tag { Name = tagName, Slug = slug };
+                tag = new Tag { Name = name, Slug = slug };
                 _context.Tags.Add(tag);
                 await _context.SaveChangesAsync();
             }
@@ -310,6 +339,99 @@ public class ArticleService : IArticleService
                 TagId = tag.Id
             });
         }
+
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task<string> CreateUniqueSlugAsync(string? requestedSlug, string title)
+    {
+        var slug = Truncate(GenerateSlug(string.IsNullOrWhiteSpace(requestedSlug) ? title : requestedSlug), 240);
+
+        // Deleted articles keep their slug in the unique index, so they must count as taken.
+        var isTaken = slug.Length == 0
+            || await _context.Articles.IgnoreQueryFilters().AnyAsync(a => a.Slug == slug);
+        if (!isTaken)
+        {
+            return slug;
+        }
+
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        return slug.Length == 0 ? $"article-{suffix}" : $"{slug}-{suffix}";
+    }
+
+    private async Task<string?> ValidateCategoryAsync(int? categoryId)
+    {
+        if (categoryId.HasValue && !await _context.Categories.AnyAsync(c => c.Id == categoryId.Value))
+        {
+            return "التصنيف غير موجود";
+        }
+
+        return null;
+    }
+
+    private async Task<(string? Error, int? Order)> ResolveSeriesOrderAsync(
+        int? articleId, int? seriesId, int? requestedOrder, string userId, bool isAdmin)
+    {
+        if (!seriesId.HasValue)
+        {
+            return (null, null);
+        }
+
+        var series = await _context.ArticleSeries.FindAsync(seriesId.Value);
+        if (series == null)
+        {
+            return ("السلسلة غير موجودة", null);
+        }
+
+        if (series.AuthorId != userId && !isAdmin)
+        {
+            return ("لا يمكنك الإضافة إلى سلسلة لا تملكها", null);
+        }
+
+        var items = await _context.ArticleSeriesItems
+            .Where(i => i.SeriesId == seriesId.Value)
+            .Select(i => new { i.ArticleId, i.Order })
+            .ToListAsync();
+
+        var otherOrders = items.Where(i => i.ArticleId != articleId).Select(i => i.Order).ToList();
+        var order = requestedOrder
+            ?? items.FirstOrDefault(i => i.ArticleId == articleId)?.Order
+            ?? (otherOrders.Count == 0 ? 1 : otherOrders.Max() + 1);
+
+        if (order < 1 || order > MaxSeriesOrder)
+        {
+            return ($"ترتيب المقال يجب أن يكون بين 1 و{MaxSeriesOrder}", null);
+        }
+
+        if (otherOrders.Contains(order))
+        {
+            return ("يوجد مقال آخر بهذا الترتيب في السلسلة", null);
+        }
+
+        return (null, order);
+    }
+
+    private async Task ApplySeriesAsync(int articleId, int? seriesId, int? order)
+    {
+        _context.ArticleSeriesItems.RemoveRange(
+            await _context.ArticleSeriesItems.Where(i => i.ArticleId == articleId).ToListAsync());
+        await _context.SaveChangesAsync();
+
+        if (seriesId.HasValue && order.HasValue)
+        {
+            _context.ArticleSeriesItems.Add(new ArticleSeriesItem
+            {
+                ArticleId = articleId,
+                SeriesId = seriesId.Value,
+                Order = order.Value
+            });
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    private static string Truncate(string value, int maxLength)
+    {
+        return value.Length > maxLength ? value[..maxLength].TrimEnd('-') : value;
     }
 
     private static string GenerateSlug(string text)

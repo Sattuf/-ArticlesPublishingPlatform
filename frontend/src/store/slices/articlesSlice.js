@@ -19,7 +19,7 @@ export const fetchArticles = createAsyncThunk(
       const params = new URLSearchParams()
       params.append('page', page)
       params.append('pageSize', pageSize)
-      if (status) params.append('status', status)
+      if (status !== undefined) params.append('status', status)
       if (authorId) params.append('authorId', authorId)
       if (search) params.append('search', search)
 
