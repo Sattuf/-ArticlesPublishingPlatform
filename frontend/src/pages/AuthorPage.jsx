@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import api from '../services/api.js'
 import toast from 'react-hot-toast'
-import { User, Globe, Loader2, FileText } from 'lucide-react'
+import { Loader2, FileText } from 'lucide-react'
 import ArticleCard from '../components/Article/ArticleCard.jsx'
 import Pagination from '../components/Common/Pagination.jsx'
 
@@ -19,7 +19,7 @@ function AuthorPage() {
     totalCount: 0,
   })
 
-  const fetchAuthorData = async (page = 1) => {
+  const fetchAuthorData = useCallback(async (page = 1) => {
     setLoading(true)
     setError(null)
     try {
@@ -63,11 +63,11 @@ function AuthorPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [authorId, pagination.pageSize])
 
   useEffect(() => {
     fetchAuthorData()
-  }, [authorId])
+  }, [fetchAuthorData])
 
   const handlePageChange = (newPage) => {
     fetchAuthorData(newPage)

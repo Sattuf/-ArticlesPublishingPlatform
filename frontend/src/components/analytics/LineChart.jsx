@@ -1,4 +1,3 @@
-import React from 'react';
 import './LineChart.css';
 
 const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
@@ -29,7 +28,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
           <line x1="0" y1="25" x2="100" y2="25" stroke="#e5e7eb" strokeWidth="0.2" />
           <line x1="0" y1="50" x2="100" y2="50" stroke="#e5e7eb" strokeWidth="0.2" />
           <line x1="0" y1="75" x2="100" y2="75" stroke="#e5e7eb" strokeWidth="0.2" />
-          
+
           {/* Area under line */}
           <polygon
             points={`0,100 ${points} 100,100`}
@@ -37,7 +36,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
             fillOpacity="0.1"
             className="chart-area"
           />
-          
+
           {/* Line */}
           <polyline
             points={points}
@@ -48,7 +47,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
             strokeLinejoin="round"
             className="chart-line"
           />
-          
+
           {/* Data points */}
           {data.map((item, index) => {
             const x = (index / (data.length - 1)) * 100;
@@ -65,7 +64,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
             );
           })}
         </svg>
-        
+
         {/* Tooltip overlay */}
         <div className="chart-overlay">
           {data.map((item, index) => (
@@ -84,7 +83,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
           ))}
         </div>
       </div>
-      
+
       {/* X-axis labels */}
       <div className="chart-labels">
         {data.filter((_, i) => i % Math.ceil(data.length / 6) === 0).map((item, index) => (
@@ -93,7 +92,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
           </span>
         ))}
       </div>
-      
+
       {/* Stats */}
       <div className="chart-stats">
         <div className="chart-stat">

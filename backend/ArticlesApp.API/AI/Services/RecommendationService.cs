@@ -188,25 +188,6 @@ public class RecommendationService : IRecommendationService
         }
     }
 
-    public async Task UpdateUserPreferencesAsync(string userId, int articleId, UserAction action)
-    {
-        try
-        {
-            // في المستقبل، يمكن حفظ هذه البيانات في جدول منفصل
-            // لتحليل سلوك المستخدم وتحسين التوصيات
-            
-            _logger.LogInformation(
-                "تحديث تفضيلات المستخدم: UserId={UserId}, ArticleId={ArticleId}, Action={Action}",
-                userId, articleId, action);
-
-            await Task.CompletedTask;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في تحديث تفضيلات المستخدم");
-        }
-    }
-
     public async Task<List<string>> GetUserInterestsAsync(string userId)
     {
         try

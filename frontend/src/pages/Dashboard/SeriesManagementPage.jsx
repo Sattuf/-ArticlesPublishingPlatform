@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
@@ -16,11 +16,7 @@ function SeriesManagementPage() {
     description: '',
   })
 
-  useEffect(() => {
-    fetchSeries()
-  }, [])
-
-  const fetchSeries = async () => {
+  const fetchSeries = useCallback(async () => {
     setLoading(true)
     try {
       const response = await api.get(`/series/author/${user.userId}`)
@@ -31,7 +27,11 @@ function SeriesManagementPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [user.userId])
+
+  useEffect(() => {
+    fetchSeries()
+  }, [fetchSeries])
 
   const handleCreate = async (e) => {
     e.preventDefault()

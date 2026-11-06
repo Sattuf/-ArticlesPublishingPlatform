@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 
@@ -54,6 +55,7 @@ public class TestAppFactory : WebApplicationFactory<ApplicationDbContext>
             var registered = services
                 .Where(d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>)
                          || d.ServiceType == typeof(DbContextOptions)
+                         || d.ServiceType == typeof(IDbContextOptionsConfiguration<ApplicationDbContext>)
                          || d.ServiceType == typeof(IGoogleTokenValidator))
                 .ToList();
             foreach (var descriptor in registered)

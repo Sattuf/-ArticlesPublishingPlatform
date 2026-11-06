@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
@@ -9,10 +9,9 @@ import {
   clearDraft,
 } from '../../store/slices/editorSlice'
 import RichTextEditor from '../../components/Editor/RichTextEditor'
-import aiService from '../../services/aiService'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
-import { Save, Eye, FileText, Sparkles, Loader, BookOpen } from 'lucide-react'
+import { Save, Eye, FileText, BookOpen } from 'lucide-react'
 import { ArticleStatus } from '../../constants/articleStatus'
 
 function EditorPage() {
@@ -22,42 +21,37 @@ function EditorPage() {
   const { draft, article, saving, loading } = useSelector((state) => state.editor)
   const { user } = useSelector((state) => state.auth)
   const [showPreview, setShowPreview] = useState(false)
-  const [generatingTitle, setGeneratingTitle] = useState(false)
-  const [generatingSummary, setGeneratingSummary] = useState(false)
-  const [generatingTags, setGeneratingTags] = useState(false)
-  const [suggestedTitles, setSuggestedTitles] = useState([])
-  const [showTitleSuggestions, setShowTitleSuggestions] = useState(false)
   const [series, setSeries] = useState([])
   const [loadingSeries, setLoadingSeries] = useState(false)
+  const [categories, setCategories] = useState([])
 
   useEffect(() => {
-	    if (id) {
-	      dispatch(fetchArticleForEdit(id))
-	    } else {
-	      dispatch(clearDraft())
-	    }
-	  }, [id, dispatch])
-	
-	  // Update draft when article is loaded for editing
-	  useEffect(() => {
-	    if (article && id) {
-	      dispatch(updateDraft({
-	        visibility: article.visibility,
-	        isFeatured: article.isFeatured,
-	        seriesId: article.seriesInfo?.id || null,
-	        seriesOrder: article.seriesInfo?.order || null,
-	      }))
-	    }
-	  }, [article, id, dispatch])
+      if (id) {
+        dispatch(fetchArticleForEdit(id))
+      } else {
+        dispatch(clearDraft())
+      }
+    }, [id, dispatch])
 
-  // Fetch series for the current user
+    // Update draft when article is loaded for editing
+    useEffect(() => {
+      if (article && id) {
+        dispatch(updateDraft({
+          visibility: article.visibility,
+          isFeatured: article.isFeatured,
+          seriesId: article.seriesInfo?.id || null,
+          seriesOrder: article.seriesInfo?.order || null,
+        }))
+      }
+    }, [article, id, dispatch])
+
   useEffect(() => {
-    if (user?.userId) {
-      fetchSeries()
-    }
-  }, [user])
+    api.get('/categories')
+      .then((response) => setCategories(response.data))
+      .catch((error) => console.error('Error fetching categories:', error))
+  }, [])
 
-  const fetchSeries = async () => {
+  const fetchSeries = useCallback(async () => {
     setLoadingSeries(true)
     try {
       const response = await api.get(`/series/author/${user.userId}`)
@@ -68,7 +62,14 @@ function EditorPage() {
     } finally {
       setLoadingSeries(false)
     }
-  }
+  }, [user?.userId])
+
+  // Fetch series for the current user
+  useEffect(() => {
+    if (user?.userId) {
+      fetchSeries()
+    }
+  }, [user, fetchSeries])
 
   const handleSave = async (statusValue) => {
     if (!draft.title || !draft.content) {
@@ -103,7 +104,7 @@ function EditorPage() {
         [ArticleStatus.Published]: 'تم نشر المقال بنجاح',
       }
       toast.success(messages[statusValue] || 'تم حفظ المقال')
-      
+
       // Navigate after a short delay to ensure toast is visible
       setTimeout(() => {
         navigate('/dashboard/articles')
@@ -113,67 +114,6 @@ function EditorPage() {
       toast.error(result.payload || 'حدث خطأ أثناء حفظ المقال')
     }
   }
-
-  const generateTitles = async () => {
-    if (!draft.content || draft.content.length < 100) {
-      toast.error('اكتب محتوى كافٍ أولاً (100 حرف على الأقل)');
-      return;
-    }
-    
-    setGeneratingTitle(true);
-    try {
-      const titles = await aiService.generateTitles(draft.content, 5);
-      setSuggestedTitles(titles);
-      setShowTitleSuggestions(true);
-      toast.success('تم توليد 5 عناوين مقترحة!');
-    } catch (error) {
-      toast.error('حدث خطأ في توليد العناوين');
-    } finally {
-      setGeneratingTitle(false);
-    }
-  };
-
-  const generateSummary = async () => {
-    if (!draft.content || draft.content.length < 100) {
-      toast.error('اكتب محتوى كافٍ أولاً (100 حرف على الأقل)');
-      return;
-    }
-    
-    setGeneratingSummary(true);
-    try {
-      const summary = await aiService.generateSummary(draft.content, 200);
-      dispatch(updateDraft({ excerpt: summary }));
-      toast.success('تم توليد الملخص تلقائياً!');
-    } catch (error) {
-      toast.error('حدث خطأ في توليد الملخص');
-    } finally {
-      setGeneratingSummary(false);
-    }
-  };
-
-  const generateTags = async () => {
-    if (!draft.content || draft.content.length < 100) {
-      toast.error('اكتب محتوى كافٍ أولاً (100 حرف على الأقل)');
-      return;
-    }
-    
-    setGeneratingTags(true);
-    try {
-      const tags = await aiService.suggestTags(draft.content, 10);
-      dispatch(updateDraft({ tags }));
-      toast.success('تم اقتراح 10 وسوم!');
-    } catch (error) {
-      toast.error('حدث خطأ في اقتراح الوسوم');
-    } finally {
-      setGeneratingTags(false);
-    }
-  };
-
-  const selectTitle = (title) => {
-    dispatch(updateDraft({ title }));
-    setShowTitleSuggestions(false);
-    toast.success('تم اختيار العنوان!');
-  };
 
   if (loading) {
     return <div className="text-center py-12">جاري التحميل...</div>
@@ -227,104 +167,121 @@ function EditorPage() {
               />
             </div>
 
-	            {/* الملخص */}
-	            <div>
-	              <label className="block text-gray-700 mb-2 font-medium">ملخص (اختياري)</label>
-	              <textarea
-	                value={draft.excerpt}
-	                onChange={(e) => dispatch(updateDraft({ excerpt: e.target.value }))}
-	                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-	                rows="2"
-	                placeholder="ملخص قصير للمقال..."
-	              />
-	            </div>
-	
-	            {/* خيارات المقال المتقدمة */}
-	            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t pt-6">
-	              {/* الرؤية */}
-	              <div>
-	                <label className="block text-gray-700 mb-2 font-medium">رؤية المقال</label>
-	                <select
-	                  value={draft.visibility}
-	                  onChange={(e) => dispatch(updateDraft({ visibility: parseInt(e.target.value) }))}
-	                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-	                >
-	                  <option value={1}>عام (Public)</option>
-	                  <option value={0}>خاص (Private)</option>
-	                </select>
-	              </div>
-	
-	              {/* تمييز المقال */}
-	              {user?.role === 'Admin' && (
-	                <div>
-	                  <label className="block text-gray-700 mb-2 font-medium">مقالة مميزة (نجمة)</label>
-	                  <div className="flex items-center h-full">
-	                    <input
-	                      type="checkbox"
-	                      checked={draft.isFeatured}
-	                      onChange={(e) => dispatch(updateDraft({ isFeatured: e.target.checked }))}
-	                      className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-	                    />
-	                    <span className="ml-2 text-gray-700">تمييز المقالة</span>
-	                  </div>
-	                </div>
-	              )}
-	
-	              {/* سلسلة المقالات */}
-	              <div>
-	                <div className="flex justify-between items-center mb-2">
-	                  <label className="block text-gray-700 font-medium">سلسلة المقالات (اختياري)</label>
-	                  <Link
-	                    to="/dashboard/series"
-	                    className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-	                    title="إدارة السلاسل"
-	                  >
-	                    <BookOpen className="w-4 h-4" />
-	                    إدارة
-	                  </Link>
-	                </div>
-	                <select
-	                  value={draft.seriesId || ''}
-	                  onChange={(e) => {
-	                    const seriesId = e.target.value ? parseInt(e.target.value) : null
-	                    dispatch(updateDraft({ 
-	                      seriesId,
-	                      seriesOrder: seriesId ? draft.seriesOrder : null
-	                    }))
-	                  }}
-	                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-	                  disabled={loadingSeries}
-	                >
-	                  <option value="">لا توجد سلسلة</option>
-	                  {series.map((s) => (
-	                    <option key={s.id} value={s.id}>
-	                      {s.title}
-	                    </option>
-	                  ))}
-	                </select>
-	                {draft.seriesId && (
-	                  <div className="mt-2">
-	                    <input
-	                      type="number"
-	                      value={draft.seriesOrder || ''}
-	                      onChange={(e) => dispatch(updateDraft({ seriesOrder: parseInt(e.target.value) || null }))}
-	                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-	                      placeholder="ترتيب المقالة في السلسلة (1-10)"
-	                      min="1"
-	                      max="10"
-	                    />
-	                    <p className="text-xs text-gray-500 mt-1">
-	                      حدد ترتيب هذه المقالة في السلسلة (1-10)
-	                    </p>
-	                  </div>
-	                )}
-	                {series.length === 0 && !loadingSeries && (
-	                  <p className="text-xs text-gray-500 mt-1">
-	                    لا توجد سلاسل. <Link to="/dashboard/series" className="text-primary-600 hover:underline">أنشئ سلسلة جديدة</Link>
-	                  </p>
-	                )}
-	              </div>
-	            </div>
+              {/* الملخص */}
+              <div>
+                <label className="block text-gray-700 mb-2 font-medium">ملخص (اختياري)</label>
+                <textarea
+                  value={draft.excerpt}
+                  onChange={(e) => dispatch(updateDraft({ excerpt: e.target.value }))}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  rows="2"
+                  placeholder="ملخص قصير للمقال..."
+                />
+              </div>
+
+              {/* خيارات المقال المتقدمة */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t pt-6">
+                {/* الرؤية */}
+                <div>
+                  <label className="block text-gray-700 mb-2 font-medium">رؤية المقال</label>
+                  <select
+                    value={draft.visibility}
+                    onChange={(e) => dispatch(updateDraft({ visibility: parseInt(e.target.value) }))}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  >
+                    <option value={1}>عام (Public)</option>
+                    <option value={0}>خاص (Private)</option>
+                  </select>
+                </div>
+
+                {/* التصنيف */}
+                {categories.length > 0 && (
+                  <div>
+                    <label className="block text-gray-700 mb-2 font-medium">التصنيف</label>
+                    <select
+                      value={draft.categoryId || ''}
+                      onChange={(e) => dispatch(updateDraft({ categoryId: e.target.value ? parseInt(e.target.value) : null }))}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    >
+                      <option value="">بدون تصنيف</option>
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.id}>{category.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* تمييز المقال */}
+                {user?.role === 'Admin' && (
+                  <div>
+                    <label className="block text-gray-700 mb-2 font-medium">مقالة مميزة (نجمة)</label>
+                    <div className="flex items-center h-full">
+                      <input
+                        type="checkbox"
+                        checked={draft.isFeatured}
+                        onChange={(e) => dispatch(updateDraft({ isFeatured: e.target.checked }))}
+                        className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                      />
+                      <span className="ml-2 text-gray-700">تمييز المقالة</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* سلسلة المقالات */}
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="block text-gray-700 font-medium">سلسلة المقالات (اختياري)</label>
+                    <Link
+                      to="/dashboard/series"
+                      className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
+                      title="إدارة السلاسل"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      إدارة
+                    </Link>
+                  </div>
+                  <select
+                    value={draft.seriesId || ''}
+                    onChange={(e) => {
+                      const seriesId = e.target.value ? parseInt(e.target.value) : null
+                      dispatch(updateDraft({ 
+                        seriesId,
+                        seriesOrder: seriesId ? draft.seriesOrder : null
+                      }))
+                    }}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    disabled={loadingSeries}
+                  >
+                    <option value="">لا توجد سلسلة</option>
+                    {series.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.title}
+                      </option>
+                    ))}
+                  </select>
+                  {draft.seriesId && (
+                    <div className="mt-2">
+                      <input
+                        type="number"
+                        value={draft.seriesOrder || ''}
+                        onChange={(e) => dispatch(updateDraft({ seriesOrder: parseInt(e.target.value) || null }))}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                        placeholder="ترتيب المقالة في السلسلة (1-10)"
+                        min="1"
+                        max="10"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        حدد ترتيب هذه المقالة في السلسلة (1-10)
+                      </p>
+                    </div>
+                  )}
+                  {series.length === 0 && !loadingSeries && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      لا توجد سلاسل. <Link to="/dashboard/series" className="text-primary-600 hover:underline">أنشئ سلسلة جديدة</Link>
+                    </p>
+                  )}
+                </div>
+              </div>
 
             {/* الوسوم */}
             <div>

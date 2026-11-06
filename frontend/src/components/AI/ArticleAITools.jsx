@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import aiService from '../../services/aiService';
 import { FileText, Sparkles, Copy, Check, Loader } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -7,12 +7,12 @@ import './ArticleAITools.css';
 const ArticleAITools = ({ onContentGenerated }) => {
   const [activeTab, setActiveTab] = useState('summarize');
   const [loading, setLoading] = useState(false);
-  
+
   // Summarize Published Article
   const [articleUrl, setArticleUrl] = useState('');
   const [summary, setSummary] = useState(null);
   const [copied, setCopied] = useState(false);
-  
+
   // Generate New Article
   const [topic, setTopic] = useState('');
   const [keywords, setKeywords] = useState('');
@@ -33,11 +33,11 @@ const ArticleAITools = ({ onContentGenerated }) => {
       // Extract article ID or slug from URL
       const urlParts = articleUrl.split('/');
       const articleSlug = urlParts[urlParts.length - 1] || urlParts[urlParts.length - 2];
-      
+
       // Fetch article content (you'll need to implement this API call)
       const response = await fetch(`/api/articles/${articleSlug}`);
       const article = await response.json();
-      
+
       if (!article || !article.content) {
         toast.error('لم يتم العثور على المقال');
         return;
@@ -45,17 +45,17 @@ const ArticleAITools = ({ onContentGenerated }) => {
 
       // Generate summary
       const summaryResult = await aiService.generateAutoSummary(article.content, 3);
-      
+
       // Extract key points
       const keyPoints = await aiService.extractKeyPoints(article.content, 5);
-      
+
       setSummary({
         ...summaryResult,
         keyPoints: keyPoints,
         originalTitle: article.title,
         originalAuthor: article.authorName
       });
-      
+
       toast.success('تم تلخيص المقال بنجاح!');
     } catch (error) {
       console.error('Error summarizing article:', error);
@@ -78,23 +78,23 @@ const ArticleAITools = ({ onContentGenerated }) => {
     try {
       // Generate article structure
       const keywordsList = keywords.split(',').map(k => k.trim()).filter(Boolean);
-      
+
       // Generate title suggestions
       const titlePrompt = `مقال عن ${topic}${keywordsList.length > 0 ? ` يتضمن: ${keywordsList.join(', ')}` : ''}`;
       const titles = await aiService.generateTitles(titlePrompt, 5);
-      
+
       // Generate article outline (using AI to create structured content)
-      const outline = generateArticleOutline(topic, keywordsList);
-      
+      const outline = generateArticleOutline(topic);
+
       // Generate introduction
       const introduction = generateIntroduction(topic, keywordsList);
-      
+
       // Generate main content sections
-      const mainContent = generateMainContent(topic, keywordsList);
-      
+      const mainContent = generateMainContent(topic);
+
       // Generate conclusion
       const conclusion = generateConclusion(topic);
-      
+
       // Combine all parts
       const fullContent = `
 ${introduction}
@@ -103,10 +103,10 @@ ${mainContent}
 
 ${conclusion}
       `.trim();
-      
+
       // Generate tags
       const tags = await aiService.suggestTags(fullContent, 10);
-      
+
       setGeneratedContent({
         titles: titles,
         selectedTitle: titles[0],
@@ -115,7 +115,7 @@ ${conclusion}
         outline: outline,
         wordCount: fullContent.split(/\s+/).length
       });
-      
+
       toast.success('تم إنشاء المقال بنجاح!');
     } catch (error) {
       console.error('Error generating article:', error);
@@ -126,7 +126,7 @@ ${conclusion}
   };
 
   // Helper functions for content generation
-  const generateArticleOutline = (topic, keywords) => {
+  const generateArticleOutline = (topic) => {
     return [
       'المقدمة',
       `ما هو ${topic}؟`,
@@ -143,7 +143,7 @@ ${conclusion}
 <p>يُعد ${topic} من المواضيع المهمة التي تستحق الاهتمام والدراسة${keywordText}. في هذا المقال، سنستكشف مختلف جوانب هذا الموضوع ونقدم رؤية شاملة تساعدك على فهمه بشكل أفضل.</p>`;
   };
 
-  const generateMainContent = (topic, keywords) => {
+  const generateMainContent = (topic) => {
     return `<h2>ما هو ${topic}؟</h2>
 <p>${topic} هو مفهوم يشير إلى [وصف عام للموضوع]. يتميز بعدة خصائص أساسية تجعله موضوعاً جديراً بالاهتمام.</p>
 

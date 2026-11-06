@@ -21,7 +21,7 @@ function buildCsp({ isDev, apiOrigin }) {
     'style-src': ["'self'", "'unsafe-inline'", `${GOOGLE_GSI}/style`, 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com'],
     'img-src': ["'self'", 'data:', 'blob:', 'https://lh3.googleusercontent.com', apiOrigin],
     'connect-src': ["'self'", `${GOOGLE_GSI}/`, apiOrigin, ...(isDev ? ['ws:'] : [])],
-    'frame-src': [`${GOOGLE_GSI}/`],
+    'frame-src': [`${GOOGLE_GSI}/`, 'https://www.youtube-nocookie.com'],
     'font-src': ["'self'", 'data:', 'https://cdn.jsdelivr.net', 'https://fonts.gstatic.com'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
@@ -68,9 +68,6 @@ export default defineConfig(({ command, mode }) => {
     preview: { headers },
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-router-dom', '@reduxjs/toolkit', 'react-redux'],
-      esbuildOptions: {
-        target: 'esnext',
-      },
     },
   }
 })

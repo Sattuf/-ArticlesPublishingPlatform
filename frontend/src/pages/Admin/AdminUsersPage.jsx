@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
-import { Users, Shield, Mail, CheckCircle, Send, Trash2 } from 'lucide-react'
+import { Shield, Mail, CheckCircle, Trash2 } from 'lucide-react'
 
 function AdminUsersPage() {
   const [users, setUsers] = useState([])
@@ -164,14 +164,6 @@ function AdminUsersPage() {
                         >
                           <CheckCircle size={14} />
                           <span>تأكيد</span>
-                        </button>
-                        <button
-                          onClick={() => handleResendConfirmation(user.id)}
-                          className="px-3 py-1 rounded text-sm bg-purple-100 text-purple-700 hover:bg-purple-200 flex items-center gap-1"
-                          title="إعادة إرسال بريد التأكيد"
-                        >
-                          <Send size={14} />
-                          <span>إعادة إرسال</span>
                         </button>
                       </>
                     )}

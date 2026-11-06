@@ -1,4 +1,3 @@
-import React from 'react';
 import AnalyticsDashboard from '../../components/AI/AnalyticsDashboard';
 
 function AIAnalyticsPage() {
@@ -12,7 +11,7 @@ function AIAnalyticsPage() {
           تحليل شامل لسلوكك والاتجاهات في المنصة باستخدام الذكاء الاصطناعي
         </p>
       </div>
-      
+
       <AnalyticsDashboard />
     </div>
   );

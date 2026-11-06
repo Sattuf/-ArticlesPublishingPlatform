@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { fetchArticles } from '../store/slices/articlesSlice'
-import { Eye, MessageCircle, Heart, Calendar, TrendingUp, User, ArrowLeft } from 'lucide-react'
+import { MessageCircle, Calendar, TrendingUp, ArrowLeft } from 'lucide-react'
 import ArticleCardStats from '../components/Article/ArticleCardStats'
 import SmartSearchBar from '../components/AI/SmartSearchBar'
 import api from '../services/api'
@@ -32,15 +32,6 @@ function HomePage() {
     }
   }
 
-  // Debug: Log articles data
-  useEffect(() => {
-    if (articles.length > 0) {
-      console.log('Articles data:', articles[0])
-      console.log('Article slug:', articles[0].slug)
-      console.log('Reactions count:', articles[0].reactionsCount)
-    }
-  }, [articles])
-
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -66,7 +57,7 @@ function HomePage() {
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
             اقرأ أحدث المقالات والمحتوى المميز من كتّاب متميزين. انضم إلى مجتمعنا وابدأ رحلتك في عالم الكتابة
           </p>
-          
+
           {/* Smart Search Bar */}
           <div className="mb-8 max-w-2xl mx-auto">
             <SmartSearchBar />
@@ -196,10 +187,10 @@ function HomePage() {
                           {article.author?.displayName?.charAt(0) || 'ك'}
                         </div>
                       )}
-	                      <div className="flex-1 min-w-0">
-	                        <Link to={`/author/${article.author?.id}`} className="text-sm font-medium text-gray-700 block hover:text-primary-600 transition-colors">
-	                          {article.author?.displayName || 'كاتب'}
-	                        </Link>
+                        <div className="flex-1 min-w-0">
+                          <Link to={`/author/${article.author?.id}`} className="text-sm font-medium text-gray-700 block hover:text-primary-600 transition-colors">
+                            {article.author?.displayName || 'كاتب'}
+                          </Link>
                         {article.author?.bio && (
                           <p className="text-xs text-gray-500 truncate" title={article.author.bio}>
                             {article.author.bio.length > 40 

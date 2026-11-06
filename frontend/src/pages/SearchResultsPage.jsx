@@ -10,7 +10,7 @@ import aiService from '../services/aiService';
 const SearchResultsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
-  
+
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -57,7 +57,7 @@ const SearchResultsPage = () => {
           <div className="mb-6">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-gray-800">
-                نتائج البحث عن: <span className="text-primary-600">"{query}"</span>
+                نتائج البحث عن: <span className="text-primary-600">&quot;{query}&quot;</span>
               </h1>
               <div className="text-sm text-gray-500">
                 {results.totalCount} نتيجة في {results.searchTime}ms

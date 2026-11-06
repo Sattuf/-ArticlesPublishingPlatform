@@ -322,28 +322,6 @@ public class AIController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// تحديث تفضيلات المستخدم
-    /// </summary>
-    [HttpPost("recommendations/update-preferences")]
-    [Authorize]
-    public async Task<ActionResult> UpdateUserPreferences([FromBody] UserPreferenceRequest request)
-    {
-        try
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
-
-            await _recommendationService.UpdateUserPreferencesAsync(userId, request.ArticleId, request.Action);
-            return Ok(new { message = "تم تحديث التفضيلات بنجاح" });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في تحديث التفضيلات");
-            return StatusCode(500, "حدث خطأ أثناء تحديث التفضيلات");
-        }
-    }
 
     #endregion
 }
@@ -352,10 +330,4 @@ public class AIController : ControllerBase
 public class ContentRequest
 {
     public string Content { get; set; } = string.Empty;
-}
-
-public class UserPreferenceRequest
-{
-    public int ArticleId { get; set; }
-    public UserAction Action { get; set; }
 }

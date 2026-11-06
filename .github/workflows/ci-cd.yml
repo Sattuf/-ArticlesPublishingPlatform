@@ -19,7 +19,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '8.0.x'
+        dotnet-version: '10.0.x'
 
     - name: Test
       run: dotnet test --configuration Release --verbosity normal
@@ -43,10 +43,8 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
-    # Not a failing step yet: the existing code still has lint errors.
     - name: Lint
       run: npm run lint
-      continue-on-error: true
 
     - name: Build
       run: npm run build

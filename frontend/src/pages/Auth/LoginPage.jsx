@@ -7,7 +7,7 @@ import GoogleLoginButton from '../../components/GoogleLoginButton'
 function LoginPage() {
   const navigate = useNavigate()
   const { user } = useSelector((state) => state.auth)
-  
+
   useEffect(() => {
     // Redirect if already logged in
     if (user) {

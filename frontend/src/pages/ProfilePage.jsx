@@ -2,10 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { logout, updateUser } from '../store/slices/authSlice'
-import {
-  User, Mail, Shield, Bell, Lock, LogOut,
-  Save, Camera, Settings, Eye, EyeOff, PenTool, Upload, Sparkles
-} from 'lucide-react'
+import { User, Mail, LogOut, Save, Camera, PenTool, Upload, Sparkles } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 
@@ -14,9 +11,6 @@ function ProfilePage() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  const [activeTab, setActiveTab] = useState('profile')
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
-  const [showNewPassword, setShowNewPassword] = useState(false)
   const [isUploadingImage, setIsUploadingImage] = useState(false)
   const fileInputRef = useRef(null)
   const [userProfile, setUserProfile] = useState(null)
@@ -27,7 +21,6 @@ function ProfilePage() {
 
   useEffect(() => {
     fetchUserProfile()
-    fetchUserSettings()
   }, [])
 
   const fetchUserProfile = async () => {
@@ -39,41 +32,11 @@ function ProfilePage() {
     }
   }
 
-  const fetchUserSettings = async () => {
-    try {
-      const response = await api.get('/user/settings')
-      const data = response.data
-      setSettings({
-        emailNotifications: data.emailNotifications,
-        articleNotifications: data.articleNotifications,
-        commentNotifications: data.commentNotifications,
-        twoFactorAuth: data.twoFactorAuthEnabled
-      })
-    } catch (error) {
-      console.error('Error fetching user settings:', error)
-    }
-  }
-
   // Profile form
   const [profileData, setProfileData] = useState({
     displayName: user?.displayName || '',
     email: user?.email || '',
     bio: user?.bio || '',
-  })
-
-  // Password form
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  })
-
-  // Settings
-  const [settings, setSettings] = useState({
-    emailNotifications: true,
-    articleNotifications: true,
-    commentNotifications: true,
-    twoFactorAuth: false,
   })
 
   const handleProfileUpdate = async (e) => {
@@ -98,53 +61,6 @@ function ProfilePage() {
     } catch (error) {
       console.error('Error updating profile:', error)
       toast.error(error.response?.data?.message || 'حدث خطأ أثناء تحديث الملف الشخصي')
-    }
-  }
-
-  const handlePasswordChange = async (e) => {
-    e.preventDefault()
-
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      toast.error('كلمات المرور غير متطابقة')
-      return
-    }
-
-    if (passwordData.newPassword.length < 8) {
-      toast.error('كلمة المرور يجب أن تكون 8 أحرف على الأقل')
-      return
-    }
-
-    try {
-      await api.put('/user/change-password', {
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword
-      })
-
-      toast.success('تم تغيير كلمة المرور بنجاح')
-      setPasswordData({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: '',
-      })
-    } catch (error) {
-      console.error('Error changing password:', error)
-      toast.error(error.response?.data?.message || 'حدث خطأ أثناء تغيير كلمة المرور')
-    }
-  }
-
-  const handleSettingsUpdate = async () => {
-    try {
-      await api.put('/user/settings', {
-        emailNotifications: settings.emailNotifications,
-        articleNotifications: settings.articleNotifications,
-        commentNotifications: settings.commentNotifications,
-        twoFactorAuthEnabled: settings.twoFactorAuth
-      })
-
-      toast.success('تم حفظ الإعدادات بنجاح')
-    } catch (error) {
-      console.error('Error updating settings:', error)
-      toast.error(error.response?.data?.message || 'حدث خطأ أثناء حفظ الإعدادات')
     }
   }
 
@@ -198,12 +114,6 @@ function ProfilePage() {
       setIsUploadingImage(false)
     }
   }
-
-  const tabs = [
-    { id: 'profile', label: 'الملف الشخصي', icon: User },
-    { id: 'security', label: 'الأمان', icon: Shield },
-    { id: 'settings', label: 'الإعدادات', icon: Settings },
-  ]
 
   return (
     <div className="min-h-screen bg-white py-10">
@@ -331,32 +241,8 @@ function ProfilePage() {
           </div>
         )}
 
-        {/* Tabs */}
         <div className="bg-white rounded-2xl shadow-soft overflow-hidden">
-          <div className="border-b border-gray-200">
-            <div className="flex">
-              {tabs.map((tab) => {
-                const Icon = tab.icon
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 font-semibold transition-colors ${activeTab === tab.id
-                        ? 'text-primary-600 border-b-2 border-primary-600 bg-primary-50'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                  >
-                    <Icon size={20} />
-                    <span>{tab.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
           <div className="p-6">
-            {/* Profile Tab */}
-            {activeTab === 'profile' && (
               <form onSubmit={handleProfileUpdate} className="space-y-6">
                 <div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
@@ -417,161 +303,6 @@ function ProfilePage() {
                   <span>حفظ التغييرات</span>
                 </button>
               </form>
-            )}
-
-            {/* Security Tab */}
-            {activeTab === 'security' && (
-              <form onSubmit={handlePasswordChange} className="space-y-6">
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
-                    <Lock size={18} />
-                    كلمة المرور الحالية
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showCurrentPassword ? 'text' : 'password'}
-                      value={passwordData.currentPassword}
-                      onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                      className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      {showCurrentPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
-                    <Lock size={18} />
-                    كلمة المرور الجديدة
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showNewPassword ? 'text' : 'password'}
-                      value={passwordData.newPassword}
-                      onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                      className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-                      required
-                      minLength={8}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                    </button>
-                  </div>
-                  <p className="mt-1.5 text-xs text-gray-500">يجب أن تكون 8 أحرف على الأقل</p>
-                </div>
-
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
-                    <Lock size={18} />
-                    تأكيد كلمة المرور الجديدة
-                  </label>
-                  <input
-                    type="password"
-                    value={passwordData.confirmPassword}
-                    onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  <Shield size={20} />
-                  <span>تغيير كلمة المرور</span>
-                </button>
-              </form>
-            )}
-
-            {/* Settings Tab */}
-            {activeTab === 'settings' && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Bell size={20} className="text-primary-600" />
-                    الإشعارات
-                  </h3>
-                  <div className="space-y-4">
-                    <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors">
-                      <div>
-                        <div className="font-semibold text-gray-900">إشعارات البريد الإلكتروني</div>
-                        <div className="text-sm text-gray-600">استلام إشعارات عبر البريد الإلكتروني</div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={settings.emailNotifications}
-                        onChange={(e) => setSettings({ ...settings, emailNotifications: e.target.checked })}
-                        className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                      />
-                    </label>
-
-                    <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors">
-                      <div>
-                        <div className="font-semibold text-gray-900">إشعارات المقالات</div>
-                        <div className="text-sm text-gray-600">عند نشر مقالات جديدة</div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={settings.articleNotifications}
-                        onChange={(e) => setSettings({ ...settings, articleNotifications: e.target.checked })}
-                        className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                      />
-                    </label>
-
-                    <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors">
-                      <div>
-                        <div className="font-semibold text-gray-900">إشعارات التعليقات</div>
-                        <div className="text-sm text-gray-600">عند التعليق على مقالاتك</div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={settings.commentNotifications}
-                        onChange={(e) => setSettings({ ...settings, commentNotifications: e.target.checked })}
-                        className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Shield size={20} className="text-primary-600" />
-                    الأمان
-                  </h3>
-                  <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors">
-                    <div>
-                      <div className="font-semibold text-gray-900">المصادقة الثنائية</div>
-                      <div className="text-sm text-gray-600">طبقة أمان إضافية لحسابك</div>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.twoFactorAuth}
-                      onChange={(e) => setSettings({ ...settings, twoFactorAuth: e.target.checked })}
-                      className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                    />
-                  </label>
-                </div>
-
-                <button
-                  onClick={handleSettingsUpdate}
-                  className="flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  <Save size={20} />
-                  <span>حفظ الإعدادات</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>

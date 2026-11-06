@@ -154,7 +154,7 @@ Content-Type: application/json
 }
 
 ### مقارنة مقالين
-POST {{baseUrl}}/plagiarism/compare
+POST {{baseUrl}}/plagiarism/similarity
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -172,7 +172,7 @@ Authorization: Bearer {{token}}
 ### ========================================
 
 ### مراقبة مقال
-POST {{baseUrl}}/moderation/article
+POST {{baseUrl}}/contentmoderation/moderate-article
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -181,7 +181,7 @@ Content-Type: application/json
 }
 
 ### مراقبة تعليق
-POST {{baseUrl}}/moderation/comment
+POST {{baseUrl}}/contentmoderation/moderate-comment
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -203,15 +203,6 @@ GET {{baseUrl}}/ai/recommendations/similar/1?count=5
 ### المقالات الرائجة (لا يحتاج Token)
 GET {{baseUrl}}/ai/recommendations/trending?count=10
 
-### تحديث تفضيلات المستخدم (يحتاج Token)
-POST {{baseUrl}}/ai/recommendations/update-preferences
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "articleId": 1,
-  "action": 1
-}
 
 ### ========================================
 ### 8. التحليلات (يحتاج Token)

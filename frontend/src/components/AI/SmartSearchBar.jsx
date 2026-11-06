@@ -63,7 +63,7 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
     if (!searchQuery.trim()) return;
 
     setShowSuggestions(false);
-    
+
     if (onSearch) {
       onSearch(searchQuery);
     } else {
@@ -135,7 +135,7 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
             <Search className="w-5 h-5 text-gray-400" />
           )}
         </div>
-        
+
         <input
           type="text"
           value={query}
@@ -177,7 +177,7 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
               </button>
             ))}
           </div>
-          
+
           {/* زر عرض جميع النتائج */}
           <div className="border-t border-gray-200">
             <button

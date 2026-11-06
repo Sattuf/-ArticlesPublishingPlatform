@@ -39,12 +39,9 @@ services:
       - GoogleAuth__BootstrapAdminEmail=${ADMIN_EMAIL:-}
       - Cors__AllowedOrigins__0=${FRONTEND_URL:?Please set FRONTEND_URL in .env file}
       - BaseUrl=${BACKEND_BASE_URL:-http://localhost}
-      - AISettings__OpenAIApiKey=${OPENAI_API_KEY:-}
       - AISettings__GeminiApiKey=${GEMINI_API_KEY:-}
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     networks:
       - articles-network
@@ -56,22 +53,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
-
-  # Redis Cache
-  redis:
-    image: redis:7-alpine
-    container_name: articles-redis
-    restart: unless-stopped
-    volumes:
-      - redis_data:/data
-    networks:
-      - articles-network
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    command: redis-server --appendonly yes
 
   # Frontend
   caddy:
@@ -112,7 +93,6 @@ services:
 volumes:
   caddy_data:
   postgres_data:
-  redis_data:
 
 networks:
   articles-network:

@@ -3,7 +3,7 @@
 > منصة حديثة لنشر وقراءة المقالات مع دعم الذكاء الاصطناعي وتسجيل الدخول عبر Google
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8.0-purple.svg)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
 [![React](https://img.shields.io/badge/React-18.2-blue.svg)](https://reactjs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Latest-blue.svg)](https://www.postgresql.org/)
 
@@ -13,9 +13,6 @@
 
 ### 🔐 المصادقة والأمان
 - ✅ **تسجيل دخول بضغطة واحدة عبر Google OAuth** (جديد في v1.2.0)
-- ✅ تسجيل دخول تقليدي بالبريد الإلكتروني وكلمة المرور
-- ✅ استعادة كلمة المرور
-- ✅ تأكيد البريد الإلكتروني (للمستخدمين التقليديين فقط)
 - ✅ JWT للمصادقة
 - ✅ نظام أدوار (Reader, Author, Admin)
 
@@ -50,10 +47,9 @@
 
 ### المتطلبات الأساسية
 
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
 - [Node.js 18+](https://nodejs.org/)
 - [PostgreSQL 14+](https://www.postgresql.org/)
-- [Redis](https://redis.io/) (اختياري للتخزين المؤقت)
 
 ### التثبيت
 
@@ -149,12 +145,10 @@ ArticlesPublishingPlatform/
 ## 🛠️ التقنيات المستخدمة
 
 ### Backend:
-- **Framework**: ASP.NET Core 8.0
+- **Framework**: ASP.NET Core 10.0
 - **ORM**: Entity Framework Core
 - **Database**: PostgreSQL
 - **Authentication**: ASP.NET Identity + JWT + Google OAuth
-- **Caching**: Redis
-- **AI**: ML.NET (للتوصيات)
 
 ### Frontend:
 - **Framework**: React 18.2

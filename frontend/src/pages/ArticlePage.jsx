@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchArticleBySlug } from '../store/slices/articlesSlice'
-import { Eye, Calendar, Heart, MessageCircle, Share2, Sparkles, Loader, CheckCircle, Copy } from 'lucide-react'
+import { Eye, Calendar, Heart, MessageCircle, Sparkles, Loader, CheckCircle, Copy } from 'lucide-react'
 import api from '../services/api'
 import aiService from '../services/aiService'
 import toast from 'react-hot-toast'
@@ -28,14 +28,7 @@ function ArticlePage() {
     dispatch(fetchArticleBySlug(slug))
   }, [dispatch, slug])
 
-  // Fetch reaction status
-  useEffect(() => {
-    if (currentArticle && user) {
-      fetchReactionStatus()
-    }
-  }, [currentArticle, user])
-
-  const fetchReactionStatus = async () => {
+  const fetchReactionStatus = useCallback(async () => {
     if (!currentArticle) return
 
     try {
@@ -47,7 +40,14 @@ function ArticlePage() {
       // If not authenticated, just show the count
       setLikeCount(currentArticle.reactionsCount || 0)
     }
-  }
+  }, [currentArticle])
+
+  // Fetch reaction status
+  useEffect(() => {
+    if (currentArticle && user) {
+      fetchReactionStatus()
+    }
+  }, [currentArticle, user, fetchReactionStatus])
 
   const handleLike = async () => {
     if (!user) {

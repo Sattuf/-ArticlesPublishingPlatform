@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
-import { fetchArticles, deleteArticle, updateArticleStatus } from '../../store/slices/articlesSlice'
+import { fetchArticles, deleteArticle } from '../../store/slices/articlesSlice'
 import { Edit, Trash2, Eye } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { ArticleStatusLabels, ArticleStatusColors } from '../../constants/articleStatus'

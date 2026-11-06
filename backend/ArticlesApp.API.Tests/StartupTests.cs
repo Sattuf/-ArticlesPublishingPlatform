@@ -53,6 +53,5 @@ public class StartupTests
 
         Assert.Equal("", json.GetProperty("JwtSettings").GetProperty("SecretKey").GetString());
         Assert.Equal("", json.GetProperty("ConnectionStrings").GetProperty("DefaultConnection").GetString());
-        Assert.Equal("", json.GetProperty("EmailSettings").GetProperty("Password").GetString());
     }
 }

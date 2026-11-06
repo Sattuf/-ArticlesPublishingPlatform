@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { MessageCircle, Send, Trash2 } from 'lucide-react'
 import api from '../../services/api'
@@ -13,11 +13,7 @@ function CommentSection({ articleId, authorId }) {
 
   const canComment = Boolean(user)
 
-  useEffect(() => {
-    fetchComments()
-  }, [articleId])
-
-  const fetchComments = async () => {
+  const fetchComments = useCallback(async () => {
     setLoading(true)
     try {
       const response = await api.get(`/articles/${articleId}/comments`)
@@ -27,11 +23,15 @@ function CommentSection({ articleId, authorId }) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [articleId])
+
+  useEffect(() => {
+    fetchComments()
+  }, [fetchComments])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    
+
     if (!newComment.trim()) {
       toast.error('الرجاء كتابة تعليق')
       return
@@ -52,7 +52,7 @@ function CommentSection({ articleId, authorId }) {
       const response = await api.post(`/articles/${articleId}/comments`, {
         content: newComment
       })
-      
+
       setComments([response.data, ...comments])
       setNewComment('')
       toast.success('تم إضافة التعليق بنجاح')
@@ -139,7 +139,7 @@ function CommentSection({ articleId, authorId }) {
                   <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-accent-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
                     {comment.user.displayName.charAt(0)}
                   </div>
-                  
+
                   {/* Comment Content */}
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
