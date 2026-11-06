@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import api from '../../services/api'
+import { ArticleVisibility } from '../../constants/articleStatus'
 
 const initialState = {
   article: null,
@@ -9,7 +10,7 @@ const initialState = {
     excerpt: '',
     categoryId: null,
     tags: [],
-    visibility: 1, // Public by default
+    visibility: ArticleVisibility.Public,
     isFeatured: false,
     seriesId: null,
     seriesOrder: null,
@@ -87,7 +88,7 @@ const editorSlice = createSlice({
         excerpt: '',
         categoryId: null,
         tags: [],
-        visibility: 1,
+        visibility: ArticleVisibility.Public,
         isFeatured: false,
         seriesId: null,
         seriesOrder: null,

@@ -1,4 +1,5 @@
 using ArticlesApp.API.Configuration;
+using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
 using Microsoft.AspNetCore.Identity;
@@ -112,6 +113,12 @@ public class AuthService : IAuthService
             _logger.LogWarning(ex, "Google login failed");
             return (false, LoginFailedMessage, null);
         }
+    }
+
+    public async Task<LoginResponse> DevLoginAsync(string role)
+    {
+        var user = await DevAccounts.EnsureAsync(_userManager, role);
+        return await GenerateJwtToken(user);
     }
 
     private async Task PromoteBootstrapAdminAsync(ApplicationUser user)

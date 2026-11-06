@@ -197,7 +197,7 @@ function RichTextEditor({ content, onChange }) {
           type="button"
           onClick={addVideo}
           className="p-2 rounded hover:bg-gray-200 bg-red-50 hover:bg-red-100"
-          title="إضافة فيديو YouTube/Vimeo"
+          title="إضافة فيديو YouTube"
         >
           <Video className="w-5 h-5 text-red-600" />
         </button>

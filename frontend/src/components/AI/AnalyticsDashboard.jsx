@@ -35,7 +35,6 @@ const AnalyticsDashboard = () => {
         setBehavior(behaviorData);
       } catch (authErr) {
         // User not authenticated, skip behavior data
-        console.log('User behavior requires authentication');
         setBehavior(null);
       }
     } catch (err) {

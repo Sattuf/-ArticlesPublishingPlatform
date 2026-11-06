@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { fetchArticles } from '../store/slices/articlesSlice'
 import { MessageCircle, Calendar, TrendingUp, ArrowLeft } from 'lucide-react'
 import ArticleCardStats from '../components/Article/ArticleCardStats'
@@ -8,6 +8,7 @@ import SmartSearchBar from '../components/AI/SmartSearchBar'
 import api from '../services/api'
 
 function HomePage() {
+  const navigate = useNavigate()
   const dispatch = useDispatch()
   const { articles, loading } = useSelector((state) => state.articles)
   const { user } = useSelector((state) => state.auth)
@@ -188,9 +189,17 @@ function HomePage() {
                         </div>
                       )}
                         <div className="flex-1 min-w-0">
-                          <Link to={`/author/${article.author?.id}`} className="text-sm font-medium text-gray-700 block hover:text-primary-600 transition-colors">
-                            {article.author?.displayName || 'كاتب'}
-                          </Link>
+                          <button
+                              type="button"
+                              onClick={(e) => {
+                                // The whole card is already a link, and links cannot be nested
+                                e.preventDefault()
+                                navigate(`/author/${article.author?.id}`)
+                              }}
+                              className="text-sm font-medium text-gray-700 block hover:text-primary-600 transition-colors"
+                            >
+                              {article.author?.displayName || 'كاتب'}
+                            </button>
                         {article.author?.bio && (
                           <p className="text-xs text-gray-500 truncate" title={article.author.bio}>
                             {article.author.bio.length > 40 

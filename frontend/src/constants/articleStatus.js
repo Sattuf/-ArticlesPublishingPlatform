@@ -6,6 +6,12 @@ export const ArticleStatus = {
   Archived: 3,
 }
 
+// Must match the backend ArticleVisibility enum
+export const ArticleVisibility = {
+  Public: 0,
+  Private: 1,
+}
+
 export const ArticleStatusLabels = {
   0: 'مسودة',
   1: 'قيد المراجعة',

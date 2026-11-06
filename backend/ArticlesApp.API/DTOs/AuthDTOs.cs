@@ -14,6 +14,12 @@ public class LoginResponse
     public DateTime ExpiresAt { get; set; }
 }
 
+public class DevLoginRequest
+{
+    [Required]
+    public string Role { get; set; } = string.Empty;
+}
+
 public class GoogleLoginRequest
 {
     [Required]

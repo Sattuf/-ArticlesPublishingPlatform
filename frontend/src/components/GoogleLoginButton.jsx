@@ -19,6 +19,9 @@ function GoogleLoginButton() {
   }
 
   if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+    // Local trials use the dev sign-in panel instead.
+    if (import.meta.env.DEV) return null
+
     return (
       <p className="text-center text-red-600">
         تسجيل الدخول غير مُعدّ: أضف VITE_GOOGLE_CLIENT_ID إلى إعدادات الواجهة.

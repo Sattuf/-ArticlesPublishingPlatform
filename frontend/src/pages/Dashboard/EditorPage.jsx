@@ -12,7 +12,7 @@ import RichTextEditor from '../../components/Editor/RichTextEditor'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
 import { Save, Eye, FileText, BookOpen } from 'lucide-react'
-import { ArticleStatus } from '../../constants/articleStatus'
+import { ArticleStatus, ArticleVisibility } from '../../constants/articleStatus'
 
 function EditorPage() {
   const { id } = useParams()
@@ -189,8 +189,8 @@ function EditorPage() {
                     onChange={(e) => dispatch(updateDraft({ visibility: parseInt(e.target.value) }))}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   >
-                    <option value={1}>عام (Public)</option>
-                    <option value={0}>خاص (Private)</option>
+                    <option value={ArticleVisibility.Public}>عام (Public)</option>
+                    <option value={ArticleVisibility.Private}>خاص (Private)</option>
                   </select>
                 </div>
 

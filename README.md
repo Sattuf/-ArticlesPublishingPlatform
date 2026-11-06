@@ -48,8 +48,8 @@
 ### المتطلبات الأساسية
 
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
-- [Node.js 18+](https://nodejs.org/)
-- [PostgreSQL 14+](https://www.postgresql.org/)
+- [Node.js 22+](https://nodejs.org/)
+- [PostgreSQL 14+](https://www.postgresql.org/) للنشر فقط
 
 ### التثبيت
 
@@ -60,7 +60,19 @@ git clone https://github.com/Sattuf/-ArticlesPublishingPlatform.git
 cd -ArticlesPublishingPlatform
 ```
 
-#### 2. إعداد المتغيرات
+#### 2. التجربة المحلية السريعة
+
+لا تحتاج PostgreSQL ولا Docker ولا حساب Google، ويكفي .NET 10 SDK وNode.js:
+
+```powershell
+.\run-local.ps1
+```
+
+افتح http://localhost:5173/login واختر حساب مدير أو كاتب أو قارئ من لوحة الدخول التجريبي.
+تُحفظ البيانات في `backend/ArticlesApp.API/articles-local.db`، واحذف هذا الملف لتبدأ من جديد.
+الدخول التجريبي والبيانات التجريبية يعملان في بيئة `Development` فقط، ولا وجود لهما في الإنتاج.
+
+#### 3. إعداد المتغيرات للنشر
 
 ```bash
 cp .env.example .env
@@ -74,10 +86,10 @@ cp frontend/.env.example frontend/.env
 حساب Google المحدد في `ADMIN_EMAIL` يصبح مديرًا عند أول دخول، ومنه تُرقّى بقية الحسابات.
 لا توجد حسابات افتراضية ولا كلمات مرور مخزنة. لا تكتب أي سر في `appsettings.json`.
 
-#### 3. التشغيل
+#### 4. التشغيل
 
 ```bash
-# الخلفية: تطبّق الترحيلات تلقائيًا عند الإقلاع
+# الخلفية: تطبّق الترحيلات تلقائيًا عند الإقلاع، وتحتاج DB_CONNECTION
 cd backend/ArticlesApp.API
 dotnet run
 
@@ -90,7 +102,7 @@ npm run dev
 docker compose up -d --build
 ```
 
-#### 4. الاختبارات
+#### 5. الاختبارات
 
 ```bash
 cd backend/ArticlesApp.API.Tests
@@ -101,18 +113,8 @@ dotnet test
 
 ## 📖 التوثيق
 
-### دلائل شاملة:
-
-- 📘 [دليل إعداد Google OAuth](GOOGLE_OAUTH_SETUP.md) - **جديد!**
-- 📗 [دليل البدء السريع](QUICK_START.md)
-- 📙 [دليل النشر](DEPLOYMENT.md)
-- 📕 [دليل الأمان](SECURITY.md)
-- 📔 [التحسينات المعمارية](ARCHITECTURE_IMPROVEMENTS.md)
-
-### سجل التغييرات:
-
-- 📋 [الإصدار 1.2.0](CHANGELOG_v1.2.0.md) - **أحدث إصدار**
-- 📋 [سجل التغييرات الكامل](CHANGELOG.md)
+- [إعداد Google OAuth](GOOGLE_OAUTH_SETUP.md)
+- [إعدادات الأمان](SECURITY_CONFIGURATION.md)
 
 ---
 

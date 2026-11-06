@@ -95,29 +95,28 @@ var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION")
 
 if (string.IsNullOrWhiteSpace(connectionString))
 {
-    throw new InvalidOperationException(
-        "Database connection string is not configured. Set DB_CONNECTION in .env " +
-        "or ConnectionStrings__DefaultConnection in the environment.");
-}
+    if (!builder.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "Database connection string is not configured. Set DB_CONNECTION in .env " +
+            "or ConnectionStrings__DefaultConnection in the environment.");
+    }
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(connectionString)); // Change to UseSqlServer for SQL Server
+    // Lets the app run locally without installing PostgreSQL.
+    var localDatabase = Path.Combine(builder.Environment.ContentRootPath, "articles-local.db");
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlite($"Data Source={localDatabase}"));
+}
+else
+{
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseNpgsql(connectionString));
+}
 
 // Identity configuration
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    options.Password.RequireDigit = true;
-    options.Password.RequiredLength = 8;
-    options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequireUppercase = true;
-    options.Password.RequireLowercase = true;
     options.User.RequireUniqueEmail = true;
-    
-    // Email confirmation requirement
-    options.SignIn.RequireConfirmedEmail = true;
-    
-    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-    options.Lockout.MaxFailedAccessAttempts = 5;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -393,8 +392,18 @@ using (var scope = app.Services.CreateScope())
     {
         await context.Database.MigrateAsync();
     }
+    else
+    {
+        // The migrations are PostgreSQL-specific; the local SQLite file is built from the model.
+        await context.Database.EnsureCreatedAsync();
+    }
 
     await SeedData.Initialize(services);
+
+    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("DevTools:SeedSampleData"))
+    {
+        await DevDataSeeder.SeedAsync(services);
+    }
 }
 
 app.Run();

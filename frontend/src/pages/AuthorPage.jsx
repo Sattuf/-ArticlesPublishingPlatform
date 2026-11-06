@@ -94,11 +94,17 @@ function AuthorPage() {
       {/* Author Header */}
       <div className="bg-white shadow-lg rounded-xl p-8 mb-10 border-t-4 border-primary-500">
         <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8 md:space-x-reverse">
-          <img
-            className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
-            src={author.profilePictureUrl || 'https://via.placeholder.com/150?text=No+Image'}
-            alt={author.displayName}
-          />
+          {author.profilePictureUrl ? (
+            <img
+              className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
+              src={author.profilePictureUrl}
+              alt={author.displayName}
+            />
+          ) : (
+            <div className="w-32 h-32 rounded-full border-4 border-gray-200 bg-primary-100 text-primary-700 flex items-center justify-center text-4xl font-bold">
+              {author.displayName?.charAt(0) || 'ك'}
+            </div>
+          )}
           <div className="text-center md:text-right">
             <h1 className="text-4xl font-extrabold text-gray-900 mb-2">{author.displayName}</h1>
             <p className="text-xl text-primary-600 font-semibold mb-4">

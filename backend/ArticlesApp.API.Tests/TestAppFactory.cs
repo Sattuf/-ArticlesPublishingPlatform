@@ -38,6 +38,7 @@ public class TestAppFactory : WebApplicationFactory<ApplicationDbContext>
         Environment.SetEnvironmentVariable("JWT_SECRET_KEY", JwtKey);
         Environment.SetEnvironmentVariable("DB_CONNECTION", "Host=unused;Database=unused");
         Environment.SetEnvironmentVariable("ADMIN_EMAIL", AdminEmail);
+        Environment.SetEnvironmentVariable("DevTools__SeedSampleData", "false");
 
         _connection.Open();
         using var db = new ApplicationDbContext(Options());

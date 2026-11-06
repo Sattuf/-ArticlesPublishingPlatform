@@ -35,6 +35,34 @@ export const googleLogin = createAsyncThunk(
   }
 )
 
+export const devLogin = createAsyncThunk(
+  'auth/devLogin',
+  async (role, { rejectWithValue }) => {
+    try {
+      const response = await api.post('/dev-auth/login', { role })
+      return response.data
+    } catch (error) {
+      return rejectWithValue(error.message || 'فشل الدخول التجريبي')
+    }
+  }
+)
+
+const applyLogin = (state, action) => {
+  state.loading = false
+  state.token = action.payload.token
+  state.user = {
+    userId: action.payload.userId,
+    email: action.payload.email,
+    displayName: action.payload.displayName,
+    role: action.payload.role,
+    profilePictureUrl: action.payload.profilePictureUrl,
+    bio: action.payload.bio,
+  }
+  localStorage.setItem('token', action.payload.token)
+  localStorage.setItem('user', JSON.stringify(state.user))
+  api.defaults.headers.common['Authorization'] = `Bearer ${action.payload.token}`
+}
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -61,21 +89,8 @@ const authSlice = createSlice({
         state.loading = true
         state.error = null
       })
-      .addCase(googleLogin.fulfilled, (state, action) => {
-        state.loading = false
-        state.token = action.payload.token
-        state.user = {
-          userId: action.payload.userId,
-          email: action.payload.email,
-          displayName: action.payload.displayName,
-          role: action.payload.role,
-          profilePictureUrl: action.payload.profilePictureUrl,
-          bio: action.payload.bio,
-        }
-        localStorage.setItem('token', action.payload.token)
-        localStorage.setItem('user', JSON.stringify(state.user))
-        api.defaults.headers.common['Authorization'] = `Bearer ${action.payload.token}`
-      })
+      .addCase(googleLogin.fulfilled, applyLogin)
+      .addCase(devLogin.fulfilled, applyLogin)
       .addCase(googleLogin.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload
