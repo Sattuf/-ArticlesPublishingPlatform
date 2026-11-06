@@ -22,6 +22,7 @@ public class AISearchService : IAISearchService
 
     public async Task<SearchResultsDto> SemanticSearchAsync(string query, int page = 1, int pageSize = 10)
     {
+        (page, pageSize) = PaginationLimits.Normalize(page, pageSize);
         var stopwatch = Stopwatch.StartNew();
         
         try
@@ -34,7 +35,7 @@ public class AISearchService : IAISearchService
             var articlesQuery = _context.Articles
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
-                .Where(a => a.Status == ArticleStatus.Published);
+                .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public);
 
             // البحث في العنوان والمحتوى
             if (!string.IsNullOrEmpty(cleanQuery))
@@ -61,7 +62,7 @@ public class AISearchService : IAISearchService
                     a.Slug,
                     a.Excerpt,
                     a.Content,
-                    AuthorName = a.Author.DisplayName ?? a.Author.UserName ?? "Unknown",
+                    AuthorName = a.Author.DisplayName ?? "كاتب",
                     a.PublishedAt,
                     a.ViewCount,
                     LikeCount = a.Reactions.Count(r => r.Type == ReactionType.Like)
@@ -114,7 +115,7 @@ public class AISearchService : IAISearchService
 
             // البحث في العناوين
             var titleSuggestions = await _context.Articles
-                .Where(a => a.Status == ArticleStatus.Published &&
+                .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public &&
                            EF.Functions.Like(a.Title.ToLower(), $"%{cleanQuery}%"))
                 .Select(a => a.Title)
                 .Distinct()
@@ -162,6 +163,7 @@ public class AISearchService : IAISearchService
 
     public async Task<SearchResultsDto> AdvancedSearchAsync(AdvancedSearchDto searchParams)
     {
+        (searchParams.Page, searchParams.PageSize) = PaginationLimits.Normalize(searchParams.Page, searchParams.PageSize);
         var stopwatch = Stopwatch.StartNew();
         
         try
@@ -169,7 +171,7 @@ public class AISearchService : IAISearchService
             var query = _context.Articles
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
-                .Where(a => a.Status == ArticleStatus.Published);
+                .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public);
 
             // تطبيق الفلاتر
             if (!string.IsNullOrEmpty(searchParams.Query))
@@ -227,7 +229,7 @@ public class AISearchService : IAISearchService
                     Title = a.Title,
                     Slug = a.Slug,
                     Summary = a.Excerpt ?? string.Empty,
-                    AuthorName = a.Author.DisplayName ?? a.Author.UserName ?? "Unknown",
+                    AuthorName = a.Author.DisplayName ?? "كاتب",
                     PublishedAt = a.PublishedAt ?? DateTime.UtcNow,
                     ViewCount = a.ViewCount,
                     LikeCount = a.Reactions.Count(r => r.Type == ReactionType.Like),

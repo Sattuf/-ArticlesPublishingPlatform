@@ -16,6 +16,9 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 
+# curl is used by the compose health check
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
 # Create uploads directory
 RUN mkdir -p /app/wwwroot/uploads
 

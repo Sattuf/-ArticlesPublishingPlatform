@@ -30,7 +30,7 @@ export const googleLogin = createAsyncThunk(
       const response = await api.post('/auth/google-login', { idToken })
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل تسجيل الدخول عبر Google')
+      return rejectWithValue(error.message || 'فشل تسجيل الدخول عبر Google')
     }
   }
 )

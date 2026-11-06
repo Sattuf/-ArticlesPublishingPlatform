@@ -3,12 +3,14 @@ using ArticlesApp.API.Models;
 using ArticlesApp.API.Services.AI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace ArticlesApp.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("ai")]
 public class AIController : ControllerBase
 {
     private readonly IAISearchService _searchService;

@@ -23,6 +23,9 @@ public class ArticlesController : ControllerBase
         _auditLogService = auditLogService;
     }
 
+    private string? ViewerId => User.FindFirstValue(ClaimTypes.NameIdentifier);
+    private bool IsAdmin => User.IsInRole("Admin");
+
     /// <summary>
     /// الحصول على مقالات مؤلف محدد
     /// </summary>
@@ -36,6 +39,8 @@ public class ArticlesController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
+        (page, pageSize) = PaginationLimits.Normalize(page, pageSize);
+
         var (articles, totalCount) = await _articleService.GetArticlesByAuthorIdAsync(
             authorId, page, pageSize);
 
@@ -68,8 +73,10 @@ public class ArticlesController : ControllerBase
         [FromQuery] int? categoryId = null,
         [FromQuery] string? search = null)
     {
+        (page, pageSize) = PaginationLimits.Normalize(page, pageSize);
+
         var (articles, totalCount) = await _articleService.GetArticlesAsync(
-            page, pageSize, status, authorId, categoryId, search);
+            page, pageSize, status, authorId, categoryId, search, ViewerId, IsAdmin);
 
         return Ok(new
         {
@@ -89,7 +96,7 @@ public class ArticlesController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetArticleById(int id)
     {
-        var article = await _articleService.GetArticleByIdAsync(id, incrementView: true);
+        var article = await _articleService.GetVisibleArticleByIdAsync(id, ViewerId, IsAdmin);
 
         if (article == null)
         {
@@ -107,7 +114,7 @@ public class ArticlesController : ControllerBase
     [HttpGet("slug/{slug}")]
     public async Task<IActionResult> GetArticleBySlug(string slug)
     {
-        var article = await _articleService.GetArticleBySlugAsync(slug, incrementView: true);
+        var article = await _articleService.GetVisibleArticleBySlugAsync(slug, ViewerId, IsAdmin);
 
         if (article == null)
         {
@@ -127,7 +134,7 @@ public class ArticlesController : ControllerBase
     public async Task<IActionResult> CreateArticle([FromBody] CreateArticleRequest request)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-        var (success, error, article) = await _articleService.CreateArticleAsync(request, userId);
+        var (success, error, article) = await _articleService.CreateArticleAsync(request, userId, IsAdmin);
 
         if (!success)
         {

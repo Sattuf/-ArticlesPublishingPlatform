@@ -32,6 +32,8 @@ public class AdminController : ControllerBase
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
+        (page, pageSize) = PaginationLimits.Normalize(page, pageSize);
+
         var totalCount = await _userManager.Users.CountAsync();
 
         var users = await _userManager.Users
@@ -181,6 +183,8 @@ public class AdminController : ControllerBase
     [HttpGet("audit-logs")]
     public async Task<IActionResult> GetAuditLogs([FromQuery] int page = 1, [FromQuery] int pageSize = 50)
     {
+        (page, pageSize) = PaginationLimits.Normalize(page, pageSize);
+
         var totalCount = await _context.AuditLogs.CountAsync();
 
         var logs = await _context.AuditLogs

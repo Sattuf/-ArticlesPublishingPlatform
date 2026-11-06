@@ -107,7 +107,7 @@ public class CommentService : ICommentService
             User = new CommentUserInfo
             {
                 Id = comment.User.Id,
-                DisplayName = comment.User.DisplayName ?? comment.User.Email!
+                DisplayName = comment.User.DisplayName ?? "مستخدم"
             },
             Replies = comment.Replies
                 .Where(r => !r.IsHidden)

@@ -64,85 +64,41 @@ git clone https://github.com/Sattuf/-ArticlesPublishingPlatform.git
 cd -ArticlesPublishingPlatform
 ```
 
-#### 2. إعداد Backend
+#### 2. إعداد المتغيرات
 
 ```bash
-cd backend/ArticlesApp.API
-
-# Restore packages
-dotnet restore
-
-# إعداد قاعدة البيانات
-# قم بتحديث connection string في appsettings.json
-dotnet ef database update
-
-# (اختياري) إعداد Google OAuth
-dotnet user-secrets set "Authentication:Google:ClientId" "your-client-id"
-dotnet user-secrets set "Authentication:Google:ClientSecret" "your-client-secret"
-
-# تشغيل Backend
-dotnet run
-```
-
-Backend سيعمل على: `http://localhost:5001`
-
-#### 3. إعداد Frontend
-
-```bash
-cd frontend
-
-# تثبيت الحزم
-npm install
-
-# (اختياري) إنشاء ملف .env للـ Google OAuth
 cp .env.example .env
-# قم بتحديث VITE_GOOGLE_CLIENT_ID في .env
+cp frontend/.env.example frontend/.env
+```
 
-# تشغيل Frontend
+عبّئ في `.env` الرئيسي: `JWT_SECRET_KEY` (32 بايت على الأقل) و`GOOGLE_CLIENT_ID` و`ADMIN_EMAIL`.
+وللتشغيل دون Docker أضف `DB_CONNECTION`، وللتشغيل عبر Docker أضف `POSTGRES_PASSWORD`.
+وعبّئ `VITE_GOOGLE_CLIENT_ID` في `frontend/.env` بقيمة `GOOGLE_CLIENT_ID` نفسها.
+
+حساب Google المحدد في `ADMIN_EMAIL` يصبح مديرًا عند أول دخول، ومنه تُرقّى بقية الحسابات.
+لا توجد حسابات افتراضية ولا كلمات مرور مخزنة. لا تكتب أي سر في `appsettings.json`.
+
+#### 3. التشغيل
+
+```bash
+# الخلفية: تطبّق الترحيلات تلقائيًا عند الإقلاع
+cd backend/ArticlesApp.API
+dotnet run
+
+# الواجهة
+cd frontend
+npm ci
 npm run dev
+
+# أو كل شيء عبر Docker
+docker compose up -d --build
 ```
 
-Frontend سيعمل على: `http://localhost:5173`
+#### 4. الاختبارات
 
----
-
-## 🔧 الإعدادات
-
-### Backend Configuration
-
-قم بتحديث `appsettings.json`:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Database=ArticlesAppDb;Username=postgres;Password=yourpassword"
-  },
-  "JwtSettings": {
-    "SecretKey": "your-secret-key-here",
-    "Issuer": "ArticlesApp",
-    "Audience": "ArticlesAppUsers",
-    "ExpiryInMinutes": 60
-  },
-  "EmailSettings": {
-    "SmtpHost": "smtp.gmail.com",
-    "SmtpPort": 587,
-    "FromAddress": "your-email@gmail.com",
-    "Username": "your-email@gmail.com",
-    "Password": "your-app-password"
-  },
-  "FrontendSettings": {
-    "BaseUrl": "http://localhost:5173"
-  }
-}
-```
-
-### Frontend Configuration
-
-قم بإنشاء ملف `.env`:
-
-```env
-VITE_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
-VITE_API_BASE_URL=http://localhost:5001/api
+```bash
+cd backend/ArticlesApp.API.Tests
+dotnet test
 ```
 
 ---

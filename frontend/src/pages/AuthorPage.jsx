@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import api from '../services/api.js'
 import toast from 'react-hot-toast'
-import { User, Mail, Globe, Loader2, FileText } from 'lucide-react'
+import { User, Globe, Loader2, FileText } from 'lucide-react'
 import ArticleCard from '../components/Article/ArticleCard.jsx'
 import Pagination from '../components/Common/Pagination.jsx'
 
@@ -105,15 +105,6 @@ function AuthorPage() {
               {author.promotedToAuthorAt ? 'كاتب' : 'عضو'}
             </p>
             <p className="text-gray-600 max-w-xl mx-auto md:mx-0 mb-4">{author.bio || 'لم يقم الكاتب بإضافة نبذة شخصية بعد.'}</p>
-            <div className="flex justify-center md:justify-start space-x-4 space-x-reverse text-gray-500">
-              {author.email && (
-                <span className="flex items-center">
-                  <Mail className="w-5 h-5 ml-1" />
-                  {author.email}
-                </span>
-              )}
-              {/* Add more info like website if available */}
-            </div>
           </div>
         </div>
       </div>

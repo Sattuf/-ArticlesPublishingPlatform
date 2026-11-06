@@ -22,6 +22,12 @@ public class CommentsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetComments(int articleId)
     {
+        var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!await _articleService.CanViewArticleAsync(articleId, viewerId, User.IsInRole("Admin")))
+        {
+            return NotFound(new { message = "Article not found" });
+        }
+
         var comments = await _commentService.GetArticleCommentsAsync(articleId);
         return Ok(comments);
     }

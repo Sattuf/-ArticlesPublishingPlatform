@@ -255,18 +255,20 @@ function EditorPage() {
 	              </div>
 	
 	              {/* تمييز المقال */}
-	              <div>
-	                <label className="block text-gray-700 mb-2 font-medium">مقالة مميزة (نجمة)</label>
-	                <div className="flex items-center h-full">
-	                  <input
-	                    type="checkbox"
-	                    checked={draft.isFeatured}
-	                    onChange={(e) => dispatch(updateDraft({ isFeatured: e.target.checked }))}
-	                    className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-	                  />
-	                  <span className="ml-2 text-gray-700">تمييز المقالة</span>
+	              {user?.role === 'Admin' && (
+	                <div>
+	                  <label className="block text-gray-700 mb-2 font-medium">مقالة مميزة (نجمة)</label>
+	                  <div className="flex items-center h-full">
+	                    <input
+	                      type="checkbox"
+	                      checked={draft.isFeatured}
+	                      onChange={(e) => dispatch(updateDraft({ isFeatured: e.target.checked }))}
+	                      className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+	                    />
+	                    <span className="ml-2 text-gray-700">تمييز المقالة</span>
+	                  </div>
 	                </div>
-	              </div>
+	              )}
 	
 	              {/* سلسلة المقالات */}
 	              <div>

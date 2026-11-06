@@ -35,7 +35,7 @@ function LoginPage() {
 
                 {/* Google Login Button */}
                 <div className="mb-8">
-                  <GoogleLoginButton text="تسجيل الدخول عبر Google" />
+                  <GoogleLoginButton />
                 </div>
 
                 {/* Info Box */}

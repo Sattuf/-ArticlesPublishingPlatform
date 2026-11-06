@@ -26,6 +26,11 @@ using Ganss.Xss;
 
 using System.Linq;
 using System.IO;
+using System.Net;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -105,7 +110,9 @@ var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION")
 
 if (string.IsNullOrWhiteSpace(connectionString))
 {
-    throw new InvalidOperationException("Database connection string is not configured");
+    throw new InvalidOperationException(
+        "Database connection string is not configured. Set DB_CONNECTION in .env " +
+        "or ConnectionStrings__DefaultConnection in the environment.");
 }
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -175,8 +182,18 @@ var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? jwtSettings
 
 if (string.IsNullOrWhiteSpace(secretKey) || string.IsNullOrWhiteSpace(issuer) || string.IsNullOrWhiteSpace(audience))
 {
-    throw new InvalidOperationException("JWT settings are not fully configured");
+    throw new InvalidOperationException("JWT settings are not fully configured. Set JWT_SECRET_KEY in .env or the environment.");
 }
+
+if (Encoding.UTF8.GetByteCount(secretKey) < 32)
+{
+    throw new InvalidOperationException("JWT secret key must be at least 32 bytes long.");
+}
+
+// AuthService signs tokens from configuration, so it must use the same values validated here.
+builder.Configuration["JwtSettings:SecretKey"] = secretKey;
+builder.Configuration["JwtSettings:Issuer"] = issuer;
+builder.Configuration["JwtSettings:Audience"] = audience;
 
 builder.Services.AddAuthentication(options =>
 {
@@ -195,6 +212,36 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = audience,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
         ClockSkew = TimeSpan.Zero
+    };
+
+    // A JWT outlives account changes, so check the current account state on every request.
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = userId is null ? null : await userManager.FindByIdAsync(userId);
+
+            if (user is null || !user.IsActive)
+            {
+                context.Fail("The account no longer exists or has been deactivated.");
+                return;
+            }
+
+            if (context.Principal!.Identity is ClaimsIdentity identity)
+            {
+                foreach (var roleClaim in identity.FindAll(ClaimTypes.Role).ToList())
+                {
+                    identity.RemoveClaim(roleClaim);
+                }
+
+                foreach (var role in await userManager.GetRolesAsync(user))
+                {
+                    identity.AddClaim(new Claim(ClaimTypes.Role, role));
+                }
+            }
+        }
     };
 });
 
@@ -225,6 +272,44 @@ builder.Services.PostConfigure<AISettings>(settings =>
             settings.DefaultProvider = "Gemini";
         }
     }
+});
+
+// Google sign-in
+builder.Services.Configure<GoogleAuthSettings>(builder.Configuration.GetSection("GoogleAuth"));
+builder.Services.PostConfigure<GoogleAuthSettings>(settings =>
+{
+    settings.ClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID") ?? settings.ClientId;
+    settings.BootstrapAdminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? settings.BootstrapAdminEmail;
+});
+builder.Services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>();
+
+// Rate limiting (per client IP)
+static string ClientKey(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+static FixedWindowRateLimiterOptions PerMinute(int permitLimit) => new()
+{
+    PermitLimit = permitLimit,
+    Window = TimeSpan.FromMinutes(1),
+    QueueLimit = 0
+};
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(300)));
+    options.AddPolicy("auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(10)));
+    options.AddPolicy("ai", context =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(60)));
+});
+
+// The API is only reachable through the Caddy proxy, which sets X-Forwarded-For.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 
 // HTML Sanitizer
@@ -300,6 +385,16 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
+app.UseForwardedHeaders();
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    await next();
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -312,6 +407,7 @@ if (app.Environment.IsDevelopment())
 app.UseGlobalExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors("ConfiguredCors");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles(); // For serving uploaded files
@@ -347,23 +443,17 @@ app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy" }));
 
 app.MapControllers();
 
-// Seed initial data
+// Apply migrations and seed roles. A failure here must stop startup: the app cannot run without its schema.
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    try
+    var context = services.GetRequiredService<ApplicationDbContext>();
+    if (context.Database.IsNpgsql())
     {
-        await SeedData.Initialize(services);
-        
-        // إضافة إعجابات تجريبية
-        var context = services.GetRequiredService<ApplicationDbContext>();
-        await SeedReactions.AddSampleReactions(context);
+        await context.Database.MigrateAsync();
     }
-    catch (Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred seeding the DB.");
-    }
+
+    await SeedData.Initialize(services);
 }
 
 app.Run();

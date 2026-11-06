@@ -97,7 +97,7 @@ public class AnalyticsService : IAnalyticsService
 
             // جلب المقالات الحديثة
             var recentArticles = await _context.Articles
-                .Where(a => a.PublishedAt >= startDate && a.Status == ArticleStatus.Published)
+                .Where(a => a.PublishedAt >= startDate && a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Include(a => a.Reactions)
                 .Include(a => a.Comments)
                 .ToListAsync();
@@ -314,7 +314,7 @@ public class AnalyticsService : IAnalyticsService
             var startDate = DateTime.UtcNow.AddDays(-days);
 
             var articles = await _context.Articles
-                .Where(a => a.PublishedAt >= startDate && a.Status == ArticleStatus.Published)
+                .Where(a => a.PublishedAt >= startDate && a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Select(a => a.Title + " " + a.Content)
                 .ToListAsync();
 

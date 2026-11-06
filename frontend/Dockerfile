@@ -1,5 +1,9 @@
 # Build stage
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
+ARG VITE_API_URL=/api
+ARG VITE_GOOGLE_CLIENT_ID
+ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci

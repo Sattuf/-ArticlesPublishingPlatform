@@ -51,6 +51,15 @@ api.interceptors.response.use(
       })
     }
 
+    // A rejected sign-in is not an expired session: keep the server's message
+    if (error.response?.status === 401 && originalRequest.url?.startsWith('/auth/')) {
+      return Promise.reject({
+        message: error.response.data?.message || 'فشل تسجيل الدخول.',
+        type: 'auth_error',
+        status: 401
+      })
+    }
+
     // Handle 401 Unauthorized - Token expired or invalid
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true

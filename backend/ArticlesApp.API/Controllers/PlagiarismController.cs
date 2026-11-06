@@ -2,11 +2,13 @@ using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Services.AI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ArticlesApp.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("ai")]
 public class PlagiarismController : ControllerBase
 {
     private readonly IPlagiarismService _plagiarismService;

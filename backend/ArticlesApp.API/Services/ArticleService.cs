@@ -2,6 +2,7 @@ using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using Ganss.Xss;
 
@@ -22,7 +23,7 @@ public class ArticleService : IArticleService
 
 
     public async Task<(bool Success, string? Error, ArticleResponse? Article)> CreateArticleAsync(
-        CreateArticleRequest request, string authorId)
+        CreateArticleRequest request, string authorId, bool isAdmin)
     {
         var slug = !string.IsNullOrEmpty(request.Slug)
             ? GenerateSlug(request.Slug)
@@ -44,7 +45,7 @@ public class ArticleService : IArticleService
             CategoryId = request.CategoryId,
             Status = request.Status,
             Visibility = request.Visibility,
-            IsFeatured = request.IsFeatured
+            IsFeatured = isAdmin && request.IsFeatured
         };
 
         // Set PublishedAt if status is Published
@@ -101,7 +102,7 @@ public class ArticleService : IArticleService
 	        {
 	            article.Visibility = request.Visibility.Value;
 	        }
-	        if (request.IsFeatured.HasValue)
+	        if (isAdmin && request.IsFeatured.HasValue)
 	        {
 	            article.IsFeatured = request.IsFeatured.Value;
 	        }
@@ -166,20 +167,48 @@ public class ArticleService : IArticleService
         return (true, null);
     }
 
-    public async Task<ArticleResponse?> GetArticleByIdAsync(int id, bool incrementView = false)
+    public Task<ArticleResponse?> GetVisibleArticleByIdAsync(int id, string? viewerId, bool isAdmin)
+    {
+        return GetVisibleArticleAsync(a => a.Id == id, viewerId, isAdmin);
+    }
+
+    public Task<ArticleResponse?> GetVisibleArticleBySlugAsync(string slug, string? viewerId, bool isAdmin)
+    {
+        return GetVisibleArticleAsync(a => a.Slug == slug, viewerId, isAdmin);
+    }
+
+    public async Task<bool> CanViewArticleAsync(int id, string? viewerId, bool isAdmin)
     {
         var article = await _context.Articles
-            .Include(a => a.Author)
-            .Include(a => a.Category)
-            .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
-            .Include(a => a.Comments)
-	            .Include(a => a.Reactions)
-	            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
-	            .FirstOrDefaultAsync(a => a.Id == id && !a.IsDeleted);
+            .AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => new { a.AuthorId, a.Status, a.Visibility })
+            .FirstOrDefaultAsync();
 
+        return article != null
+            && (isAdmin
+                || article.AuthorId == viewerId
+                || (article.Status == ArticleStatus.Published && article.Visibility == ArticleVisibility.Public));
+    }
+
+    private async Task<ArticleResponse?> GetArticleByIdAsync(int id)
+    {
+        var article = await ArticleDetails().FirstOrDefaultAsync(a => a.Id == id);
+        return article == null ? null : MapToArticleResponse(article);
+    }
+
+    private async Task<ArticleResponse?> GetVisibleArticleAsync(
+        Expression<Func<Article, bool>> predicate, string? viewerId, bool isAdmin)
+    {
+        var article = await ArticleDetails().FirstOrDefaultAsync(predicate);
         if (article == null) return null;
 
-        if (incrementView)
+        var isOwner = article.AuthorId == viewerId;
+        var isPublic = article.Status == ArticleStatus.Published && article.Visibility == ArticleVisibility.Public;
+        if (!isPublic && !isOwner && !isAdmin) return null;
+
+        // Only real readers count: the editor also loads articles through this path.
+        if (isPublic && !isOwner)
         {
             article.ViewCount++;
             await _context.SaveChangesAsync();
@@ -188,26 +217,15 @@ public class ArticleService : IArticleService
         return MapToArticleResponse(article);
     }
 
-    public async Task<ArticleResponse?> GetArticleBySlugAsync(string slug, bool incrementView = false)
+    private IQueryable<Article> ArticleDetails()
     {
-        var article = await _context.Articles
+        return _context.Articles
             .Include(a => a.Author)
             .Include(a => a.Category)
             .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
             .Include(a => a.Comments)
-	            .Include(a => a.Reactions)
-	            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
-	            .FirstOrDefaultAsync(a => a.Slug == slug && !a.IsDeleted);
-
-        if (article == null) return null;
-
-        if (incrementView)
-        {
-            article.ViewCount++;
-            await _context.SaveChangesAsync();
-        }
-
-        return MapToArticleResponse(article);
+            .Include(a => a.Reactions)
+            .Include(a => a.SeriesItems).ThenInclude(si => si.Series);
     }
 
     public async Task<(List<ArticleListItemResponse> Articles, int TotalCount)> GetArticlesAsync(
@@ -216,7 +234,9 @@ public class ArticleService : IArticleService
         ArticleStatus? status = null,
         string? authorId = null,
         int? categoryId = null,
-        string? searchQuery = null)
+        string? searchQuery = null,
+        string? viewerId = null,
+        bool isAdmin = false)
     {
         var query = _context.Articles
             .Where(a => !a.IsDeleted)
@@ -227,6 +247,13 @@ public class ArticleService : IArticleService
 	            .Include(a => a.Reactions)
 	            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
 	            .AsQueryable();
+
+        // Unpublished and private articles are listed only to admins or to their owner asking for their own list.
+        var isOwnList = viewerId != null && authorId == viewerId;
+        if (!isAdmin && !isOwnList)
+        {
+            query = query.Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public);
+        }
 
         if (status.HasValue)
         {
@@ -323,8 +350,7 @@ public class ArticleService : IArticleService
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
-                DisplayName = article.Author.DisplayName ?? article.Author.Email!,
-                Email = article.Author.Email!,
+                DisplayName = article.Author.DisplayName ?? "كاتب",
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
                 Bio = article.Author.Bio,
                 PromotedToAuthorAt = article.Author.PromotedToAuthorAt
@@ -394,8 +420,7 @@ public class ArticleService : IArticleService
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
-                DisplayName = article.Author.DisplayName ?? article.Author.Email!,
-                Email = article.Author.Email!,
+                DisplayName = article.Author.DisplayName ?? "كاتب",
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
                 Bio = article.Author.Bio,
                 PromotedToAuthorAt = article.Author.PromotedToAuthorAt

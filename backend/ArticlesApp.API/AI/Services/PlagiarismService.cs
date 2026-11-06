@@ -33,7 +33,7 @@ public class PlagiarismService : IPlagiarismService
 
             // جلب جميع المقالات المنشورة
             var existingArticles = await _context.Articles
-                .Where(a => a.Status == ArticleStatus.Published)
+                .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Select(a => new { a.Id, a.Title, a.Content })
                 .ToListAsync();
 
@@ -114,7 +114,7 @@ public class PlagiarismService : IPlagiarismService
             var similarArticles = new List<SimilarArticleDto>();
 
             var existingArticles = await _context.Articles
-                .Where(a => a.Status == ArticleStatus.Published)
+                .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Select(a => new { a.Id, a.Title, a.Content })
                 .ToListAsync();
 
