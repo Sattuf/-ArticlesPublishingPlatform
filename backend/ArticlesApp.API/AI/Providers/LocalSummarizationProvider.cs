@@ -35,7 +35,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
                 summary.Summary = content;
                 summary.SummaryWordCount = summary.OriginalWordCount;
                 summary.CompressionRatio = 1.0;
-                summary.SummaryType = "كامل";
+                summary.SummaryType = "tam";
                 return summary;
             }
 
@@ -58,9 +58,9 @@ public class LocalSummarizationProvider : ISummarizationProvider
             
             summary.SummaryType = maxSentences switch
             {
-                <= 2 => "قصير",
-                <= 5 => "متوسط",
-                _ => "طويل"
+                <= 2 => "kısa",
+                <= 5 => "Orta",
+                _ => "uzun"
             };
 
             summary.KeyPoints = await ExtractKeyPointsAsync(content, maxSentences, cancellationToken);
@@ -151,7 +151,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
 
         // تقسيم إلى جمل مع الاحتفاظ بعلامات الوقف النهائية.
         // نتجنب استخدام الفاصلة العربية '،' كفاصل للجمل لأنها تقطع المعنى.
-        // علامات انتهاء الجملة: . ! ؟ (\u061F) … (\u2026) و ؟ و ! و .
+        // علامات انتهاء الجملة: . !  (\u061F) … (\u2026) و  و ! و .
         var pattern = @"[^\.\!\?\u061F\u2026]+[\.\!\?\u061F\u2026]+|[^\.\!\?\u061F\u2026]+$";
         var matches = Regex.Matches(text, pattern);
 
@@ -229,8 +229,8 @@ public class LocalSummarizationProvider : ISummarizationProvider
 
         return sentence
             .ToLower()
-            // أضف فواصل عربية: '،' و '؛' و '؟' و '…'
-            .Split(new[] { ' ', '\n', '\r', '\t', ',', ';', ':', '-', '(', ')', '[', ']', '"', '\'', '،', '؛', '؟', '…' },
+            // أضف فواصل عربية: '،' و '؛' و '' و '…'
+            .Split(new[] { ' ', '\n', '\r', '\t', ',', ';', ':', '-', '(', ')', '[', ']', '"', '\'', '…' },
                    StringSplitOptions.RemoveEmptyEntries)
             .Where(w => w.Length > 2)
             .Where(w => !IsStopWord(w))
@@ -241,7 +241,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
     {
         var keyIndicators = new[]
         {
-            "مهم", "أساسي", "رئيسي", "خلاصة", "نتيجة", "خاتمة", "باختصار",
+            "önemli", "temel", "ana", "özet", "sonuç", "kısaca",
             "important", "key", "main", "summary", "conclusion", "result"
         };
 
@@ -253,9 +253,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
     {
         var stopWords = new HashSet<string>
         {
-            "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
-            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
-            "كما", "لكن", "أو", "بل", "حتى", "لأن", "إذا", "لو", "ما", "لا", "نعم", "أيضا",
+            "ve", "ile", "bir", "bu", "şu", "o", "için", "gibi", "kadar", "ama", "fakat", "ancak", "veya", "ya", "de", "da", "ki", "mi", "mı", "mu", "mü", "ne", "çok", "daha", "en", "her", "hem", "olan", "olarak", "ise", "ben", "sen", "biz", "siz", "onlar", "bunu", "şunu", "ona", "bana", "sana",
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new",
             "now", "old", "see", "two", "way", "who", "boy", "did", "its", "let", "put",

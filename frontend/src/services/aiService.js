@@ -4,6 +4,16 @@ import api from './api';
  * خدمات الذكاء الاصطناعي
  */
 const aiService = {
+  /**
+   * مقالات مشابهة تُعرض في نهاية القراءة
+   */
+  getSimilarArticles: async (articleId, count = 3) => {
+    const response = await api.get(`/ai/recommendations/similar/${articleId}`, {
+      params: { count }
+    });
+    return response.data;
+  },
+
   // ============ خدمات البحث ============
 
   /**

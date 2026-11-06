@@ -42,7 +42,7 @@ public class GlobalExceptionHandler
         
         var response = new ErrorResponse
         {
-            Message = "حدث خطأ في الخادم",
+            Message = "Sunucu hatası oluştu",
             StatusCode = (int)HttpStatusCode.InternalServerError
         };
 
@@ -50,40 +50,40 @@ public class GlobalExceptionHandler
         {
             case ForbiddenException:
                 response.StatusCode = (int)HttpStatusCode.Forbidden;
-                response.Message = "ليس لديك صلاحية لتنفيذ هذا الإجراء";
+                response.Message = "Bu işlem için yetkiniz yok";
                 break;
 
             case ArgumentNullException argNullEx:
                 response.StatusCode = (int)HttpStatusCode.BadRequest;
-                response.Message = "بيانات مفقودة";
+                response.Message = "Eksik veri";
                 response.Details = _env.IsDevelopment() ? argNullEx.Message : null;
                 break;
 
             case ArgumentException argEx:
                 response.StatusCode = (int)HttpStatusCode.BadRequest;
-                response.Message = "بيانات غير صحيحة";
+                response.Message = "Geçersiz veri";
                 response.Details = _env.IsDevelopment() ? argEx.Message : null;
                 break;
 
             case UnauthorizedAccessException:
                 response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                response.Message = "غير مصرح بالوصول";
+                response.Message = "Erişim yetkiniz yok";
                 break;
 
             case KeyNotFoundException:
                 response.StatusCode = (int)HttpStatusCode.NotFound;
-                response.Message = "العنصر المطلوب غير موجود";
+                response.Message = "İstenen öğe bulunamadı";
                 break;
 
             case InvalidOperationException invalidOpEx:
                 response.StatusCode = (int)HttpStatusCode.BadRequest;
-                response.Message = "عملية غير صالحة";
+                response.Message = "Geçersiz işlem";
                 response.Details = _env.IsDevelopment() ? invalidOpEx.Message : null;
                 break;
 
             default:
                 response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                response.Message = "حدث خطأ غير متوقع";
+                response.Message = "Beklenmeyen bir hata oluştu";
                 response.Details = _env.IsDevelopment() ? exception.Message : null;
                 response.StackTrace = _env.IsDevelopment() ? exception.StackTrace : null;
                 break;

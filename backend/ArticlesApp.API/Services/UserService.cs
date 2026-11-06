@@ -23,7 +23,7 @@ public class UserService : IUserService
 
         if (user == null)
         {
-            return (false, "المستخدم غير موجود", null);
+            return (false, "Kullanıcı bulunamadı", null);
         }
 
         var roles = await _userManager.GetRolesAsync(user);
@@ -49,7 +49,7 @@ public class UserService : IUserService
 
         if (user == null)
         {
-            return (false, "المستخدم غير موجود", null);
+            return (false, "Kullanıcı bulunamadı", null);
         }
 
         // Update user info

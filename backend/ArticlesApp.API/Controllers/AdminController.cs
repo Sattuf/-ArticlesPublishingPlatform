@@ -181,7 +181,7 @@ public class AdminController : ControllerBase
             || await _context.ArticleSeries.AnyAsync(s => s.AuthorId == id);
         if (hasContent)
         {
-            return Conflict(new { message = "لا يمكن حذف مستخدم لديه محتوى. عطّل الحساب بدلاً من ذلك." });
+            return Conflict(new { message = "İçeriği olan kullanıcı silinemez. Bunun yerine hesabı devre dışı bırakın." });
         }
 
         var result = await _userManager.DeleteAsync(user);

@@ -30,7 +30,7 @@ public class AdminAnalyticsController : ControllerBase
         try
         {
             if (days < 1 || days > 365)
-                return BadRequest("يجب أن يكون النطاق الزمني بين 1 و 365 يوم");
+                return BadRequest("Zaman aralığı 1 ile 365 gün arasında olmalıdır");
 
             var stats = await _analyticsService.GetDashboardStatsAsync(days);
             return Ok(stats);
@@ -38,7 +38,7 @@ public class AdminAnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على إحصائيات Dashboard");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الإحصائيات");
+            return StatusCode(500, "İstatistikler alınırken hata oluştu");
         }
     }
 
@@ -56,7 +56,7 @@ public class AdminAnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على مخطط نمو المستخدمين");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المخطط");
+            return StatusCode(500, "Grafik alınırken hata oluştu");
         }
     }
 
@@ -74,7 +74,7 @@ public class AdminAnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على مخطط نمو المقالات");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المخطط");
+            return StatusCode(500, "Grafik alınırken hata oluştu");
         }
     }
 
@@ -92,7 +92,7 @@ public class AdminAnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على مخطط التفاعل");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المخطط");
+            return StatusCode(500, "Grafik alınırken hata oluştu");
         }
     }
 
@@ -112,7 +112,7 @@ public class AdminAnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على أفضل الكتّاب");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الكتّاب");
+            return StatusCode(500, "Yazarlar alınırken hata oluştu");
         }
     }
 
@@ -132,7 +132,7 @@ public class AdminAnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على أفضل المقالات");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المقالات");
+            return StatusCode(500, "Makaleler alınırken hata oluştu");
         }
     }
 
@@ -150,7 +150,7 @@ public class AdminAnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على الرؤى");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الرؤى");
+            return StatusCode(500, "Öngörüler alınırken hata oluştu");
         }
     }
 }

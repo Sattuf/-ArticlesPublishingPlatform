@@ -13,10 +13,10 @@ export const ArticleVisibility = {
 }
 
 export const ArticleStatusLabels = {
-  0: 'مسودة',
-  1: 'قيد المراجعة',
-  2: 'منشور',
-  3: 'مؤرشف',
+  0: 'Taslak',
+  1: 'İncelemede',
+  2: 'Yayımlandı',
+  3: 'Arşivlendi',
 }
 
 export const ArticleStatusColors = {

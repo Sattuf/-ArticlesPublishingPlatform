@@ -1,4 +1,4 @@
-import { ChevronRight, ChevronLeft } from 'lucide-react'
+import { ChevronLeft as ChevronPrevious, ChevronRight as ChevronNext } from 'lucide-react'
 
 function Pagination({ currentPage, totalPages, onPageChange }) {
     if (totalPages <= 1) return null
@@ -9,17 +9,17 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
     }
 
     return (
-        <div className="flex justify-center items-center space-x-2 space-x-reverse mt-8">
+        <div className="flex justify-center items-center space-x-2 mt-8">
             <button
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                aria-label="الصفحة السابقة"
+                className="p-2 rounded-lg border border-line text-ink-soft hover:bg-paper disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                aria-label="Önceki sayfa"
             >
-                <ChevronRight size={20} />
+                <ChevronPrevious size={20} />
             </button>
 
-            <div className="flex items-center space-x-1 space-x-reverse">
+            <div className="flex items-center space-x-1">
                 {pages.map((page) => {
                     // Show first page, last page, current page, and pages around current
                     if (
@@ -33,7 +33,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
                                 onClick={() => onPageChange(page)}
                                 className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-medium transition-colors ${currentPage === page
                                         ? 'bg-primary-600 text-white shadow-sm'
-                                        : 'text-gray-600 hover:bg-gray-50 border border-gray-200'
+                                        : 'text-ink-soft hover:bg-paper border border-line'
                                     }`}
                             >
                                 {page}
@@ -44,7 +44,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
                         page === currentPage + 2
                     ) {
                         return (
-                            <span key={page} className="px-2 text-gray-400">
+                            <span key={page} className="px-2 text-ink-soft">
                                 ...
                             </span>
                         )
@@ -56,10 +56,10 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
             <button
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                aria-label="الصفحة التالية"
+                className="p-2 rounded-lg border border-line text-ink-soft hover:bg-paper disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                aria-label="Sonraki sayfa"
             >
-                <ChevronLeft size={20} />
+                <ChevronNext size={20} />
             </button>
         </div>
     )

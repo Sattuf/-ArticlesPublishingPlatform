@@ -32,7 +32,7 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var report = await _plagiarismService.CheckPlagiarismAsync(request.Content);
             return Ok(report);
@@ -40,7 +40,7 @@ public class PlagiarismController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في فحص الانتحال");
-            return StatusCode(500, "حدث خطأ أثناء الفحص");
+            return StatusCode(500, "Kontrol sırasında hata oluştu");
         }
     }
 
@@ -54,7 +54,7 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content1) || string.IsNullOrWhiteSpace(request.Content2))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var similarity = await _plagiarismService.GetSimilarityScoreAsync(request.Content1, request.Content2);
             return Ok(new { similarity = similarity * 100 });
@@ -62,7 +62,7 @@ public class PlagiarismController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في حساب التشابه");
-            return StatusCode(500, "حدث خطأ أثناء الحساب");
+            return StatusCode(500, "Hesaplama sırasında hata oluştu");
         }
     }
 
@@ -78,7 +78,7 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var similar = await _plagiarismService.FindSimilarArticlesAsync(request.Content, maxResults);
             return Ok(similar);
@@ -86,7 +86,7 @@ public class PlagiarismController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في البحث عن مقالات مشابهة");
-            return StatusCode(500, "حدث خطأ أثناء البحث");
+            return StatusCode(500, "Arama sırasında hata oluştu");
         }
     }
 
@@ -102,7 +102,7 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var isOriginal = await _plagiarismService.IsOriginalContentAsync(request.Content, threshold);
             return Ok(new { isOriginal });
@@ -110,7 +110,7 @@ public class PlagiarismController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في التحقق من الأصالة");
-            return StatusCode(500, "حدث خطأ أثناء التحقق");
+            return StatusCode(500, "Doğrulama sırasında hata oluştu");
         }
     }
 }

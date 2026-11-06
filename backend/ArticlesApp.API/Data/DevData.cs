@@ -11,9 +11,9 @@ public static class DevAccounts
 {
     private static readonly Dictionary<string, (string Email, string DisplayName)> Accounts = new()
     {
-        ["Admin"] = ("dev-admin@local.test", "مدير تجريبي"),
-        ["Author"] = ("dev-author@local.test", "كاتب تجريبي"),
-        ["Reader"] = ("dev-reader@local.test", "قارئ تجريبي")
+        ["Admin"] = ("dev-admin@local.test", "Deneme Yönetici"),
+        ["Author"] = ("dev-author@local.test", "Deneme Yazar"),
+        ["Reader"] = ("dev-reader@local.test", "Deneme Okur")
     };
 
     public static bool IsKnownRole(string role) => Accounts.ContainsKey(role);
@@ -66,23 +66,27 @@ public static class DevDataSeeder
         var author = await DevAccounts.EnsureAsync(users, "Author");
         var reader = await DevAccounts.EnsureAsync(users, "Reader");
 
-        var tech = new Category { Name = "تقنية", Slug = "tech" };
-        var culture = new Category { Name = "ثقافة", Slug = "culture" };
-        var tag = new Tag { Name = "برمجة", Slug = "programming" };
+        var tech = new Category { Name = "Teknoloji", Slug = "tech" };
+        var culture = new Category { Name = "Kültür", Slug = "culture" };
+        var tag = new Tag { Name = "Programlama", Slug = "programming" };
 
-        var first = Article("البداية في تعلم البرمجة", "learning-to-code", author, tech, ArticleStatus.Published, 3,
-            "<h2>من أين نبدأ؟</h2><p>أفضل بداية هي مشروع صغير تحتاجه فعلًا، ثم التعلم أثناء بنائه.</p>");
-        var second = Article("كتابة كود يسهل فهمه", "readable-code", author, tech, ArticleStatus.Published, 2,
-            "<h2>الوضوح أولًا</h2><p>الكود يُقرأ أكثر مما يُكتب، لذلك يستحق اختيار الأسماء وقتًا كافيًا.</p>");
-        var third = Article("عادة القراءة اليومية", "daily-reading", author, culture, ArticleStatus.Published, 1,
-            "<h2>عشر دقائق تكفي</h2><p>القراءة القليلة المنتظمة أبقى أثرًا من الجلسات الطويلة المتقطعة.</p>");
-        var draft = Article("مسودة لم تُنشر بعد", "unpublished-draft", author, culture, ArticleStatus.Draft, 0,
-            "<p>هذه المسودة تظهر لكاتبها وللمدير فقط.</p>");
+        var first = Article("Programlamaya Başlangıç", "learning-to-code", author, tech, ArticleStatus.Published, 3,
+            "Gerçekten ihtiyacın olan küçük bir projeyle başla, yaparken öğren.",
+            "<h2>Nereden başlamalı?</h2><p>En iyi başlangıç, gerçekten ihtiyaç duyduğun küçük bir projedir. Sonra onu yaparken öğrenirsin.</p>");
+        var second = Article("Kolay Anlaşılan Kod Yazmak", "readable-code", author, tech, ArticleStatus.Published, 2,
+            "Projeni bir yıl sonra okuyanın anlayacağı net isimler nasıl seçilir?",
+            "<h2>Önce açıklık</h2><p>Kod yazıldığından çok daha fazla okunur. Bu yüzden isim seçmek zaman ayırmaya değer.</p>");
+        var third = Article("Günlük Okuma Alışkanlığı", "daily-reading", author, culture, ArticleStatus.Published, 1,
+            "Küçük bir alışkanlık neden gelip geçici büyük hevesten daha güçlüdür?",
+            "<h2>On dakika yeter</h2><p>Az ama düzenli okumak, uzun ve aralıklı oturumlardan daha kalıcı iz bırakır.</p>");
+        var draft = Article("Henüz Yayımlanmamış Taslak", "unpublished-draft", author, culture, ArticleStatus.Draft, 0,
+            "Yazımı süren bir taslak.",
+            "<p>Bu taslağı yalnızca yazarı ve yönetici görebilir.</p>");
 
         db.Articles.AddRange(first, second, third, draft);
         await db.SaveChangesAsync();
 
-        var series = new ArticleSeries { Title = "أساسيات البرمجة", Description = "سلسلة قصيرة للمبتدئين", AuthorId = author.Id };
+        var series = new ArticleSeries { Title = "Programlama Temelleri", Description = "Yeni başlayanlar için kısa bir seri", AuthorId = author.Id };
         db.ArticleSeries.Add(series);
         await db.SaveChangesAsync();
 
@@ -94,23 +98,23 @@ public static class DevDataSeeder
             new ArticleTag { ArticleId = second.Id, Tag = tag });
         db.Reactions.Add(new Reaction { ArticleId = first.Id, UserId = reader.Id });
 
-        var comment = new Comment { ArticleId = first.Id, UserId = reader.Id, Content = "مقال مفيد، شكرًا لك." };
+        var comment = new Comment { ArticleId = first.Id, UserId = reader.Id, Content = "Faydalı bir yazı, teşekkürler." };
         db.Comments.Add(comment);
         await db.SaveChangesAsync();
 
-        db.Comments.Add(new Comment { ArticleId = first.Id, UserId = author.Id, Content = "شكرًا لقراءتك.", ParentId = comment.Id });
+        db.Comments.Add(new Comment { ArticleId = first.Id, UserId = author.Id, Content = "Okuduğun için teşekkürler.", ParentId = comment.Id });
         await db.SaveChangesAsync();
     }
 
     private static Article Article(
-        string title, string slug, ApplicationUser author, Category category, ArticleStatus status, int daysAgo, string content)
+        string title, string slug, ApplicationUser author, Category category, ArticleStatus status, int daysAgo, string excerpt, string content)
     {
         return new Article
         {
             Title = title,
             Slug = slug,
             Content = content,
-            Excerpt = title,
+            Excerpt = excerpt,
             Author = author,
             Category = category,
             Status = status,

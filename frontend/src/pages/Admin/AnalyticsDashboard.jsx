@@ -25,7 +25,7 @@ const AnalyticsDashboard = () => {
       setStats(data);
     } catch (err) {
       console.error('Error fetching analytics:', err);
-      setError(err.response?.data?.message || 'فشل تحميل الإحصائيات');
+      setError(err.response?.data?.message || 'İstatistikler yüklenemedi');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -41,7 +41,7 @@ const AnalyticsDashboard = () => {
     if (autoRefresh) {
       interval = setInterval(() => {
         fetchDashboardStats(true);
-      }, 60000); // تحديث كل دقيقة
+      }, 60000); // تحديث كل dk
     }
     return () => clearInterval(interval);
   }, [autoRefresh, fetchDashboardStats]);
@@ -63,7 +63,7 @@ const AnalyticsDashboard = () => {
     return (
       <div className="analytics-loading">
         <div className="spinner"></div>
-        <p>جاري تحميل الإحصائيات...</p>
+        <p>İstatistikler yükleniyor...</p>
       </div>
     );
   }
@@ -71,10 +71,10 @@ const AnalyticsDashboard = () => {
   if (error) {
     return (
       <div className="analytics-error">
-        <h2>⚠️ خطأ</h2>
+        <h2>⚠️ Hata</h2>
         <p>{error}</p>
         <button onClick={fetchDashboardStats} className="retry-btn">
-          إعادة المحاولة
+          Tekrar dene
         </button>
       </div>
     );
@@ -88,9 +88,9 @@ const AnalyticsDashboard = () => {
     <div className="analytics-dashboard">
       <header className="dashboard-header">
         <div>
-          <h1>📊 لوحة الإحصائيات</h1>
+          <h1>📊 İstatistik paneli</h1>
           <p className="dashboard-subtitle">
-            نظرة شاملة على أداء المنصة
+            Platform performansına genel bakış
           </p>
         </div>
         <div className="dashboard-controls">
@@ -100,20 +100,20 @@ const AnalyticsDashboard = () => {
               checked={autoRefresh}
               onChange={(e) => setAutoRefresh(e.target.checked)}
             />
-            <span>تحديث تلقائي</span>
+            <span>Otomatik yenile</span>
           </label>
           <button
             onClick={() => fetchDashboardStats(true)}
             disabled={refreshing}
             className="refresh-btn"
-            title="تحديث البيانات"
+            title="Verileri yenile"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'spinning' : ''}`} />
           </button>
           <button
             onClick={handleExport}
             className="export-btn"
-            title="تصدير البيانات"
+            title="Verileri dışa aktar"
           >
             <Download className="w-4 h-4" />
           </button>
@@ -122,9 +122,9 @@ const AnalyticsDashboard = () => {
             onChange={(e) => setTimeRange(Number(e.target.value))}
             className="time-range-select"
           >
-            <option value={7}>آخر 7 أيام</option>
-            <option value={30}>آخر 30 يوم</option>
-            <option value={90}>آخر 3 أشهر</option>
+            <option value={7}>Son 7 gün</option>
+            <option value={30}>Son 30 gün</option>
+            <option value={90}>Son 3 ay</option>
           </select>
         </div>
       </header>
@@ -132,61 +132,61 @@ const AnalyticsDashboard = () => {
       {/* Quick Stats Summary */}
       <div className="quick-summary">
         <div className="summary-item">
-          <span className="summary-label">آخر تحديث</span>
+          <span className="summary-label">Son güncelleme</span>
           <span className="summary-value">{new Date().toLocaleString('en-US')}</span>
         </div>
         <div className="summary-item">
-          <span className="summary-label">الفترة الزمنية</span>
-          <span className="summary-value">{timeRange} يوم</span>
+          <span className="summary-label">Zaman aralığı</span>
+          <span className="summary-value">{timeRange} gün</span>
         </div>
       </div>
 
       {/* Stats Cards */}
       <div className="stats-grid">
         <StatsCard 
-          title="إجمالي المستخدمين"
+          title="Toplam kullanıcı"
           value={stats.totalUsers}
           icon="👥"
           color="#3B82F6"
         />
         <StatsCard 
-          title="المستخدمين النشطين"
+          title="Aktif kullanıcılar"
           value={stats.activeUsers}
           icon="✨"
           color="#10B981"
         />
         <StatsCard 
-          title="إجمالي المقالات"
+          title="Toplam makale"
           value={stats.totalArticles}
           icon="📝"
           color="#8B5CF6"
         />
         <StatsCard 
-          title="المقالات المنشورة"
+          title="Yayımlanan makaleler"
           value={stats.publishedArticles}
           icon="✅"
           color="#10B981"
         />
         <StatsCard 
-          title="إجمالي المشاهدات"
+          title="Toplam görüntülenme"
           value={stats.totalViews}
           icon="👁️"
           color="#F59E0B"
         />
         <StatsCard 
-          title="إجمالي الإعجابات"
+          title="Toplam beğeni"
           value={stats.totalLikes}
           icon="❤️"
           color="#EF4444"
         />
         <StatsCard 
-          title="إجمالي التعليقات"
+          title="Toplam yorum"
           value={stats.totalComments}
           icon="💬"
           color="#06B6D4"
         />
         <StatsCard 
-          title="معدل التفاعل"
+          title="Etkileşim oranı"
           value={`${stats.engagementRate.toFixed(2)}%`}
           icon="📈"
           color="#8B5CF6"
@@ -199,14 +199,14 @@ const AnalyticsDashboard = () => {
           <div className="charts-grid">
             <LineChart
               data={stats.userGrowthChart}
-              title="📈 نمو المستخدمين"
+              title="📈 Kullanıcı büyümesi"
               color="#3B82F6"
               height={250}
             />
             {stats.articleGrowthChart && stats.articleGrowthChart.length > 0 && (
               <LineChart
                 data={stats.articleGrowthChart}
-                title="📝 نمو المقالات"
+                title="📝 Makale büyümesi"
                 color="#8B5CF6"
                 height={250}
               />
@@ -215,7 +215,7 @@ const AnalyticsDashboard = () => {
           {stats.engagementChart && stats.engagementChart.length > 0 && (
             <LineChart
               data={stats.engagementChart}
-              title="💬 التفاعل اليومي (إعجابات + تعليقات)"
+              title="💬 Günlük etkileşim (beğeni + yorum)"
               color="#10B981"
               height={250}
             />
@@ -226,7 +226,7 @@ const AnalyticsDashboard = () => {
       {/* Article Status Distribution */}
       {stats.articleStatusDistribution && stats.articleStatusDistribution.length > 0 && (
         <div className="section">
-          <h2>📊 توزيع حالة المقالات</h2>
+          <h2>📊 Makale durumu dağılımı</h2>
           <div className="status-distribution">
             {stats.articleStatusDistribution.map((item, index) => (
               <div key={index} className="status-item">
@@ -247,16 +247,16 @@ const AnalyticsDashboard = () => {
       {/* Top Authors */}
       {stats.topAuthors && stats.topAuthors.length > 0 && (
         <div className="section">
-          <h2>🏆 أفضل الكتّاب</h2>
+          <h2>🏆 En iyi yazarlar</h2>
           <div className="table-container">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>الكاتب</th>
-                  <th>المقالات</th>
-                  <th>المشاهدات</th>
-                  <th>الإعجابات</th>
-                  <th>التعليقات</th>
+                  <th>Yazar</th>
+                  <th>Makaleler</th>
+                  <th>Görüntülenme</th>
+                  <th>Beğeniler</th>
+                  <th>Yorumlar</th>
                 </tr>
               </thead>
               <tbody>
@@ -283,16 +283,16 @@ const AnalyticsDashboard = () => {
       {/* Top Articles */}
       {stats.topArticles && stats.topArticles.length > 0 && (
         <div className="section">
-          <h2>🔥 أكثر المقالات مشاهدة</h2>
+          <h2>🔥 En çok okunan makaleler</h2>
           <div className="table-container">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>العنوان</th>
-                  <th>الكاتب</th>
-                  <th>المشاهدات</th>
-                  <th>الإعجابات</th>
-                  <th>التعليقات</th>
+                  <th>Başlık</th>
+                  <th>Yazar</th>
+                  <th>Görüntülenme</th>
+                  <th>Beğeniler</th>
+                  <th>Yorumlar</th>
                 </tr>
               </thead>
               <tbody>
@@ -319,7 +319,7 @@ const AnalyticsDashboard = () => {
       {/* AI Insights */}
       {stats.insights && stats.insights.length > 0 && (
         <div className="section">
-          <h2>💡 رؤى ذكية</h2>
+          <h2>💡 Akıllı öngörüler</h2>
           <div className="insights-grid">
             {stats.insights.map((insight, index) => (
               <div key={index} className="insight-card" style={{ borderLeftColor: insight.color }}>

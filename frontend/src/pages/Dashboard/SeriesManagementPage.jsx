@@ -23,7 +23,7 @@ function SeriesManagementPage() {
       setSeries(response.data)
     } catch (error) {
       console.error('Error fetching series:', error)
-      toast.error('فشل في جلب السلاسل')
+      toast.error('Seriler alınamadı')
     } finally {
       setLoading(false)
     }
@@ -37,12 +37,12 @@ function SeriesManagementPage() {
     e.preventDefault()
     try {
       await api.post('/series', formData)
-      toast.success('تم إنشاء السلسلة بنجاح')
+      toast.success('Seri oluşturuldu')
       setShowCreateModal(false)
       setFormData({ title: '', description: '' })
       fetchSeries()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل في إنشاء السلسلة')
+      toast.error(error.response?.data?.message || 'Seri oluşturulamadı')
     }
   }
 
@@ -50,27 +50,27 @@ function SeriesManagementPage() {
     e.preventDefault()
     try {
       await api.put(`/series/${selectedSeries.id}`, formData)
-      toast.success('تم تحديث السلسلة بنجاح')
+      toast.success('Seri güncellendi')
       setShowEditModal(false)
       setSelectedSeries(null)
       setFormData({ title: '', description: '' })
       fetchSeries()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل في تحديث السلسلة')
+      toast.error(error.response?.data?.message || 'Seri güncellenemedi')
     }
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm('هل أنت متأكد من حذف هذه السلسلة؟ سيتم إزالة جميع المقالات المرتبطة بها.')) {
+    if (!window.confirm('Bu seriyi silmek istediğinizden emin misiniz? Makaleler seriden çıkarılır.')) {
       return
     }
 
     try {
       await api.delete(`/series/${id}`)
-      toast.success('تم حذف السلسلة بنجاح')
+      toast.success('Seri silindi')
       fetchSeries()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل في حذف السلسلة')
+      toast.error(error.response?.data?.message || 'Seri silinemedi')
     }
   }
 
@@ -101,26 +101,26 @@ function SeriesManagementPage() {
   return (
     <div>
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">إدارة سلاسل المقالات</h1>
+        <h1 className="text-3xl font-bold text-ink">Makale serilerini yönet</h1>
         <button
           onClick={() => setShowCreateModal(true)}
           className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 flex items-center gap-2"
         >
           <Plus className="w-5 h-5" />
-          سلسلة جديدة
+          Yeni seri
         </button>
       </div>
 
       {series.length === 0 ? (
-        <div className="bg-white rounded-lg shadow-md p-12 text-center">
-          <BookOpen className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-          <p className="text-gray-600 text-lg mb-4">لا توجد سلاسل مقالات بعد</p>
-          <p className="text-gray-500 mb-6">أنشئ سلسلة جديدة لتنظيم مقالاتك</p>
+        <div className="bg-surface rounded-lg shadow-md p-12 text-center">
+          <BookOpen className="w-16 h-16 mx-auto text-ink-soft mb-4" />
+          <p className="text-ink-soft text-lg mb-4">Henüz makale serisi yok</p>
+          <p className="text-ink-soft mb-6">Makalelerinizi düzenlemek için yeni bir seri oluşturun</p>
           <button
             onClick={() => setShowCreateModal(true)}
             className="bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700"
           >
-            إنشاء سلسلة جديدة
+            Yeni seri oluştur
           </button>
         </div>
       ) : (
@@ -128,33 +128,33 @@ function SeriesManagementPage() {
           {series.map((seriesItem) => (
             <div
               key={seriesItem.id}
-              className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
+              className="bg-surface rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
             >
               <div className="flex justify-between items-start mb-4">
-                <h3 className="text-xl font-bold text-gray-800">{seriesItem.title}</h3>
+                <h3 className="text-xl font-bold text-ink">{seriesItem.title}</h3>
                 <div className="flex gap-2">
                   <button
                     onClick={() => openEditModal(seriesItem)}
                     className="p-2 text-blue-600 hover:bg-blue-50 rounded"
-                    title="تعديل"
+                    title="Düzenle"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleDelete(seriesItem.id)}
                     className="p-2 text-red-600 hover:bg-red-50 rounded"
-                    title="حذف"
+                    title="Sil"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
               {seriesItem.description && (
-                <p className="text-gray-600 mb-4 line-clamp-3">{seriesItem.description}</p>
+                <p className="text-ink-soft mb-4 line-clamp-3">{seriesItem.description}</p>
               )}
-              <div className="text-sm text-gray-500">
-                <p>عدد المقالات: {seriesItem.items?.length || 0}</p>
-                <p>تاريخ الإنشاء: {new Date(seriesItem.createdAt).toLocaleDateString('ar-EG')}</p>
+              <div className="text-sm text-ink-soft">
+                <p>Makale sayısı: {seriesItem.items?.length || 0}</p>
+                <p>Oluşturulma tarihi: {new Date(seriesItem.createdAt).toLocaleDateString('tr-TR')}</p>
               </div>
             </div>
           ))}
@@ -164,43 +164,43 @@ function SeriesManagementPage() {
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">إنشاء سلسلة جديدة</h2>
+          <div className="bg-surface rounded-lg p-6 w-full max-w-md">
+            <h2 className="text-2xl font-bold text-ink mb-4">Yeni seri oluştur</h2>
             <form onSubmit={handleCreate}>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">عنوان السلسلة</label>
+                <label className="block text-ink mb-2 font-medium">Seri başlığı</label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="مثال: سلسلة تعلم React"
+                  className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  placeholder="Örnek: React öğrenme serisi"
                   required
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">الوصف (اختياري)</label>
+                <label className="block text-ink mb-2 font-medium">Açıklama (isteğe bağlı)</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   rows="4"
-                  placeholder="وصف مختصر عن السلسلة..."
+                  placeholder="Seri için kısa açıklama..."
                 />
               </div>
               <div className="flex gap-2 justify-end">
                 <button
                   type="button"
                   onClick={closeModals}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 border border-line rounded-lg hover:bg-paper"
                 >
-                  إلغاء
+                  İptal
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                 >
-                  إنشاء
+                  Oluştur
                 </button>
               </div>
             </form>
@@ -211,25 +211,25 @@ function SeriesManagementPage() {
       {/* Edit Modal */}
       {showEditModal && selectedSeries && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">تعديل السلسلة</h2>
+          <div className="bg-surface rounded-lg p-6 w-full max-w-md">
+            <h2 className="text-2xl font-bold text-ink mb-4">Seriyi düzenle</h2>
             <form onSubmit={handleEdit}>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">عنوان السلسلة</label>
+                <label className="block text-ink mb-2 font-medium">Seri başlığı</label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   required
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">الوصف (اختياري)</label>
+                <label className="block text-ink mb-2 font-medium">Açıklama (isteğe bağlı)</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   rows="4"
                 />
               </div>
@@ -237,15 +237,15 @@ function SeriesManagementPage() {
                 <button
                   type="button"
                   onClick={closeModals}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 border border-line rounded-lg hover:bg-paper"
                 >
-                  إلغاء
+                  İptal
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                 >
-                  حفظ التغييرات
+                  Değişiklikleri kaydet
                 </button>
               </div>
             </form>

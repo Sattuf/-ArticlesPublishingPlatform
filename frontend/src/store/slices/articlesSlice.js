@@ -26,7 +26,7 @@ export const fetchArticles = createAsyncThunk(
       const response = await api.get(`/articles?${params}`)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل جلب المقالات')
+      return rejectWithValue(error.response?.data?.message || 'Makaleler alınamadı')
     }
   }
 )
@@ -38,7 +38,7 @@ export const fetchArticleBySlug = createAsyncThunk(
       const response = await api.get(`/articles/slug/${slug}`)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'المقال غير موجود')
+      return rejectWithValue(error.response?.data?.message || 'Makale bulunamadı')
     }
   }
 )
@@ -50,7 +50,7 @@ export const deleteArticle = createAsyncThunk(
       await api.delete(`/articles/${id}`)
       return id
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل حذف المقال')
+      return rejectWithValue(error.response?.data?.message || 'Makale silinemedi')
     }
   }
 )

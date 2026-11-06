@@ -4,7 +4,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
   if (!data || data.length === 0) {
     return (
       <div className="chart-empty">
-        <p>لا توجد بيانات لعرضها</p>
+        <p>Gösterilecek veri yok</p>
       </div>
     );
   }
@@ -96,19 +96,19 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
       {/* Stats */}
       <div className="chart-stats">
         <div className="chart-stat">
-          <span className="stat-label">الحد الأقصى</span>
+          <span className="stat-label">En yüksek</span>
           <span className="stat-value" style={{ color }}>
             {maxValue.toLocaleString('en-US')}
           </span>
         </div>
         <div className="chart-stat">
-          <span className="stat-label">الحد الأدنى</span>
+          <span className="stat-label">En düşük</span>
           <span className="stat-value" style={{ color }}>
             {minValue.toLocaleString('en-US')}
           </span>
         </div>
         <div className="chart-stat">
-          <span className="stat-label">المتوسط</span>
+          <span className="stat-label">Ortalama</span>
           <span className="stat-value" style={{ color }}>
             {Math.round(data.reduce((sum, d) => sum + d.value, 0) / data.length).toLocaleString('en-US')}
           </span>

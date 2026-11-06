@@ -44,7 +44,7 @@ public class AnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في تحليل سلوك المستخدم");
-            return StatusCode(500, "حدث خطأ أثناء التحليل");
+            return StatusCode(500, "Analiz sırasında hata oluştu");
         }
     }
 
@@ -62,7 +62,7 @@ public class AnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في التنبؤ بالاتجاهات");
-            return StatusCode(500, "حدث خطأ أثناء التنبؤ");
+            return StatusCode(500, "Tahmin sırasında hata oluştu");
         }
     }
 
@@ -91,7 +91,7 @@ public class AnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في التنبؤ بأداء المقال");
-            return StatusCode(500, "حدث خطأ أثناء التنبؤ");
+            return StatusCode(500, "Tahmin sırasında hata oluştu");
         }
     }
 
@@ -110,7 +110,7 @@ public class AnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على الرؤى");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الرؤى");
+            return StatusCode(500, "Öngörüler alınırken hata oluştu");
         }
     }
 
@@ -128,7 +128,7 @@ public class AnalyticsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على الكلمات المفتاحية");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الكلمات");
+            return StatusCode(500, "Kelimeler alınırken hata oluştu");
         }
     }
 }

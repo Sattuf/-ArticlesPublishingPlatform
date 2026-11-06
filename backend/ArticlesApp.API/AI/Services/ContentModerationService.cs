@@ -36,7 +36,7 @@ public class ContentModerationService : IContentModerationService
             {
                 result.IsApproved = false;
                 result.DetectedBadWords = badWordsFound;
-                result.Issues.Add($"تم العثور على {badWordsFound.Count} كلمة محظورة");
+                result.Issues.Add($"{badWordsFound.Count} yasaklı kelime bulundu");
                 result.Confidence -= 0.3;
             }
 
@@ -45,7 +45,7 @@ public class ContentModerationService : IContentModerationService
             if (suspiciousLinks.Any())
             {
                 result.SuspiciousLinks = suspiciousLinks;
-                result.Issues.Add($"تم العثور على {suspiciousLinks.Count} رابط مشبوه");
+                result.Issues.Add($"{suspiciousLinks.Count} şüpheli bağlantı bulundu");
                 result.Confidence -= 0.2;
             }
 
@@ -53,29 +53,29 @@ public class ContentModerationService : IContentModerationService
             if (HasExcessiveRepetition(content))
             {
                 result.HasSpam = true;
-                result.Issues.Add("محتوى متكرر بشكل مفرط (spam)");
+                result.Issues.Add("Aşırı tekrarlanan içerik (spam)");
                 result.Confidence -= 0.2;
             }
 
             // فحص المحتوى القصير جداً
             if (content.Split(' ').Length < 50)
             {
-                result.Issues.Add("المحتوى قصير جداً");
+                result.Issues.Add("İçerik çok kısa");
                 result.Confidence -= 0.1;
             }
 
             // فحص الأحرف الكبيرة المفرطة
             if (HasExcessiveCapitalization(content))
             {
-                result.Issues.Add("استخدام مفرط للأحرف الكبيرة");
+                result.Issues.Add("Aşırı büyük harf kullanımı");
                 result.Confidence -= 0.1;
             }
 
             // تحديد التوصية
             result.Confidence = Math.Max(0, result.Confidence);
             result.Recommendation = result.IsApproved 
-                ? "المحتوى مقبول للنشر" 
-                : "يحتاج المحتوى إلى مراجعة يدوية";
+                ? "İçerik yayına uygun" 
+                : "İçerik manuel inceleme gerektiriyor";
 
             return result;
         }
@@ -103,14 +103,14 @@ public class ContentModerationService : IContentModerationService
             {
                 result.IsApproved = false;
                 result.DetectedBadWords = badWordsFound;
-                result.Issues.Add("تعليق يحتوي على كلمات غير لائقة");
+                result.Issues.Add("Yorum uygunsuz kelimeler içeriyor");
                 result.Confidence = 0;
             }
 
             // فحص الروابط في التعليقات
             if (Regex.IsMatch(comment, @"https?://"))
             {
-                result.Issues.Add("التعليق يحتوي على روابط");
+                result.Issues.Add("Yorum bağlantı içeriyor");
                 result.Confidence -= 0.3;
             }
 
@@ -119,13 +119,13 @@ public class ContentModerationService : IContentModerationService
             {
                 result.IsApproved = false;
                 result.HasSpam = true;
-                result.Issues.Add("تعليق spam");
+                result.Issues.Add("Spam yorum");
                 result.Confidence -= 0.5;
             }
 
             result.Recommendation = result.IsApproved 
-                ? "التعليق مقبول" 
-                : "التعليق مرفوض";
+                ? "Yorum kabul edildi" 
+                : "Yorum reddedildi";
 
             return result;
         }
@@ -167,10 +167,10 @@ public class ContentModerationService : IContentModerationService
             // تحديد مستوى الجودة
             quality.QualityLevel = quality.OverallScore switch
             {
-                >= 80 => "ممتاز",
-                >= 60 => "جيد",
-                >= 40 => "متوسط",
-                _ => "ضعيف"
+                >= 80 => "Mükemmel",
+                >= 60 => "İyi",
+                >= 40 => "Orta",
+                _ => "Zayıf"
             };
 
             // إضافة اقتراحات
@@ -202,7 +202,7 @@ public class ContentModerationService : IContentModerationService
         return new HashSet<string>
         {
             // كلمات عربية
-            "غبي", "أحمق", "سيء", "قبيح",
+            "aptal", "salak", "gerizekalı", "ahmak",
             // كلمات إنجليزية
             "stupid", "idiot", "bad", "ugly", "hate", "kill"
         };
@@ -321,19 +321,19 @@ public class ContentModerationService : IContentModerationService
         var suggestions = new List<string>();
 
         if (quality.WordCount < 300)
-            suggestions.Add("المحتوى قصير، حاول إضافة المزيد من التفاصيل");
+            suggestions.Add("İçerik kısa, daha fazla ayrıntı eklemeyi deneyin");
 
         if (quality.WordCount > 2000)
-            suggestions.Add("المحتوى طويل جداً، حاول تقسيمه إلى أجزاء");
+            suggestions.Add("İçerik çok uzun, bölümlere ayırmayı deneyin");
 
         if (!quality.HasImages)
-            suggestions.Add("أضف صوراً لجعل المحتوى أكثر جاذبية");
+            suggestions.Add("İçeriği daha çekici yapmak için görsel ekleyin");
 
         if (quality.ParagraphCount < 3)
-            suggestions.Add("قسّم المحتوى إلى فقرات أكثر لتحسين القراءة");
+            suggestions.Add("Okunabilirliği artırmak için içeriği daha çok paragrafa bölün");
 
         if (quality.ReadabilityScore < 50)
-            suggestions.Add("حاول تبسيط اللغة وتقصير الجمل");
+            suggestions.Add("Dili sadeleştirip cümleleri kısaltmayı deneyin");
 
         return suggestions;
     }

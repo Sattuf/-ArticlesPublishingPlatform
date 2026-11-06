@@ -62,7 +62,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
             // إضافة عناوين افتراضية إذا لم نجد كفاية
             while (titles.Count < count)
             {
-                titles.Add($"عنوان مقترح {titles.Count + 1}");
+                titles.Add($"Önerilen başlık {titles.Count + 1}");
             }
 
             return await Task.FromResult(titles);
@@ -70,7 +70,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في توليد العناوين");
-            return new List<string> { "عنوان افتراضي" };
+            return new List<string> { "Varsayılan başlık" };
         }
     }
 
@@ -237,8 +237,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         var commonWords = new HashSet<string>
         {
-            "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
-            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض"
+            "ve", "ile", "bir", "bu", "şu", "o", "için", "gibi", "kadar", "ama", "fakat", "ancak", "veya", "ya", "de", "da", "ki", "mi", "mı", "mu", "mü", "ne", "çok", "daha", "en", "her", "hem", "olan", "olarak", "ise", "ben", "sen", "biz", "siz", "onlar", "bunu", "şunu", "ona", "bana", "sana",
         };
         return commonWords.Contains(word);
     }
@@ -275,9 +274,9 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         return score switch
         {
-            >= 70 => "سهل",
-            >= 50 => "متوسط",
-            _ => "صعب"
+            >= 70 => "Kolay",
+            >= 50 => "Orta",
+            _ => "Zor"
         };
     }
 
@@ -286,13 +285,13 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         var suggestions = new List<string>();
 
         if (avgSentenceLength > 25)
-            suggestions.Add("حاول تقصير الجمل لتحسين القراءة");
+            suggestions.Add("Okunabilirliği artırmak için cümleleri kısaltın");
 
         if (avgWordLength > 7)
-            suggestions.Add("استخدم كلمات أبسط وأقصر");
+            suggestions.Add("Daha basit ve kısa kelimeler kullanın");
 
         if (paragraphCount < 3)
-            suggestions.Add("قسّم المحتوى إلى فقرات أكثر");
+            suggestions.Add("İçeriği daha çok paragrafa bölün");
 
         return suggestions;
     }
@@ -305,7 +304,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
             issues.Add(new GrammarIssue
             {
                 Type = "spacing",
-                Message = "مسافات متعددة",
+                Message = "Birden fazla boşluk",
                 StartIndex = match.Index,
                 Length = match.Length,
                 Suggestions = new List<string> { " " },
@@ -327,7 +326,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
                 issues.Add(new GrammarIssue
                 {
                     Type = "capitalization",
-                    Message = "يجب أن تبدأ الجملة بحرف كبير",
+                    Message = "Cümle büyük harfle başlamalı",
                     StartIndex = currentIndex,
                     Length = 1,
                     Suggestions = new List<string> { sentence[0].ToString().ToUpper() },
@@ -347,7 +346,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
             issues.Add(new GrammarIssue
             {
                 Type = "punctuation",
-                Message = "لا حاجة لمسافة قبل علامة الترقيم",
+                Message = "Noktalama işaretinden önce boşluk gerekmez",
                 StartIndex = match.Index,
                 Length = match.Length,
                 Suggestions = new List<string> { match.Groups[1].Value },

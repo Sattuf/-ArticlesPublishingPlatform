@@ -1,397 +1,375 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import { Copy, Heart, Link2, Loader, MessageCircle, Pencil, Sparkles } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { fetchArticleBySlug } from '../store/slices/articlesSlice'
-import { Eye, Calendar, Heart, MessageCircle, Sparkles, Loader, CheckCircle, Copy } from 'lucide-react'
+import { ArticleStatus, ArticleVisibility } from '../constants/articleStatus'
+import { formatDate, formatReadingTime, sectionTheme } from '../constants/sections'
+import CommentSection from '../components/Article/CommentSection'
 import api from '../services/api'
 import aiService from '../services/aiService'
-import toast from 'react-hot-toast'
-import CommentSection from '../components/Article/CommentSection'
+
+const SIZE_KEY = 'readingSize'
+const SIZE_MIN = 1
+const SIZE_MAX = 1.6
+const SIZE_STEP = 0.1
+const SIZE_DEFAULT = 1.2
+const NEW_AUTHOR_MS = 12 * 60 * 60 * 1000
+
+function loadReadingSize() {
+  try {
+    const saved = Number(localStorage.getItem(SIZE_KEY))
+    return saved >= SIZE_MIN && saved <= SIZE_MAX ? saved : SIZE_DEFAULT
+  } catch {
+    return SIZE_DEFAULT
+  }
+}
+
+function saveReadingSize(size) {
+  try {
+    localStorage.setItem(SIZE_KEY, String(size))
+  } catch {
+    // The size still applies for this visit.
+  }
+}
+
+function plainText(html) {
+  // Keep a space where block elements end, or their words run together.
+  const spaced = html.replace(/<\/(p|h[1-6]|li|blockquote|div)>/g, '$& ')
+  return new DOMParser().parseFromString(spaced, 'text/html').body.textContent || ''
+}
+
+function useReadingProgress(articleRef, barRef) {
+  useEffect(() => {
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      const box = articleRef.current?.getBoundingClientRect()
+      if (!box || !barRef.current) return
+      const distance = box.height - window.innerHeight * 0.6
+      const done = distance > 0 ? (window.innerHeight * 0.2 - box.top) / distance : 1
+      barRef.current.style.setProperty('--progress', Math.min(1, Math.max(0, done)))
+    }
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [articleRef, barRef])
+}
+
+function Tool({ children, ...props }) {
+  return (
+    <button
+      type="button"
+      className="flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-1.5 font-medium text-ink aria-pressed:border-cobalt aria-pressed:bg-cobalt aria-pressed:text-white disabled:opacity-60"
+      {...props}
+    >
+      {children}
+    </button>
+  )
+}
+
+function SeriesPath({ series, articleId, className = '' }) {
+  return (
+    <div className={`grid gap-2 ${className}`}>
+      <strong className="text-sm">{series.title}</strong>
+      <ol className="grid gap-1">
+        {series.items.map((item) => (
+          <li key={item.articleId}>
+            {item.articleId === articleId ? (
+              <span aria-current="true" className="block rounded-md bg-sun px-2.5 py-1.5 font-semibold text-night">{item.title}</span>
+            ) : (
+              <Link to={`/article/${item.slug}`} className="block rounded-md px-2.5 py-1.5 text-ink-soft hover:bg-surface hover:text-ink">{item.title}</Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+function ArticleView({ article }) {
+  const { user } = useSelector((state) => state.auth)
+  const [liked, setLiked] = useState(false)
+  const [likeCount, setLikeCount] = useState(article.reactionsCount || 0)
+  const [liking, setLiking] = useState(false)
+  const [summary, setSummary] = useState(null)
+  const [showSummary, setShowSummary] = useState(false)
+  const [summarizing, setSummarizing] = useState(false)
+  const [readingSize, setReadingSize] = useState(loadReadingSize)
+  const [series, setSeries] = useState(null)
+  const [similar, setSimilar] = useState([])
+  const articleRef = useRef(null)
+  const barRef = useRef(null)
+
+  useReadingProgress(articleRef, barRef)
+
+  useEffect(() => {
+    if (!user) return
+    api.get(`/articles/${article.id}/reactions`)
+      .then((response) => {
+        setLiked(response.data.liked)
+        setLikeCount(response.data.totalLikes)
+      })
+      .catch((error) => console.error('Error fetching reaction status:', error))
+  }, [article.id, user])
+
+  const seriesId = article.seriesInfo?.id
+  useEffect(() => {
+    if (!seriesId) return
+    api.get(`/series/${seriesId}`)
+      .then((response) => setSeries(response.data))
+      .catch((error) => console.error('Error fetching series:', error))
+  }, [seriesId])
+
+  useEffect(() => {
+    aiService.getSimilarArticles(article.id, 3)
+      .then(setSimilar)
+      .catch((error) => console.error('Error fetching similar articles:', error))
+  }, [article.id])
+
+  const changeSize = (delta) => {
+    const size = Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round((readingSize + delta) * 100) / 100))
+    setReadingSize(size)
+    saveReadingSize(size)
+  }
+
+  const toggleLike = async () => {
+    if (!user) {
+      toast.error('Beğenmek için giriş yapın')
+      return
+    }
+
+    if (liking) return
+    setLiking(true)
+    const previous = { liked, likeCount }
+    setLiked(!liked)
+    setLikeCount(likeCount + (liked ? -1 : 1))
+
+    try {
+      await api.post(`/articles/${article.id}/reactions`)
+    } catch (error) {
+      console.error('Error toggling reaction:', error)
+      setLiked(previous.liked)
+      setLikeCount(previous.likeCount)
+      toast.error('Beğeniniz kaydedilemedi, tekrar deneyin')
+    } finally {
+      setLiking(false)
+    }
+  }
+
+  const toggleSummary = async () => {
+    if (showSummary) {
+      setShowSummary(false)
+      return
+    }
+
+    if (summary) {
+      setShowSummary(true)
+      return
+    }
+
+    if (!user) {
+      toast.error('Makaleyi özetlemek için giriş yapın')
+      return
+    }
+
+    setSummarizing(true)
+    try {
+      const text = plainText(article.content)
+      const [summaryText, keyPoints] = await Promise.all([
+        aiService.generateSummary(text, 300),
+        aiService.extractKeyPoints(text, 5),
+      ])
+      setSummary({ text: summaryText, keyPoints: keyPoints.map((point) => point.replace(/^[\s•*-]+/, '')) })
+      setShowSummary(true)
+    } catch (error) {
+      console.error('Error generating summary:', error)
+      toast.error('Makale özetlenemedi, tekrar deneyin')
+    } finally {
+      setSummarizing(false)
+    }
+  }
+
+  const copyText = async (text, message) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success(message)
+    } catch {
+      toast.error('Kopyalanamadı, elle kopyalayın')
+    }
+  }
+
+  const theme = sectionTheme(article.category)
+  const { author } = article
+  const canEdit = user && (user.userId === author.id || user.role === 'Admin')
+  const isHidden = article.status !== ArticleStatus.Published || article.visibility !== ArticleVisibility.Public
+  const isNewAuthor = author.promotedToAuthorAt && Date.now() - new Date(author.promotedToAuthorAt) < NEW_AUTHOR_MS
+  const seriesPosition = series ? series.items.findIndex((item) => item.articleId === article.id) : -1
+  const nextInSeries = seriesPosition >= 0 ? series.items[seriesPosition + 1] : null
+  const nextArticles = nextInSeries
+    ? [{ id: nextInSeries.articleId, slug: nextInSeries.slug, title: nextInSeries.title, label: 'Serideki sonraki' }]
+    : similar.map((item) => ({ ...item, label: 'İlginizi çekebilir' }))
+
+  return (
+    <>
+      <div className="reading-progress" aria-hidden="true"><i ref={barRef} /></div>
+
+      <header style={{ background: theme.bg, color: theme.fg }}>
+        <div className="max-w-6xl mx-auto px-4 py-10 md:py-14 grid gap-4">
+          {article.category && <span className="font-semibold">{article.category.name}</span>}
+          <h1 className="font-display text-4xl md:text-6xl leading-tight max-w-[18em]">{article.title}</h1>
+          {article.excerpt && <p className="max-w-[38em] text-lg">{article.excerpt}</p>}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to={`/author/${author.id}`} className="flex items-center gap-2 font-semibold underline-offset-4 hover:underline">
+              {author.profilePictureUrl && <img src={author.profilePictureUrl} alt="" className="w-9 h-9 rounded-full object-cover" />}
+              {author.displayName}
+            </Link>
+            {isNewAuthor && <span className="rounded-full bg-sun px-2.5 py-0.5 text-sm font-semibold text-night">Yeni yazar</span>}
+            <span>{formatDate(article)}</span>
+            <span>{formatReadingTime(article.readingMinutes)}</span>
+            <span>{article.viewCount.toLocaleString('tr-TR')} görüntülenme</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12 items-start">
+        <div ref={articleRef} className="min-w-0" style={{ '--reading-size': `${readingSize}rem` }}>
+          {isHidden && (
+            <p className="mb-5 rounded bg-sun px-4 py-2.5 font-medium text-night">Bu makale herkese açık değil, yalnızca siz görebilirsiniz.</p>
+          )}
+
+          {showSummary && summary && (
+            <section className="mb-7 grid gap-3 rounded border-l-4 border-mint bg-surface p-5 max-w-[40rem]" aria-label="Makale özeti">
+              <div className="flex items-center justify-between gap-3">
+                <strong>Özet</strong>
+                <button type="button" onClick={() => copyText(summary.text, 'Özet kopyalandı')} className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
+                  <Copy size={14} aria-hidden="true" />
+                  Kopyala
+                </button>
+              </div>
+              <p className="leading-relaxed">{summary.text}</p>
+              {summary.keyPoints.length > 0 && (
+                <ul className="grid gap-1 list-disc pl-5">
+                  {summary.keyPoints.map((point, index) => <li key={index}>{point}</li>)}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {/* Sanitized on the server before it is stored */}
+          <div className="reading-body" dangerouslySetInnerHTML={{ __html: article.content }} />
+
+          {article.tags.length > 0 && (
+            <div className="mt-8 flex flex-wrap gap-2 max-w-[40rem]">
+              {article.tags.map((tag) => (
+                <span key={tag} className="rounded-full border border-line px-3 py-0.5 text-sm text-ink-soft">{tag}</span>
+              ))}
+            </div>
+          )}
+
+          {series && <SeriesPath series={series} articleId={article.id} className="mt-8 max-w-[40rem] lg:hidden" />}
+
+          {nextArticles.length > 0 && (
+            <section className="mt-10 grid gap-2 max-w-[40rem]" aria-label="Sırada ne var">
+              {nextArticles.map((item) => (
+                <Link key={item.id} to={`/article/${item.slug}`} className="tile tile-plain !min-h-0 !gap-1">
+                  <span className="text-sm text-ink-soft">{item.label}</span>
+                  <span className="tile-title">{item.title}</span>
+                </Link>
+              ))}
+            </section>
+          )}
+
+          <div id="comments" className="max-w-[40rem]">
+            <CommentSection articleId={article.id} authorId={author.id} />
+          </div>
+        </div>
+
+        <aside className="order-first lg:order-none lg:sticky lg:top-20 flex flex-wrap items-center gap-2 lg:grid lg:gap-5 min-w-0" aria-label="Okuma araçları">
+          <div className="contents lg:grid lg:gap-2">
+            <strong className="hidden lg:block text-sm">Okuma konforu</strong>
+            <div className="contents lg:flex lg:flex-wrap lg:gap-2">
+              <Tool onClick={() => changeSize(-SIZE_STEP)} disabled={readingSize <= SIZE_MIN} aria-label="Yazıyı küçült">A−</Tool>
+              <Tool onClick={() => changeSize(SIZE_STEP)} disabled={readingSize >= SIZE_MAX} aria-label="Yazıyı büyüt">A+</Tool>
+            </div>
+          </div>
+
+          <div className="contents lg:grid lg:gap-2">
+            <strong className="hidden lg:block text-sm">Vaktiniz mi az?</strong>
+            <div className="contents lg:flex lg:flex-wrap lg:gap-2">
+              <Tool onClick={toggleSummary} disabled={summarizing} aria-pressed={showSummary}>
+                {summarizing ? <Loader size={16} className="animate-spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
+                {summarizing ? 'Özetleniyor' : 'Benim için özetle'}
+              </Tool>
+            </div>
+          </div>
+
+          <div className="contents lg:grid lg:gap-2">
+            <strong className="hidden lg:block text-sm">Etkileşim</strong>
+            <div className="contents lg:flex lg:flex-wrap lg:gap-2">
+              <Tool onClick={toggleLike} disabled={liking} aria-pressed={liked}>
+                <Heart size={16} aria-hidden="true" className={liked ? 'fill-current' : ''} />
+                {likeCount.toLocaleString('tr-TR')}
+              </Tool>
+              <a href="#comments" className="flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-1.5 font-medium text-ink">
+                <MessageCircle size={16} aria-hidden="true" />
+                {(article.commentsCount || 0).toLocaleString('tr-TR')}
+              </a>
+              <Tool onClick={() => copyText(window.location.href, 'Makale bağlantısı kopyalandı')} aria-label="Makale bağlantısını kopyala">
+                <Link2 size={16} aria-hidden="true" />
+              </Tool>
+              {canEdit && (
+                <Link to={`/dashboard/editor/${article.id}`} className="flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-1.5 font-medium text-ink">
+                  <Pencil size={16} aria-hidden="true" />
+                  Düzenle
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {series && <SeriesPath series={series} articleId={article.id} className="hidden lg:grid" />}
+        </aside>
+      </div>
+    </>
+  )
+}
 
 function ArticlePage() {
   const { slug } = useParams()
   const dispatch = useDispatch()
   const { currentArticle, loading } = useSelector((state) => state.articles)
-  const { user } = useSelector((state) => state.auth)
-
-  const [liked, setLiked] = useState(false)
-  const [likeCount, setLikeCount] = useState(0)
-  const [isLiking, setIsLiking] = useState(false)
-
-  // AI Summary states
-  const [showSummary, setShowSummary] = useState(false)
-  const [generatingSummary, setGeneratingSummary] = useState(false)
-  const [summary, setSummary] = useState(null)
 
   useEffect(() => {
     dispatch(fetchArticleBySlug(slug))
   }, [dispatch, slug])
 
-  const fetchReactionStatus = useCallback(async () => {
-    if (!currentArticle) return
-
-    try {
-      const response = await api.get(`/articles/${currentArticle.id}/reactions`)
-      setLiked(response.data.liked)
-      setLikeCount(response.data.totalLikes)
-    } catch (error) {
-      console.error('Error fetching reaction status:', error)
-      // If not authenticated, just show the count
-      setLikeCount(currentArticle.reactionsCount || 0)
-    }
-  }, [currentArticle])
-
-  // Fetch reaction status
-  useEffect(() => {
-    if (currentArticle && user) {
-      fetchReactionStatus()
-    }
-  }, [currentArticle, user, fetchReactionStatus])
-
-  const handleLike = async () => {
-    if (!user) {
-      toast.error('يجب تسجيل الدخول للإعجاب بالمقال')
-      return
-    }
-
-    if (isLiking) return
-
-    setIsLiking(true)
-    const previousLiked = liked
-    const previousCount = likeCount
-
-    // Optimistic update
-    setLiked(!liked)
-    setLikeCount(liked ? likeCount - 1 : likeCount + 1)
-
-    try {
-      await api.post(`/articles/${currentArticle.id}/reactions`)
-    } catch (error) {
-      console.error('Error toggling reaction:', error)
-      // Revert on error
-      setLiked(previousLiked)
-      setLikeCount(previousCount)
-      toast.error('حدث خطأ أثناء الإعجاب')
-    } finally {
-      setIsLiking(false)
-    }
-  }
-
-  const handleGenerateSummary = async () => {
-    if (generatingSummary) return
-
-    setGeneratingSummary(true)
-    try {
-      // Extract text from HTML content
-      const tempDiv = document.createElement('div')
-      tempDiv.innerHTML = currentArticle.content
-      const textContent = tempDiv.textContent || tempDiv.innerText || ''
-
-      // Generate summary
-      const summaryText = await aiService.generateSummary(textContent, 300)
-
-      // Extract key points
-      const keyPoints = await aiService.extractKeyPoints(textContent, 5)
-
-      // Calculate stats
-      const wordCount = textContent.split(/\s+/).length
-      const charCount = textContent.length
-      const summaryWordCount = summaryText.split(/\s+/).length
-      const compressionRatio = ((1 - summaryWordCount / wordCount) * 100).toFixed(1)
-
-      setSummary({
-        text: summaryText,
-        keyPoints: keyPoints,
-        stats: {
-          originalWords: wordCount,
-          originalChars: charCount,
-          summaryWords: summaryWordCount,
-          compressionRatio: compressionRatio
-        }
-      })
-
-      setShowSummary(true)
-      toast.success('تم توليد الملخص بنجاح!')
-    } catch (error) {
-      console.error('Error generating summary:', error)
-      toast.error('حدث خطأ في توليد الملخص')
-    } finally {
-      setGeneratingSummary(false)
-    }
-  }
-
-  const copySummary = () => {
-    if (summary) {
-      navigator.clipboard.writeText(summary.text)
-      toast.success('تم نسخ الملخص!')
-    }
-  }
-
   if (loading) {
-    return (
-      <div className="max-w-4xl mx-auto py-16 flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary-200 border-t-primary-600" />
-          <p className="mt-4 text-gray-600">جاري تحميل المقال...</p>
-        </div>
-      </div>
-    )
+    return <div className="py-24 text-center text-ink-soft">Makale yükleniyor</div>
   }
 
   if (!currentArticle) {
     return (
-      <div className="max-w-3xl mx-auto py-16 text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-50 text-primary-600 mb-4">
-          <MessageCircle className="w-8 h-8" />
-        </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">المقال غير موجود</h2>
-        <p className="text-gray-600 mb-4">ربما تم حذفه أو تغيير رابط الوصول إليه.</p>
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center grid gap-3">
+        <h1 className="font-display text-4xl">Makale bulunamadı</h1>
+        <p className="text-ink-soft">Silinmiş veya bağlantısı değişmiş olabilir.</p>
+        <Link to="/" className="underline underline-offset-4">Ana sayfaya dön</Link>
       </div>
     )
   }
 
-  return (
-    <div className="max-w-4xl mx-auto">
-      <article className="bg-white rounded-2xl shadow-soft p-6 md:p-8 lg:p-10">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
-          {currentArticle.title}
-        </h1>
-
-        {/* Author and Meta Info */}
-        <div className="flex items-center justify-between mb-6 pb-6 border-b">
-          <div className="flex items-center gap-4">
-            {/* Author Avatar */}
-            {currentArticle.author.profilePictureUrl ? (
-              <img
-                src={currentArticle.author.profilePictureUrl}
-                alt={currentArticle.author.displayName}
-                className="w-12 h-12 rounded-full object-cover border-2 border-gray-200"
-              />
-            ) : (
-              <div className="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center text-white text-lg font-bold">
-                {currentArticle.author.displayName.charAt(0)}
-              </div>
-            )}
-
-            {/* Author Info */}
-            <div className="flex-1">
-              <Link to={`/author/${currentArticle.author.id}`} className="flex items-center gap-2 text-gray-900 font-semibold hover:text-primary-600 transition-colors">
-                {currentArticle.author.displayName}
-              </Link>
-              {currentArticle.author.promotedToAuthorAt &&
-                (new Date() - new Date(currentArticle.author.promotedToAuthorAt)) < 12 * 60 * 60 * 1000 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-md">
-                    <Sparkles size={10} />
-                    <span>كاتب جديد</span>
-                  </span>
-                )}
-              {currentArticle.author.bio && (
-                <p className="text-sm text-gray-600 mt-1 max-w-md" title={currentArticle.author.bio}>
-                  {currentArticle.author.bio.length > 80
-                    ? `${currentArticle.author.bio.substring(0, 80)}...`
-                    : currentArticle.author.bio}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Meta Info */}
-          <div className="flex items-center gap-6 text-gray-600 text-sm">
-            <span className="flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
-              {new Date(currentArticle.publishedAt).toLocaleDateString('ar-EG')}
-            </span>
-            <span className="flex items-center gap-2">
-              <Eye className="w-4 h-4" />
-              {currentArticle.viewCount} مشاهدة
-            </span>
-          </div>
-        </div>
-
-        {
-          currentArticle.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-6">
-              {currentArticle.tags.map((tag, index) => (
-                <span
-                  key={index}
-                  className="bg-primary-50 text-primary-700 px-3 py-1 rounded-full text-sm"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )
-        }
-
-        <div
-          className="prose max-w-none prose-img:rounded-xl prose-img:shadow-soft prose-img:max-w-full prose-img:h-auto mb-10 leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: currentArticle.content }}
-        />
-
-        {/* AI Summary Section */}
-        <div className="border-t border-gray-200 pt-6 mt-10">
-          <div className="bg-primary-50 rounded-2xl p-6 md:p-7 border border-primary-100">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary-600 rounded-xl">
-                  <Sparkles className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900">ملخص ذكي بالذكاء الاصطناعي</h3>
-                  <p className="text-sm text-gray-600">احصل على ملخص سريع للمقال مع النقاط الرئيسية</p>
-                </div>
-              </div>
-
-              {!showSummary && (
-                <button
-                  onClick={handleGenerateSummary}
-                  disabled={generatingSummary}
-                  className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold shadow-md hover:shadow-lg"
-                >
-                  {generatingSummary ? (
-                    <>
-                      <Loader className="w-5 h-5 animate-spin" />
-                      جاري التلخيص...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-5 h-5" />
-                      توليد الملخص
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-
-            {/* Summary Display */}
-            {showSummary && summary && (
-              <div className="space-y-4 animate-fadeIn">
-                {/* Summary Text */}
-                <div className="bg-white rounded-xl p-5 border border-primary-100">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-bold text-gray-800 flex items-center gap-2">
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                      الملخص
-                    </h4>
-                    <button
-                      onClick={copySummary}
-                      className="flex items-center gap-2 px-3 py-1 text-sm bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 transition-all"
-                    >
-                      <Copy className="w-4 h-4" />
-                      نسخ
-                    </button>
-                  </div>
-                  <p className="text-gray-700 leading-relaxed">{summary.text}</p>
-                </div>
-
-                {/* Key Points */}
-                <div className="bg-white rounded-xl p-5 border border-primary-100">
-                  <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-primary-600" />
-                    النقاط الرئيسية
-                  </h4>
-                  <ul className="space-y-2">
-                    {summary.keyPoints.map((point, index) => (
-                      <li key={index} className="flex items-start gap-3 text-gray-700">
-                        <span className="flex-shrink-0 w-6 h-6 bg-primary-600 text-white rounded-full flex items-center justify-center text-sm font-bold">
-                          {index + 1}
-                        </span>
-                        <span className="flex-1">{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <div className="bg-white rounded-xl p-3 border border-primary-100 text-center">
-                    <div className="text-2xl font-bold text-primary-600">{summary.stats.originalWords}</div>
-                    <div className="text-xs text-gray-600">كلمة أصلية</div>
-                  </div>
-                  <div className="bg-white rounded-xl p-3 border border-primary-100 text-center">
-                    <div className="text-2xl font-bold text-primary-600">{summary.stats.summaryWords}</div>
-                    <div className="text-xs text-gray-600">كلمة في الملخص</div>
-                  </div>
-                  <div className="bg-white rounded-xl p-3 border border-primary-100 text-center">
-                    <div className="text-2xl font-bold text-green-600">{summary.stats.compressionRatio}%</div>
-                    <div className="text-xs text-gray-600">نسبة الضغط</div>
-                  </div>
-                  <div className="bg-white rounded-xl p-3 border border-primary-100 text-center">
-                    <div className="text-2xl font-bold text-primary-600">{Math.ceil(summary.stats.summaryWords / 200)}</div>
-                    <div className="text-xs text-gray-600">دقيقة قراءة</div>
-                  </div>
-                </div>
-
-                {/* Regenerate Button */}
-                <button
-                  onClick={handleGenerateSummary}
-                  disabled={generatingSummary}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 disabled:opacity-50 transition-all font-semibold"
-                >
-                  {generatingSummary ? (
-                    <>
-                      <Loader className="w-4 h-4 animate-spin" />
-                      جاري إعادة التوليد...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      إعادة توليد الملخص
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Engagement Section */}
-        <div className="border-t border-gray-200 pt-6 mt-8">
-          <div className="flex items-center justify-between">
-            {/* Like Button */}
-            <button
-              onClick={handleLike}
-              disabled={isLiking}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${liked
-                ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                } disabled:opacity-50 disabled:cursor-not-allowed`}
-            >
-              <Heart
-                className={`w-5 h-5 transition-all ${liked ? 'fill-red-600' : ''
-                  }`}
-              />
-              <span>{liked ? 'أعجبني' : 'إعجاب'}</span>
-              <span className="bg-white px-2 py-0.5 rounded-full text-sm">
-                {likeCount}
-              </span>
-            </button>
-
-            {/* Stats */}
-            <div className="flex items-center gap-6 text-gray-600">
-              <div className="flex items-center gap-2">
-                <Eye className="w-5 h-5" />
-                <span className="font-semibold">{currentArticle.viewCount.toLocaleString('en-US')}</span>
-                <span className="text-sm">مشاهدة</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MessageCircle className="w-5 h-5" />
-                <span className="font-semibold">{currentArticle.commentsCount || 0}</span>
-                <span className="text-sm">تعليق</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article >
-
-      {/* Comments Section */}
-      < CommentSection
-        articleId={currentArticle.id}
-        authorId={currentArticle.author.id}
-      />
-    </div >
-  )
+  return <ArticleView key={currentArticle.id} article={currentArticle} />
 }
 
 export default ArticlePage

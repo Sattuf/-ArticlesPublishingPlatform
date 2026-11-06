@@ -1,259 +1,156 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { useSelector, useDispatch } from 'react-redux'
-import { logout } from '../../store/slices/authSlice'
-import { Home, PenTool, User, LogOut, Users, Menu, X, ChevronDown, BarChart3, Newspaper } from 'lucide-react'
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { ChevronDown, LogOut, Menu, User, X } from 'lucide-react'
+import { logout } from '../../store/slices/authSlice'
+import { toggleCalm } from '../../store/slices/uiSlice'
+import SmartSearchBar from '../AI/SmartSearchBar'
 
-function Navbar() {
-  const { user } = useSelector((state) => state.auth)
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
+function navLinks(user) {
+  const links = [{ to: '/', label: 'Ana sayfa' }]
+  if (user?.role === 'Author' || user?.role === 'Admin') {
+    links.push({ to: '/dashboard', label: 'Kontrol paneli' })
+  }
+  if (user?.role === 'Admin') {
+    links.push({ to: '/admin/users', label: 'Kullanıcılar' }, { to: '/admin/analytics', label: 'İstatistikler' })
+  }
+  return links
+}
 
-  const handleLogout = () => {
-    dispatch(logout())
-    navigate('/')
-    setUserMenuOpen(false)
-    setMobileMenuOpen(false)
+function Avatar({ user }) {
+  if (user.profilePictureUrl) {
+    return <img src={user.profilePictureUrl} alt="" className="w-8 h-8 rounded-full object-cover" />
   }
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 md:h-20">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400 shadow-md group-hover:shadow-lg transition-shadow">
-              <div className="absolute inset-0 rounded-2xl border border-white/20" />
-              <Newspaper className="w-5 h-5 text-white/95" />
-              <PenTool className="w-3 h-3 text-primary-100 absolute -bottom-1 -left-1 rotate-12 drop-shadow-sm" />
-            </div>
-            <span className="text-xl font-extrabold text-gray-900 group-hover:text-primary-600 transition-colors">
-              منصة المقالات
-            </span>
+    <span className="w-8 h-8 rounded-full bg-cobalt text-white flex items-center justify-center font-semibold">
+      {user.displayName?.charAt(0) || user.email?.charAt(0) || 'K'}
+    </span>
+  )
+}
+
+function Navbar({ showCalmToggle }) {
+  const { user } = useSelector((state) => state.auth)
+  const calm = useSelector((state) => state.ui.calm)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+
+  const closeMenus = () => {
+    setMenuOpen(false)
+    setUserMenuOpen(false)
+  }
+
+  const handleLogout = () => {
+    dispatch(logout())
+    closeMenus()
+    navigate('/')
+  }
+
+  const calmToggle = showCalmToggle && (
+    <button
+      type="button"
+      onClick={() => dispatch(toggleCalm())}
+      aria-pressed={calm}
+      className="rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink-soft hover:text-ink whitespace-nowrap"
+    >
+      {calm ? 'Animasyonu aç' : 'Animasyonu kapat'}
+    </button>
+  )
+
+  return (
+    <nav className="sticky top-0 z-50 border-b border-line bg-surface" aria-label="Ana menü">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center gap-4 py-2.5 md:gap-6">
+          <Link to="/" onClick={closeMenus} className="font-display text-2xl leading-none text-ink whitespace-nowrap">
+            Makale Platformu
           </Link>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-8 mr-auto ml-8">
-            <Link
-              to="/"
-              className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
-            >
-              <Home className="w-5 h-5" />
-              <span>الرئيسية</span>
-            </Link>
+          <div className="hidden xl:flex items-center gap-5 font-medium text-ink-soft">
+            {navLinks(user).map((link) => (
+              <Link key={link.to} to={link.to} className="hover:text-ink whitespace-nowrap">{link.label}</Link>
+            ))}
+          </div>
 
+          <div className="hidden md:block flex-1 min-w-0">
+            <SmartSearchBar placeholder="Fikir veya başlık ara" />
+          </div>
+
+          <div className="hidden md:flex items-center gap-3 ml-auto shrink-0">
+            {calmToggle}
             {user ? (
-              <>
-                {(user.role === 'Author' || user.role === 'Admin') && (
-                  <Link
-                    to="/dashboard"
-                    className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
-                  >
-                    <PenTool className="w-5 h-5" />
-                    <span>لوحة التحكم</span>
-                  </Link>
-                )}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  aria-expanded={userMenuOpen}
+                  className="flex items-center gap-2 rounded-full p-1 pr-2 hover:bg-paper"
+                >
+                  <Avatar user={user} />
+                  <span className="max-w-32 truncate font-medium text-ink">{user.displayName || user.email}</span>
+                  <ChevronDown className={`w-4 h-4 text-ink-soft ${userMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
 
-                {user.role === 'Admin' && (
+                {userMenuOpen && (
                   <>
-                    <Link
-                      to="/admin/users"
-                      className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
-                    >
-                      <Users className="w-5 h-5" />
-                      <span>المستخدمين</span>
-                    </Link>
-                    <Link
-                      to="/admin/analytics"
-                      className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
-                    >
-                      <BarChart3 className="w-5 h-5" />
-                      <span>الإحصائيات</span>
-                    </Link>
+                    <div className="fixed inset-0 z-10" onClick={() => setUserMenuOpen(false)} />
+                    <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-line bg-surface py-1 shadow-medium">
+                      <Link to="/profile" onClick={closeMenus} className="flex items-center gap-3 px-4 py-2.5 text-ink hover:bg-paper">
+                        <User className="w-4 h-4" />
+                        Profil
+                      </Link>
+                      <button type="button" onClick={handleLogout} className="flex w-full items-center gap-3 px-4 py-2.5 text-danger-600 hover:bg-paper">
+                        <LogOut className="w-4 h-4" />
+                        Çıkış yap
+                      </button>
+                    </div>
                   </>
                 )}
-
-                {/* User Menu */}
-                <div className="relative">
-                  <button
-                    onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-gray-100 transition-colors"
-                  >
-                    {user.profilePictureUrl ? (
-                      <img
-                        src={user.profilePictureUrl}
-                        alt={user.displayName || user.email}
-                        className="w-8 h-8 rounded-full object-cover border-2 border-primary-100"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center font-semibold">
-                        {user.displayName?.charAt(0) || user.email?.charAt(0) || 'U'}
-                      </div>
-                    )}
-                    <span className="font-medium text-gray-700">{user.displayName || user.email}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-gray-500 transition-transform ${
-                        userMenuOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-
-                  {/* Dropdown Menu */}
-                  {userMenuOpen && (
-                    <>
-                      {/* Backdrop */}
-                      <div
-                        className="fixed inset-0 z-10"
-                        onClick={() => setUserMenuOpen(false)}
-                      ></div>
-
-                      {/* Menu */}
-                      <div className="absolute left-0 mt-2 w-56 bg-white rounded-xl shadow-large py-2 z-20">
-                        <Link
-                          to="/profile"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
-                        >
-                          <User className="w-5 h-5 text-gray-600" />
-                          <span className="text-gray-700 font-medium">الملف الشخصي</span>
-                        </Link>
-                        <div className="border-t border-gray-100 my-2"></div>
-                        <button
-                          onClick={handleLogout}
-                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-danger-50 transition-colors text-right"
-                        >
-                          <LogOut className="w-5 h-5 text-danger-600" />
-                          <span className="text-danger-600 font-medium">تسجيل خروج</span>
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </>
-            ) : (
-              <div className="flex items-center gap-3">
-                <Link
-                  to="/login"
-                  className="text-gray-700 hover:text-primary-600 font-medium transition-colors px-4 py-2 rounded-full"
-                >
-                  تسجيل دخول
-                </Link>
-
               </div>
+            ) : (
+              <Link to="/login" className="rounded-lg bg-cobalt px-4 py-1.5 font-semibold text-white whitespace-nowrap">
+                Giriş yap
+              </Link>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-label="Menü"
+            className="ml-auto rounded-lg p-2 text-ink hover:bg-paper xl:hidden md:ml-0"
           >
-            {mobileMenuOpen ? (
-              <X className="w-6 h-6 text-gray-700" />
-            ) : (
-              <Menu className="w-6 h-6 text-gray-700" />
-            )}
+            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-gray-100">
-            <div className="flex flex-col gap-2">
-              <Link
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <Home className="w-5 h-5 text-gray-600" />
-                <span className="text-gray-700 font-medium">الرئيسية</span>
-              </Link>
-
-              {user ? (
-                <>
-                  {/* User Info */}
-                  <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg my-2">
-                    {user.profilePictureUrl ? (
-                      <img
-                        src={user.profilePictureUrl}
-                        alt={user.displayName || user.email}
-                        className="w-10 h-10 rounded-full object-cover border-2 border-primary-100"
-                      />
-                    ) : (
-                      <div className="w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-semibold">
-                        {user.displayName?.charAt(0) || user.email?.charAt(0) || 'U'}
-                      </div>
-                    )}
-                    <div>
-                      <div className="font-semibold text-gray-900">{user.displayName || user.email}</div>
-                      <div className="text-sm text-gray-500">{user.email}</div>
-                    </div>
-                  </div>
-
-                  {(user.role === 'Author' || user.role === 'Admin') && (
-                    <Link
-                      to="/dashboard"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
-                    >
-                      <PenTool className="w-5 h-5 text-gray-600" />
-                      <span className="text-gray-700 font-medium">لوحة التحكم</span>
-                    </Link>
-                  )}
-
-                  {user.role === 'Admin' && (
-                    <>
-                      <Link
-                        to="/admin/users"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
-                      >
-                        <Users className="w-5 h-5 text-gray-600" />
-                        <span className="text-gray-700 font-medium">المستخدمين</span>
-                      </Link>
-                      <Link
-                        to="/admin/analytics"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
-                      >
-                        <BarChart3 className="w-5 h-5 text-gray-600" />
-                        <span className="text-gray-700 font-medium">الإحصائيات</span>
-                      </Link>
-                    </>
-                  )}
-
-                  <Link
-                    to="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    <User className="w-5 h-5 text-gray-600" />
-                    <span className="text-gray-700 font-medium">الملف الشخصي</span>
-                  </Link>
-
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-danger-50 transition-colors text-right"
-                  >
-                    <LogOut className="w-5 h-5 text-danger-600" />
-                    <span className="text-danger-600 font-medium">تسجيل خروج</span>
-                  </button>
-                </>
-              ) : (
-                <div className="flex flex-col gap-2 pt-2">
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-center text-gray-700 hover:text-primary-600 font-medium px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    تسجيل دخول
-                  </Link>
-
-                </div>
-              )}
+        {menuOpen && (
+          <div className="grid gap-1 border-t border-line py-3 xl:hidden">
+            <div className="pb-2 md:hidden">
+              <SmartSearchBar placeholder="Fikir veya başlık ara" />
             </div>
+            {navLinks(user).map((link) => (
+              <Link key={link.to} to={link.to} onClick={closeMenus} className="rounded-lg px-3 py-2.5 font-medium text-ink hover:bg-paper">
+                {link.label}
+              </Link>
+            ))}
+            {user ? (
+              <>
+                <Link to="/profile" onClick={closeMenus} className="rounded-lg px-3 py-2.5 font-medium text-ink hover:bg-paper md:hidden">
+                  Profil
+                </Link>
+                <button type="button" onClick={handleLogout} className="rounded-lg px-3 py-2.5 text-left font-medium text-danger-600 hover:bg-paper md:hidden">
+                  Çıkış yap
+                </button>
+              </>
+            ) : (
+              <Link to="/login" onClick={closeMenus} className="rounded-lg px-3 py-2.5 font-semibold text-ink hover:bg-paper md:hidden">
+                Giriş yap
+              </Link>
+            )}
+            <div className="px-3 pt-2 md:hidden">{calmToggle}</div>
           </div>
         )}
       </div>

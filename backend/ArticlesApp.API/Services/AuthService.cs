@@ -13,7 +13,7 @@ namespace ArticlesApp.API.Services;
 
 public class AuthService : IAuthService
 {
-    private const string LoginFailedMessage = "فشل تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.";
+    private const string LoginFailedMessage = "Google ile giriş başarısız oldu. Lütfen tekrar deneyin.";
 
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IConfiguration _configuration;
@@ -43,7 +43,7 @@ public class AuthService : IAuthService
 
             if (!google.EmailVerified)
             {
-                return (false, "يجب توثيق البريد الإلكتروني في حساب Google أولاً.", null);
+                return (false, "Önce Google hesabınızdaki e-postayı doğrulamalısınız.", null);
             }
 
             var user = await _userManager.FindByEmailAsync(google.Email);

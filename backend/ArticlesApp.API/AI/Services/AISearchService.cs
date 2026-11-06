@@ -62,7 +62,7 @@ public class AISearchService : IAISearchService
                     a.Slug,
                     a.Excerpt,
                     a.Content,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? "Yazar",
                     a.PublishedAt,
                     a.ViewCount,
                     LikeCount = a.Reactions.Count(r => r.Type == ReactionType.Like)
@@ -229,7 +229,7 @@ public class AISearchService : IAISearchService
                     Title = a.Title,
                     Slug = a.Slug,
                     Summary = a.Excerpt ?? string.Empty,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? "Yazar",
                     PublishedAt = a.PublishedAt ?? DateTime.UtcNow,
                     ViewCount = a.ViewCount,
                     LikeCount = a.Reactions.Count(r => r.Type == ReactionType.Like),

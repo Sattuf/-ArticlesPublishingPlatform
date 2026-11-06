@@ -2,8 +2,8 @@ import { useCallback, useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import api from '../services/api.js'
 import toast from 'react-hot-toast'
-import { Loader2, FileText } from 'lucide-react'
-import ArticleCard from '../components/Article/ArticleCard.jsx'
+import { Loader2 } from 'lucide-react'
+import ArticleWall from '../components/Reader/ArticleWall.jsx'
 import Pagination from '../components/Common/Pagination.jsx'
 
 function AuthorPage() {
@@ -46,8 +46,8 @@ function AuthorPage() {
           // If user endpoint fails, set a default author structure
           setAuthor({
             id: authorId,
-            displayName: 'كاتب غير معروف',
-            bio: 'لا توجد مقالات منشورة لهذا الكاتب.',
+            displayName: 'Bilinmeyen yazar',
+            bio: 'Bu yazarın yayımlanmış makalesi yok.',
             profilePictureUrl: null
           });
         }
@@ -58,8 +58,8 @@ function AuthorPage() {
 
     } catch (err) {
       console.error(err)
-      setError('فشل في جلب بيانات الكاتب أو المقالات.')
-      toast.error('فشل في جلب بيانات الكاتب.')
+      setError('Yazar veya makale bilgileri alınamadı.')
+      toast.error('Yazar bilgileri alınamadı.')
     } finally {
       setLoading(false)
     }
@@ -86,58 +86,43 @@ function AuthorPage() {
   }
 
   if (!author) {
-    return <div className="text-center py-12 text-gray-600">لم يتم العثور على الكاتب.</div>
+    return <div className="text-center py-12 text-ink-soft">Yazar bulunamadı.</div>
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Author Header */}
-      <div className="bg-white shadow-lg rounded-xl p-8 mb-10 border-t-4 border-primary-500">
-        <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8 md:space-x-reverse">
+    <>
+      <header className="bg-night text-white">
+        <div className="max-w-7xl mx-auto px-4 py-10 md:py-14 flex flex-wrap items-center gap-6">
           {author.profilePictureUrl ? (
-            <img
-              className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
-              src={author.profilePictureUrl}
-              alt={author.displayName}
-            />
+            <img className="w-28 h-28 rounded-full object-cover" src={author.profilePictureUrl} alt="" />
           ) : (
-            <div className="w-32 h-32 rounded-full border-4 border-gray-200 bg-primary-100 text-primary-700 flex items-center justify-center text-4xl font-bold">
-              {author.displayName?.charAt(0) || 'ك'}
+            <div className="w-28 h-28 rounded-full bg-sun text-night flex items-center justify-center font-display text-5xl">
+              {author.displayName?.charAt(0) || 'Y'}
             </div>
           )}
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl font-extrabold text-gray-900 mb-2">{author.displayName}</h1>
-            <p className="text-xl text-primary-600 font-semibold mb-4">
-              {author.promotedToAuthorAt ? 'كاتب' : 'عضو'}
-            </p>
-            <p className="text-gray-600 max-w-xl mx-auto md:mx-0 mb-4">{author.bio || 'لم يقم الكاتب بإضافة نبذة شخصية بعد.'}</p>
+          <div className="grid gap-2 min-w-0 flex-1">
+            <h1 className="font-display text-4xl md:text-5xl leading-tight">{author.displayName}</h1>
+            <p className="max-w-[38em] text-white/80">{author.bio || 'Henüz biyografi eklememiş.'}</p>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Articles List */}
-      <h2 className="text-3xl font-bold text-gray-800 mb-6 border-b pb-2">
-        مقالات الكاتب ({pagination.totalCount})
-      </h2>
-
-      {articles.length > 0 ? (
-        <div className="space-y-8">
-          {articles.map((article) => (
-            <ArticleCard key={article.id} article={article} />
-          ))}
-          <Pagination
-            currentPage={pagination.page}
-            totalPages={pagination.totalPages}
-            onPageChange={handlePageChange}
-          />
-        </div>
-      ) : (
-        <div className="text-center py-12 text-gray-500 bg-white rounded-lg shadow-md">
-          <FileText className="w-12 h-12 mx-auto mb-4" />
-          <p className="text-lg">لم ينشر هذا الكاتب أي مقالات بعد.</p>
-        </div>
-      )}
-    </div>
+      <section className="max-w-7xl mx-auto px-4 py-10 grid gap-6">
+        <h2 className="font-display text-3xl">Yazarın makaleleri ({pagination.totalCount.toLocaleString('tr-TR')})</h2>
+        {articles.length > 0 ? (
+          <>
+            <ArticleWall articles={articles} />
+            <Pagination
+              currentPage={pagination.page}
+              totalPages={pagination.totalPages}
+              onPageChange={handlePageChange}
+            />
+          </>
+        ) : (
+          <p className="py-10 text-center text-ink-soft">Bu yazar henüz makale yayımlamadı.</p>
+        )}
+      </section>
+    </>
   )
 }
 

@@ -44,7 +44,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(query))
-                return BadRequest("يجب إدخال نص البحث");
+                return BadRequest("Arama metni girilmelidir");
 
             var results = await _searchService.SemanticSearchAsync(query, page, pageSize);
             return Ok(results);
@@ -52,7 +52,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في البحث الدلالي");
-            return StatusCode(500, "حدث خطأ أثناء البحث");
+            return StatusCode(500, "Arama sırasında hata oluştu");
         }
     }
 
@@ -73,7 +73,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على اقتراحات البحث");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الاقتراحات");
+            return StatusCode(500, "Öneriler alınırken hata oluştu");
         }
     }
 
@@ -91,7 +91,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في البحث المتقدم");
-            return StatusCode(500, "حدث خطأ أثناء البحث المتقدم");
+            return StatusCode(500, "Gelişmiş arama sırasında hata oluştu");
         }
     }
 
@@ -105,7 +105,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var keywords = await _searchService.ExtractKeywordsAsync(request.Content);
             return Ok(keywords);
@@ -113,7 +113,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في استخراج الكلمات المفتاحية");
-            return StatusCode(500, "حدث خطأ أثناء استخراج الكلمات المفتاحية");
+            return StatusCode(500, "Anahtar kelimeler çıkarılırken hata oluştu");
         }
     }
 
@@ -131,7 +131,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("النص فارغ");
+                return BadRequest("Metin boş");
 
             var improved = await _writingAssistant.ImproveTextAsync(request.Content);
             return Ok(new { improvedText = improved });
@@ -139,7 +139,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في تحسين النص");
-            return StatusCode(500, "حدث خطأ أثناء تحسين النص");
+            return StatusCode(500, "Metin iyileştirilirken hata oluştu");
         }
     }
 
@@ -155,7 +155,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var titles = await _writingAssistant.GenerateTitlesAsync(request.Content, count);
             return Ok(titles);
@@ -163,7 +163,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في توليد العناوين");
-            return StatusCode(500, "حدث خطأ أثناء توليد العناوين");
+            return StatusCode(500, "Başlıklar oluşturulurken hata oluştu");
         }
     }
 
@@ -179,7 +179,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var tags = await _writingAssistant.SuggestTagsAsync(request.Content, count);
             return Ok(tags);
@@ -187,7 +187,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في اقتراح التاجات");
-            return StatusCode(500, "حدث خطأ أثناء اقتراح التاجات");
+            return StatusCode(500, "Etiketler önerilirken hata oluştu");
         }
     }
 
@@ -201,7 +201,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var analysis = await _writingAssistant.AnalyzeReadabilityAsync(request.Content);
             return Ok(analysis);
@@ -209,7 +209,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في تحليل قابلية القراءة");
-            return StatusCode(500, "حدث خطأ أثناء التحليل");
+            return StatusCode(500, "Analiz sırasında hata oluştu");
         }
     }
 
@@ -225,7 +225,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var summary = await _writingAssistant.GenerateSummaryAsync(request.Content, maxLength);
             return Ok(new { summary });
@@ -233,7 +233,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في توليد الملخص");
-            return StatusCode(500, "حدث خطأ أثناء توليد الملخص");
+            return StatusCode(500, "Özet oluşturulurken hata oluştu");
         }
     }
 
@@ -247,7 +247,7 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("النص فارغ");
+                return BadRequest("Metin boş");
 
             var result = await _writingAssistant.CheckGrammarAsync(request.Content);
             return Ok(result);
@@ -255,7 +255,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في فحص القواعد");
-            return StatusCode(500, "حدث خطأ أثناء فحص القواعد");
+            return StatusCode(500, "Dil denetimi sırasında hata oluştu");
         }
     }
 
@@ -282,7 +282,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على التوصيات المخصصة");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على التوصيات");
+            return StatusCode(500, "Öneriler alınırken hata oluştu");
         }
     }
 
@@ -300,7 +300,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على المقالات المشابهة");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المقالات المشابهة");
+            return StatusCode(500, "Benzer makaleler alınırken hata oluştu");
         }
     }
 
@@ -318,7 +318,7 @@ public class AIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في الحصول على المقالات الرائجة");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المقالات الرائجة");
+            return StatusCode(500, "Popüler makaleler alınırken hata oluştu");
         }
     }
 

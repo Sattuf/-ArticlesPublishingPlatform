@@ -67,16 +67,16 @@ public class PlagiarismService : IPlagiarismService
                 // تحديد الحكم
                 report.Verdict = report.OverallSimilarity switch
                 {
-                    >= 85 => "منسوخ",
-                    >= 50 => "مشتبه به",
-                    _ => "أصلي"
+                    >= 85 => "Kopya",
+                    >= 50 => "Şüpheli",
+                    _ => "Özgün"
                 };
 
                 report.IsOriginal = report.OverallSimilarity < 85;
             }
             else
             {
-                report.Verdict = "أصلي";
+                report.Verdict = "Özgün";
             }
 
             // ترتيب المصادر حسب التشابه
@@ -312,9 +312,7 @@ public class PlagiarismService : IPlagiarismService
         var stopWords = new HashSet<string>
         {
             // كلمات عربية شائعة
-            "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
-            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
-            "كما", "لكن", "أو", "بل", "حتى", "لأن", "إذا", "لو", "ما", "لا", "نعم",
+            "ve", "ile", "bir", "bu", "şu", "o", "için", "gibi", "kadar", "ama", "fakat", "ancak", "veya", "ya", "de", "da", "ki", "mi", "mı", "mu", "mü", "ne", "çok", "daha", "en", "her", "hem", "olan", "olarak", "ise", "ben", "sen", "biz", "siz", "onlar", "bunu", "şunu", "ona", "bana", "sana",
             // كلمات إنجليزية شائعة
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new",

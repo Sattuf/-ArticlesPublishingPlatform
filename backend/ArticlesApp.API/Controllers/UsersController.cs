@@ -31,7 +31,7 @@ public class UsersController : ControllerBase
         return new PublicUserResponse
         {
             Id = user.Id,
-            DisplayName = user.DisplayName ?? "مستخدم",
+            DisplayName = user.DisplayName ?? "Kullanıcı",
             ProfilePictureUrl = user.ProfilePictureUrl,
             Bio = user.Bio,
             PromotedToAuthorAt = user.PromotedToAuthorAt

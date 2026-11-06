@@ -47,7 +47,7 @@ api.interceptors.response.use(
       console.error('Network error:', error.message)
       return Promise.reject({
         response: error.response,
-        message: 'فشل الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت.',
+        message: 'Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin.',
         type: 'network_error'
       })
     }
@@ -56,7 +56,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && originalRequest.url?.startsWith('/auth/')) {
       return Promise.reject({
         response: error.response,
-        message: error.response.data?.message || 'فشل تسجيل الدخول.',
+        message: error.response.data?.message || 'Giriş başarısız oldu.',
         type: 'auth_error',
         status: 401
       })
@@ -77,7 +77,7 @@ api.interceptors.response.use(
 
       return Promise.reject({
         response: error.response,
-        message: 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.',
+        message: 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.',
         type: 'auth_error',
         status: 401
       })
@@ -87,7 +87,7 @@ api.interceptors.response.use(
     if (error.response?.status === 403) {
       return Promise.reject({
         response: error.response,
-        message: 'ليس لديك صلاحية للوصول إلى هذا المورد.',
+        message: 'Bu kaynağa erişim yetkiniz yok.',
         type: 'permission_error',
         status: 403
       })
@@ -97,7 +97,7 @@ api.interceptors.response.use(
     if (error.response?.status === 404) {
       return Promise.reject({
         response: error.response,
-        message: 'المورد المطلوب غير موجود.',
+        message: 'İstenen kaynak bulunamadı.',
         type: 'not_found',
         status: 404
       })
@@ -107,7 +107,7 @@ api.interceptors.response.use(
     if (error.response?.status >= 500) {
       return Promise.reject({
         response: error.response,
-        message: 'حدث خطأ في الخادم. يرجى المحاولة لاحقاً.',
+        message: 'Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.',
         type: 'server_error',
         status: error.response.status,
         details: error.response.data
@@ -118,7 +118,7 @@ api.interceptors.response.use(
     if (error.response?.status === 400) {
       return Promise.reject({
         response: error.response,
-        message: error.response.data?.message || 'بيانات غير صالحة.',
+        message: error.response.data?.message || 'Geçersiz veri.',
         type: 'validation_error',
         status: 400,
         errors: error.response.data?.errors || {}
@@ -128,7 +128,7 @@ api.interceptors.response.use(
     // Default error handling
     return Promise.reject({
       response: error.response,
-      message: error.response?.data?.message || 'حدث خطأ غير متوقع.',
+      message: error.response?.data?.message || 'Beklenmeyen bir hata oluştu.',
       type: 'unknown_error',
       status: error.response?.status,
       details: error.response?.data

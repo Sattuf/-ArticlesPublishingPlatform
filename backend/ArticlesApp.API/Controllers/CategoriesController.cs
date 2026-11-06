@@ -34,7 +34,7 @@ public class CategoriesController : ControllerBase
     {
         if (await _context.Categories.AnyAsync(c => c.Slug == request.Slug))
         {
-            return Conflict(new { message = "يوجد تصنيف بهذا المعرف" });
+            return Conflict(new { message = "Bu kısa ada sahip bir kategori zaten var" });
         }
 
         var category = new Category { Name = request.Name, Slug = request.Slug, Description = request.Description };

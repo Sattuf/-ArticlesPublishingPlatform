@@ -35,7 +35,7 @@ public class SummarizationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var summary = await _summarizationService.GenerateSummaryAsync(request.Content, maxSentences, provider);
             return Ok(summary);
@@ -43,7 +43,7 @@ public class SummarizationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في توليد الملخص");
-            return StatusCode(500, "حدث خطأ أثناء توليد الملخص");
+            return StatusCode(500, "Özet oluşturulurken hata oluştu");
         }
     }
 
@@ -60,7 +60,7 @@ public class SummarizationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var keyPoints = await _summarizationService.ExtractKeyPointsAsync(request.Content, maxPoints, provider);
             return Ok(keyPoints);
@@ -68,7 +68,7 @@ public class SummarizationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في استخراج النقاط الرئيسية");
-            return StatusCode(500, "حدث خطأ أثناء الاستخراج");
+            return StatusCode(500, "Çıkarım sırasında hata oluştu");
         }
     }
 
@@ -85,7 +85,7 @@ public class SummarizationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var summary = await _summarizationService.GenerateShortSummaryAsync(request.Content, maxWords, provider);
             return Ok(new { summary });
@@ -93,7 +93,7 @@ public class SummarizationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في توليد الملخص القصير");
-            return StatusCode(500, "حدث خطأ أثناء التوليد");
+            return StatusCode(500, "Oluşturma sırasında hata oluştu");
         }
     }
 }

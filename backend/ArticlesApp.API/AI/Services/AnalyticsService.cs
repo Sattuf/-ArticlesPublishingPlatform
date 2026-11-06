@@ -161,7 +161,7 @@ public class AnalyticsService : IAnalyticsService
                 .FirstOrDefaultAsync(a => a.Id == articleId);
 
             if (article == null)
-                throw new ArgumentException("المقال غير موجود");
+                throw new ArgumentException("Makale bulunamadı");
 
             var prediction = new ArticlePerformanceDto
             {
@@ -203,10 +203,10 @@ public class AnalyticsService : IAnalyticsService
             // مستوى الأداء
             prediction.PerformanceLevel = prediction.ViralityScore switch
             {
-                >= 80 => "ممتاز",
-                >= 60 => "جيد",
-                >= 40 => "متوسط",
-                _ => "ضعيف"
+                >= 80 => "Mükemmel",
+                >= 60 => "İyi",
+                >= 40 => "Orta",
+                _ => "Zayıf"
             };
 
             // التوصيات
@@ -234,15 +234,15 @@ public class AnalyticsService : IAnalyticsService
                 var topTrend = trends.First();
                 insights.Add(new ContentInsightDto
                 {
-                    Title = $"الموضوع الرائج: {topTrend.Keyword}",
-                    Description = $"تم ذكر هذا الموضوع {topTrend.Frequency} مرة مع تفاعل إجمالي {topTrend.TotalEngagement}",
+                    Title = $"Popüler konu: {topTrend.Keyword}",
+                    Description = $"Bu konudan {topTrend.Frequency} kez bahsedildi, toplam etkileşim {topTrend.TotalEngagement}",
                     Type = "trend",
-                    Category = "محتوى",
+                    Category = "İçerik",
                     Impact = topTrend.TrendScore / 100,
                     ActionItems = new List<string>
                     {
-                        $"اكتب مقالاً عن {topTrend.Keyword}",
-                        "استفد من الاهتمام الحالي بهذا الموضوع"
+                        $"{topTrend.Keyword} hakkında bir makale yazın",
+                        "Bu konuya olan güncel ilgiden yararlanın"
                     },
                     GeneratedAt = DateTime.UtcNow
                 });
@@ -260,15 +260,15 @@ public class AnalyticsService : IAnalyticsService
                 var avgViews = recentArticles.Average(a => a.ViewCount);
                 insights.Add(new ContentInsightDto
                 {
-                    Title = "أداء المقالات الأخيرة",
-                    Description = $"متوسط المشاهدات: {avgViews:F0} مشاهدة",
+                    Title = "Son makalelerin performansı",
+                    Description = $"Ortalama görüntülenme: {avgViews:F0}",
                     Type = "opportunity",
-                    Category = "أداء",
+                    Category = "Performans",
                     Impact = 0.7,
                     ActionItems = new List<string>
                     {
-                        "حافظ على جودة المحتوى",
-                        "انشر في أوقات الذروة"
+                        "İçerik kalitesini koruyun",
+                        "Yoğun saatlerde yayınlayın"
                     },
                     GeneratedAt = DateTime.UtcNow
                 });
@@ -283,16 +283,16 @@ public class AnalyticsService : IAnalyticsService
             {
                 insights.Add(new ContentInsightDto
                 {
-                    Title = "تحذير: مقالات بأداء ضعيف",
-                    Description = $"{poorPerformingArticles} مقال حصل على أقل من 50 مشاهدة",
+                    Title = "Uyarı: Düşük performanslı makaleler",
+                    Description = $"{poorPerformingArticles} makale 50'den az görüntülendi",
                     Type = "warning",
-                    Category = "أداء",
+                    Category = "Performans",
                     Impact = 0.6,
                     ActionItems = new List<string>
                     {
-                        "راجع عناوين المقالات",
-                        "حسّن استراتيجية SEO",
-                        "شارك المقالات على وسائل التواصل"
+                        "Makale başlıklarını gözden geçirin",
+                        "SEO stratejinizi geliştirin",
+                        "Makaleleri sosyal medyada paylaşın"
                     },
                     GeneratedAt = DateTime.UtcNow
                 });
@@ -382,8 +382,7 @@ public class AnalyticsService : IAnalyticsService
     {
         var commonWords = new HashSet<string>
         {
-            "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
-            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
+            "ve", "ile", "bir", "bu", "şu", "o", "için", "gibi", "kadar", "ama", "fakat", "ancak", "veya", "ya", "de", "da", "ki", "mi", "mı", "mu", "mü", "ne", "çok", "daha", "en", "her", "hem", "olan", "olarak", "ise", "ben", "sen", "biz", "siz", "onlar", "bunu", "şunu", "ona", "bana", "sana",
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new"
         };
@@ -396,13 +395,13 @@ public class AnalyticsService : IAnalyticsService
         var daysSinceLastActivity = (DateTime.UtcNow - behavior.LastActivity).Days;
 
         if (totalActivity > 50 && daysSinceLastActivity < 7)
-            return "نشط جداً";
+            return "Çok aktif";
         else if (totalActivity > 20 && daysSinceLastActivity < 14)
-            return "نشط";
+            return "Aktif";
         else if (totalActivity > 5)
-            return "متوسط";
+            return "Orta";
         else
-            return "قليل النشاط";
+            return "Az aktif";
     }
 
     private string DetermineTrendDirection(string keyword, int days)
@@ -423,11 +422,11 @@ public class AnalyticsService : IAnalyticsService
             .Count();
 
         if (currentCount > previousCount * 1.2)
-            return "صاعد";
+            return "Yükselen";
         else if (currentCount < previousCount * 0.8)
-            return "هابط";
+            return "Düşen";
         else
-            return "ثابت";
+            return "Sabit";
     }
 
     private double CalculateViralityScore(Article article, ArticlePerformanceDto prediction)
@@ -471,21 +470,21 @@ public class AnalyticsService : IAnalyticsService
 
         if (prediction.ViralityScore < 50)
         {
-            recommendations.Add("حسّن العنوان ليكون أكثر جاذبية");
-            recommendations.Add("أضف صوراً ومحتوى بصري");
+            recommendations.Add("Başlığı daha çekici hale getirin");
+            recommendations.Add("Görsel ve görsel içerik ekleyin");
         }
 
         var wordCount = article.Content.Split(' ').Length;
         if (wordCount < 500)
-            recommendations.Add("أضف المزيد من التفاصيل والمحتوى");
+            recommendations.Add("Daha fazla ayrıntı ve içerik ekleyin");
         else if (wordCount > 2000)
-            recommendations.Add("حاول تقسيم المحتوى إلى أجزاء");
+            recommendations.Add("İçeriği bölümlere ayırmayı deneyin");
 
         if (prediction.PredictedViews < 100)
-            recommendations.Add("شارك المقال على وسائل التواصل الاجتماعي");
+            recommendations.Add("Makaleyi sosyal medyada paylaşın");
 
         if (!recommendations.Any())
-            recommendations.Add("المقال جيد، استمر في نفس الجودة");
+            recommendations.Add("Makale iyi, aynı kalitede devam edin");
 
         return recommendations;
     }

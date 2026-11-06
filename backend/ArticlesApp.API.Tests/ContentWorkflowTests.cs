@@ -34,6 +34,21 @@ public class ContentWorkflowTests : IDisposable
         return (await Json(response)).GetProperty("id").GetInt32();
     }
 
+    [Theory]
+    [InlineData(10, 1)]
+    [InlineData(400, 3)]
+    public async Task Articles_report_their_reading_time(int words, int minutes)
+    {
+        var content = "<p>" + string.Join(" ", Enumerable.Repeat("كلمة", words)) + "</p>";
+
+        var created = await _app.Client(await Author(), "Author")
+            .PostAsJsonAsync("/api/articles", new { title = "Timed", content, status = 2 });
+        var list = await Json(await _app.Client().GetAsync("/api/articles"));
+
+        Assert.Equal(minutes, (await Json(created)).GetProperty("readingMinutes").GetInt32());
+        Assert.Equal(minutes, list.GetProperty("articles")[0].GetProperty("readingMinutes").GetInt32());
+    }
+
     [Fact]
     public async Task Reader_can_comment_on_a_public_article()
     {
@@ -198,6 +213,16 @@ public class ContentWorkflowTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Created, second.StatusCode);
         Assert.NotEqual(first.GetProperty("slug").GetString(), (await Json(second)).GetProperty("slug").GetString());
+    }
+
+    [Theory]
+    [InlineData("Günlük Okuma Alışkanlığı", "gunluk-okuma-aliskanligi")]
+    [InlineData("İŞ ÇÖZÜMÜ IĞDIR", "is-cozumu-igdir")]
+    public async Task Turkish_titles_get_clean_slugs(string title, string slug)
+    {
+        var response = await _app.Client(await Author(), "Author").PostAsJsonAsync("/api/articles", new { title, content = "c" });
+
+        Assert.Equal(slug, (await Json(response)).GetProperty("slug").GetString());
     }
 
     [Fact]

@@ -29,7 +29,7 @@ export const createArticle = createAsyncThunk(
       const response = await api.post('/articles', articleData)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل إنشاء المقال')
+      return rejectWithValue(error.response?.data?.message || 'Makale oluşturulamadı')
     }
   }
 )
@@ -41,7 +41,7 @@ export const updateArticle = createAsyncThunk(
       const response = await api.put(`/articles/${id}`, articleData)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل تحديث المقال')
+      return rejectWithValue(error.response?.data?.message || 'Makale güncellenemedi')
     }
   }
 )
@@ -53,7 +53,7 @@ export const fetchArticleForEdit = createAsyncThunk(
       const response = await api.get(`/articles/${id}`)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل جلب المقال')
+      return rejectWithValue(error.response?.data?.message || 'Makale alınamadı')
     }
   }
 )
@@ -69,7 +69,7 @@ export const uploadImage = createAsyncThunk(
       })
       return response.data.url
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل رفع الصورة')
+      return rejectWithValue(error.response?.data?.message || 'Görsel yüklenemedi')
     }
   }
 )

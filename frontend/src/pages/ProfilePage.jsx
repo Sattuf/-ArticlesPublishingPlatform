@@ -57,17 +57,17 @@ function ProfilePage() {
         bio: updatedProfile.bio
       }))
 
-      toast.success('تم تحديث الملف الشخصي بنجاح')
+      toast.success('Profil güncellendi')
     } catch (error) {
       console.error('Error updating profile:', error)
-      toast.error(error.response?.data?.message || 'حدث خطأ أثناء تحديث الملف الشخصي')
+      toast.error(error.response?.data?.message || 'Profil güncellenirken hata oluştu')
     }
   }
 
   const handleLogout = () => {
     dispatch(logout())
     navigate('/')
-    toast.success('تم تسجيل الخروج بنجاح')
+    toast.success('Çıkış yapıldı')
   }
 
   const handleProfilePictureClick = () => {
@@ -80,13 +80,13 @@ function ProfilePage() {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      toast.error('يرجى اختيار صورة فقط')
+      toast.error('Lütfen yalnızca görsel seçin')
       return
     }
 
     // Validate file size (2MB)
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('حجم الصورة يجب أن لا يتجاوز 2MB')
+      toast.error('Görsel en fazla 2 MB olabilir')
       return
     }
 
@@ -106,20 +106,20 @@ function ProfilePage() {
       // Update user in Redux store
       dispatch(updateUser({ ...user, profilePictureUrl: url }))
 
-      toast.success('تم تحديث الصورة الشخصية بنجاح')
+      toast.success('Profil fotoğrafı güncellendi')
     } catch (error) {
       console.error('Error uploading profile picture:', error)
-      toast.error(error.response?.data?.message || 'حدث خطأ أثناء رفع الصورة')
+      toast.error(error.response?.data?.message || 'Görsel yüklenirken hata oluştu')
     } finally {
       setIsUploadingImage(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-white py-10">
+    <div className="min-h-screen bg-surface py-10">
       <div className="max-w-5xl mx-auto px-4 md:px-6">
         {/* Header */}
-        <div className="bg-white rounded-2xl shadow-soft p-6 md:p-8 mb-8">
+        <div className="bg-surface rounded-2xl shadow-soft p-6 md:p-8 mb-8">
           <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8">
             {/* Avatar */}
             <div className="relative">
@@ -137,13 +137,13 @@ function ProfilePage() {
               <button
                 onClick={handleProfilePictureClick}
                 disabled={isUploadingImage}
-                className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-primary-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                title="تغيير الصورة الشخصية"
+                className="absolute bottom-0 left-0 w-8 h-8 bg-surface rounded-full shadow-md flex items-center justify-center hover:bg-paper transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Profil fotoğrafını değiştir"
               >
                 {isUploadingImage ? (
                   <Upload size={16} className="text-primary-600 animate-pulse" />
                 ) : (
-                  <Camera size={16} className="text-gray-600" />
+                  <Camera size={16} className="text-ink-soft" />
                 )}
               </button>
               <input
@@ -158,19 +158,19 @@ function ProfilePage() {
             {/* User Info */}
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
-                <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
+                <h1 className="font-display text-3xl md:text-4xl text-ink">
                   {user?.displayName}
                 </h1>
                 {isNewAuthor && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-lg animate-pulse">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-sun text-night text-xs font-bold rounded-full shadow-lg animate-pulse">
                     <Sparkles size={12} />
-                    <span>كاتب جديد</span>
+                    <span>Yeni yazar</span>
                   </span>
                 )}
               </div>
-              <p className="text-gray-600 mb-3">{user?.email}</p>
-              <span className="inline-block px-3 py-1 bg-primary-50 text-primary-700 text-sm font-semibold rounded-full">
-                {user?.role === 'Admin' ? 'مدير' : user?.role === 'Author' ? 'كاتب' : 'قارئ'}
+              <p className="text-ink-soft mb-3">{user?.email}</p>
+              <span className="inline-block px-3 py-1 bg-paper text-primary-700 text-sm font-semibold rounded-full">
+                {user?.role === 'Admin' ? 'Yönetici' : user?.role === 'Author' ? 'Yazar' : 'Okur'}
               </span>
             </div>
 
@@ -180,26 +180,26 @@ function ProfilePage() {
               className="flex items-center gap-2 px-4 py-2.5 text-danger-600 hover:bg-danger-50 rounded-xl transition-colors"
             >
               <LogOut size={20} />
-              <span className="font-medium">تسجيل خروج</span>
+              <span className="font-medium">Çıkış yap</span>
             </button>
           </div>
         </div>
 
         {/* New Author Congratulations Banner */}
         {isNewAuthor && (
-          <div className="bg-gradient-to-r from-yellow-400 via-orange-500 to-pink-500 rounded-2xl p-6 md:p-8 shadow-lg mb-8 animate-fade-in">
+          <div className="bg-cobalt rounded-2xl p-6 md:p-8 shadow-lg mb-8 animate-fade-in">
             <div className="flex flex-col sm:flex-row items-center gap-4">
               <div className="flex-shrink-0">
-                <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <div className="w-16 h-16 bg-surface/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
                   <Sparkles className="text-white" size={32} />
                 </div>
               </div>
-              <div className="flex-1 text-center sm:text-right text-white">
+              <div className="flex-1 text-center sm:text-left text-white">
                 <h3 className="text-2xl md:text-3xl font-bold mb-2">
-                  🎉 مبروك! أصبحت كاتباً
+                  🎉 Tebrikler! Artık yazarsınız
                 </h3>
                 <p className="text-white/95 text-base md:text-lg">
-                  نتمنى لك رحلة ممتعة في عالم الكتابة والنشر. ابدأ بمشاركة معرفتك مع الآلاف من القراء!
+                  Yazma ve yayımlama dünyasında keyifli bir yolculuk dileriz. Bilginizi binlerce okurla paylaşmaya başlayın!
                 </p>
               </div>
             </div>
@@ -212,84 +212,84 @@ function ProfilePage() {
             <div className="flex flex-col sm:flex-row items-center gap-4">
               {/* Icon */}
               <div className="flex-shrink-0">
-                <div className="w-16 h-16 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <div className="w-16 h-16 bg-surface/15 backdrop-blur-sm rounded-2xl flex items-center justify-center">
                   <PenTool className="text-white" size={28} />
                 </div>
               </div>
 
               {/* Content */}
-              <div className="flex-1 text-center sm:text-right text-white">
+              <div className="flex-1 text-center sm:text-left text-white">
                 <h3 className="text-xl md:text-2xl font-bold mb-2">
-                  هل ترغب في أن تصبح كاتباً؟
+                  Yazar olmak ister misiniz?
                 </h3>
                 <p className="text-white/90 text-sm">
-                  قدّم طلبك للإدارة وابدأ في مشاركة معرفتك مع الآلاف من القراء
+                  Başvurunuzu yapın ve bilginizi binlerce okurla paylaşmaya başlayın
                 </p>
               </div>
 
               {/* Button */}
               <div className="flex-shrink-0">
                 <a
-                  href="mailto:sattufmuhammedhayr@gmail.com?subject=طلب الترقية إلى كاتب&body=مرحباً،%0D%0A%0D%0Aأرغب في التقدم بطلب للترقية من قارئ إلى كاتب.%0D%0A%0D%0Aالاسم: [اسمك]%0D%0Aالبريد الإلكتروني: [بريدك]%0D%0A%0D%0Aنبذة عني:%0D%0A[اكتب نبذة مختصرة عنك وعن اهتماماتك في الكتابة]%0D%0A%0D%0Aالمواضيع التي أرغب في الكتابة عنها:%0D%0A[اذكر المواضيع]%0D%0A%0D%0Aشكراً لكم"
-                  className="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-gray-50 font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
+                  href="mailto:sattufmuhammedhayr@gmail.com?subject=Yazarl%C4%B1k%20ba%C5%9Fvurusu"
+                  className="inline-flex items-center gap-2 bg-surface text-primary-600 hover:bg-paper font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <Mail size={20} />
-                  <span>تقديم الطلب</span>
+                  <span>Başvuru yap</span>
                 </a>
               </div>
             </div>
           </div>
         )}
 
-        <div className="bg-white rounded-2xl shadow-soft overflow-hidden">
+        <div className="bg-surface rounded-2xl shadow-soft overflow-hidden">
           <div className="p-6">
               <form onSubmit={handleProfileUpdate} className="space-y-6">
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-ink mb-2">
                     <User size={18} />
-                    الاسم الكامل
+                    Ad soyad
                   </label>
                   <input
                     type="text"
                     value={profileData.displayName}
                     onChange={(e) => setProfileData({ ...profileData, displayName: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                    className="w-full px-4 py-3 border border-line rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-ink mb-2">
                     <Mail size={18} />
-                    البريد الإلكتروني
+                    E-posta
                   </label>
                   <input
                     type="email"
                     value={profileData.email}
                     onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                    className="w-full px-4 py-3 border border-line rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-ink mb-2">
                     <PenTool size={18} />
-                    نبذة عنك
+                    Hakkınızda
                   </label>
                   <textarea
                     value={profileData.bio}
                     onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                     rows={4}
                     maxLength={500}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
-                    placeholder="اكتب نبذة مختصرة عنك... (حد أقصى 500 حرف)"
+                    className="w-full px-4 py-3 border border-line rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
+                    placeholder="Kendinizden kısaca bahsedin... (en fazla 500 karakter)"
                   />
                   <div className="flex items-center justify-between mt-2">
-                    <p className="text-sm text-gray-500">
-                      ستظهر هذه النبذة في صفحات مقالاتك
+                    <p className="text-sm text-ink-soft">
+                      Bu bilgi makale sayfalarınızda görünecek
                     </p>
-                    <span className="text-sm text-gray-400">
+                    <span className="text-sm text-ink-soft">
                       {profileData.bio?.length || 0} / 500
                     </span>
                   </div>
@@ -300,7 +300,7 @@ function ProfilePage() {
                   className="flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <Save size={20} />
-                  <span>حفظ التغييرات</span>
+                  <span>Değişiklikleri kaydet</span>
                 </button>
               </form>
           </div>

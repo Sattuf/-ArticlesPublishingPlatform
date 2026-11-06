@@ -56,12 +56,12 @@ function RichTextEditor({ content, onChange }) {
           const result = await dispatch(uploadImage(file))
           if (uploadImage.fulfilled.match(result)) {
             editor.chain().focus().setImage({ src: result.payload }).run()
-            toast.success('تم رفع الصورة بنجاح')
+            toast.success('Görsel yüklendi')
           } else {
-            toast.error('فشل رفع الصورة')
+            toast.error('Görsel yüklenemedi')
           }
         } catch (error) {
-          toast.error('فشل رفع الصورة')
+          toast.error('Görsel yüklenemedi')
         }
       }
     }
@@ -69,21 +69,21 @@ function RichTextEditor({ content, onChange }) {
   }
 
   const addLink = () => {
-    const url = prompt('أدخل رابط URL:')
+    const url = prompt('URL girin:')
     if (url) {
       editor.chain().focus().setLink({ href: url }).run()
     }
   }
 
   const addVideo = () => {
-    const url = prompt('أدخل رابط فيديو YouTube:')
+    const url = prompt('YouTube video bağlantısını girin:')
     if (!url) return
 
     const added = editor.chain().focus().setYoutubeVideo({ src: url.trim() }).run()
     if (added) {
-      toast.success('تم إضافة الفيديو بنجاح')
+      toast.success('Video eklendi')
     } else {
-      toast.error('الرابط ليس فيديو YouTube صالحًا')
+      toast.error('Bağlantı geçerli bir YouTube videosu değil')
     }
   }
 
@@ -92,112 +92,112 @@ function RichTextEditor({ content, onChange }) {
   }
 
   return (
-    <div className="border border-gray-300 rounded-lg overflow-hidden">
+    <div className="border border-line rounded-lg overflow-hidden">
       {/* Toolbar */}
-      <div className="bg-gray-100 border-b border-gray-300 p-2 flex flex-wrap gap-2">
+      <div className="bg-paper border-b border-line p-2 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('bold') ? 'bg-gray-300' : ''
           }`}
-          title="غامق"
+          title="Kalın"
         >
           <Bold className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('italic') ? 'bg-gray-300' : ''
           }`}
-          title="مائل"
+          title="İtalik"
         >
           <Italic className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('heading', { level: 1 }) ? 'bg-gray-300' : ''
           }`}
-          title="عنوان 1"
+          title="Başlık 1"
         >
           <Heading1 className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('heading', { level: 2 }) ? 'bg-gray-300' : ''
           }`}
-          title="عنوان 2"
+          title="Başlık 2"
         >
           <Heading2 className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('bulletList') ? 'bg-gray-300' : ''
           }`}
-          title="قائمة نقطية"
+          title="Madde işaretli liste"
         >
           <List className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('orderedList') ? 'bg-gray-300' : ''
           }`}
-          title="قائمة مرقمة"
+          title="Numaralı liste"
         >
           <ListOrdered className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('blockquote') ? 'bg-gray-300' : ''
           }`}
-          title="اقتباس"
+          title="Alıntı"
         >
           <Quote className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('codeBlock') ? 'bg-gray-300' : ''
           }`}
-          title="كود"
+          title="Kod"
         >
           <Code className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={handleImageUpload}
-          className="p-2 rounded hover:bg-gray-200"
-          title="إضافة صورة"
+          className="p-2 rounded hover:bg-paper"
+          title="Görsel ekle"
         >
           <ImageIcon className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={addLink}
-          className={`p-2 rounded hover:bg-gray-200 ${
+          className={`p-2 rounded hover:bg-paper ${
             editor.isActive('link') ? 'bg-gray-300' : ''
           }`}
-          title="إضافة رابط"
+          title="Bağlantı ekle"
         >
           <LinkIcon className="w-5 h-5" />
         </button>
         <button
           type="button"
           onClick={addVideo}
-          className="p-2 rounded hover:bg-gray-200 bg-red-50 hover:bg-red-100"
-          title="إضافة فيديو YouTube"
+          className="p-2 rounded hover:bg-paper bg-red-50 hover:bg-red-100"
+          title="YouTube videosu ekle"
         >
           <Video className="w-5 h-5 text-red-600" />
         </button>

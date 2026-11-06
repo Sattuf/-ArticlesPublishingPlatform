@@ -93,9 +93,9 @@ public class AdminAnalyticsService : IAdminAnalyticsService
             // Article Status Distribution
             stats.ArticleStatusDistribution = new List<CategoryDistributionDto>
             {
-                new() { Name = "منشور", Value = stats.PublishedArticles, Color = "#10B981", Percentage = (double)stats.PublishedArticles / stats.TotalArticles * 100 },
-                new() { Name = "قيد المراجعة", Value = stats.PendingReview, Color = "#F59E0B", Percentage = (double)stats.PendingReview / stats.TotalArticles * 100 },
-                new() { Name = "مسودة", Value = stats.DraftArticles, Color = "#6B7280", Percentage = (double)stats.DraftArticles / stats.TotalArticles * 100 }
+                new() { Name = "Yayımlandı", Value = stats.PublishedArticles, Color = "#10B981", Percentage = (double)stats.PublishedArticles / stats.TotalArticles * 100 },
+                new() { Name = "İncelemede", Value = stats.PendingReview, Color = "#F59E0B", Percentage = (double)stats.PendingReview / stats.TotalArticles * 100 },
+                new() { Name = "Taslak", Value = stats.DraftArticles, Color = "#6B7280", Percentage = (double)stats.DraftArticles / stats.TotalArticles * 100 }
             };
 
             // Top Lists
@@ -353,12 +353,12 @@ public class AdminAnalyticsService : IAdminAnalyticsService
             {
                 insights.Add(new InsightDto
                 {
-                    Title = "مقالات تحتاج مراجعة",
-                    Description = $"يوجد {pendingCount} مقال قيد المراجعة",
+                    Title = "İnceleme bekleyen makaleler",
+                    Description = $"{pendingCount} makale inceleme bekliyor",
                     Type = "warning",
-                    Category = "محتوى",
+                    Category = "İçerik",
                     Impact = 0.8,
-                    ActionItems = new List<string> { "راجع المقالات المعلقة", "تواصل مع الكتّاب" },
+                    ActionItems = new List<string> { "Bekleyen makaleleri inceleyin", "Yazarlarla iletişime geçin" },
                     GeneratedAt = DateTime.UtcNow,
                     Icon = "⚠️",
                     Color = "#F59E0B"
@@ -374,12 +374,12 @@ public class AdminAnalyticsService : IAdminAnalyticsService
             {
                 insights.Add(new InsightDto
                 {
-                    Title = "مستخدمون جدد اليوم",
-                    Description = $"انضم {newUsersToday} مستخدم جديد اليوم",
+                    Title = "Bugün yeni kullanıcılar",
+                    Description = $"Bugün {newUsersToday} yeni kullanıcı katıldı",
                     Type = "success",
-                    Category = "مستخدمين",
+                    Category = "Kullanıcılar",
                     Impact = 0.6,
-                    ActionItems = new List<string> { "رحب بالمستخدمين الجدد" },
+                    ActionItems = new List<string> { "Yeni kullanıcıları karşılayın" },
                     GeneratedAt = DateTime.UtcNow,
                     Icon = "🎉",
                     Color = "#10B981"
@@ -398,15 +398,15 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 {
                     insights.Add(new InsightDto
                     {
-                        Title = "تفاعل منخفض",
-                        Description = $"متوسط المشاهدات للمقالات الأخيرة: {avgViews:F0}",
+                        Title = "Düşük etkileşim",
+                        Description = $"Son makalelerin ortalama görüntülenmesi: {avgViews:F0}",
                         Type = "warning",
-                        Category = "أداء",
+                        Category = "Performans",
                         Impact = 0.7,
                         ActionItems = new List<string> 
                         { 
-                            "حسّن استراتيجية التسويق",
-                            "شارك المقالات على وسائل التواصل"
+                            "Pazarlama stratejinizi geliştirin",
+                            "Makaleleri sosyal medyada paylaşın"
                         },
                         GeneratedAt = DateTime.UtcNow,
                         Icon = "📉",

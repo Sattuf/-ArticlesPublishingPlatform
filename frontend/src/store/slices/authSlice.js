@@ -30,7 +30,7 @@ export const googleLogin = createAsyncThunk(
       const response = await api.post('/auth/google-login', { idToken })
       return response.data
     } catch (error) {
-      return rejectWithValue(error.message || 'فشل تسجيل الدخول عبر Google')
+      return rejectWithValue(error.message || 'Google ile giriş başarısız oldu')
     }
   }
 )
@@ -42,7 +42,7 @@ export const devLogin = createAsyncThunk(
       const response = await api.post('/dev-auth/login', { role })
       return response.data
     } catch (error) {
-      return rejectWithValue(error.message || 'فشل الدخول التجريبي')
+      return rejectWithValue(error.message || 'Deneme girişi başarısız')
     }
   }
 )

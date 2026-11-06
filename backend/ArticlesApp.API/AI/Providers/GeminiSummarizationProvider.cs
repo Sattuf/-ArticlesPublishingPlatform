@@ -72,7 +72,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
                 OriginalWordCount = CountWords(content),
                 SummaryWordCount = CountWords(summaryText),
                 CompressionRatio = SafeRatio(CountWords(summaryText), CountWords(content)),
-                SummaryType = maxSentences <= 2 ? "قصير" : (maxSentences <= 5 ? "متوسط" : "طويل"),
+                SummaryType = maxSentences <= 2 ? "kısa" : (maxSentences <= 5 ? "Orta" : "uzun"),
                 KeyPoints = await ExtractKeyPointsAsync(content, Math.Min(5, Math.Max(3, maxSentences)), cancellationToken)
             };
 
@@ -220,22 +220,22 @@ public class GeminiSummarizationProvider : ISummarizationProvider
     private static string BuildPrompt(int maxSentences)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("المهمة: لخّص النص التالي بالعربية الفصحى فقط.");
-        sb.AppendLine("القيود: لا تضف معلومات غير موجودة. لا تخلط اللغات. كن واضحًا ومباشرًا.");
-        sb.AppendLine($"الطول: نحو {maxSentences} جمل.");
-        sb.AppendLine("الإخراج: فقرة واحدة واضحة فقط بدون نقاط تعداد.");
-        sb.AppendLine("النص:");
+        sb.AppendLine("Görev: Aşağıdaki metni yalnızca Türkçe olarak özetle.");
+        sb.AppendLine("Kurallar: Metinde olmayan bilgi ekleme. Dilleri karıştırma. Açık ve doğrudan yaz.");
+        sb.AppendLine($"Uzunluk: yaklaşık {maxSentences} cümle.");
+        sb.AppendLine("Çıktı: madde işareti olmadan tek ve açık bir paragraf.");
+        sb.AppendLine("Metin:");
         return sb.ToString();
     }
 
     private static string BuildKeyPointsPrompt(int maxPoints)
     {
-        return $"استخرج {maxPoints} نقاط رئيسية موجزة من النص التالي بالعربية الفصحى فقط. لا تضف معلومات خارج النص. أعد النتيجة كبنود تبدأ بالرمز • بدون أي نص إضافي.";
+        return $"Aşağıdaki metinden yalnızca Türkçe olarak {maxPoints} kısa ana nokta çıkar. Metin dışından bilgi ekleme. Sonucu • ile başlayan maddeler halinde, başka metin eklemeden ver.";
     }
 
     private static string BuildShortPrompt(int maxWords)
     {
-        return $"لخّص النص التالي في ما لا يزيد عن {maxWords} كلمة بالعربية الفصحى فقط، وبدون معلومات خارج النص.";
+        return $"Aşağıdaki metni yalnızca Türkçe olarak en fazla {maxWords} kelimeyle, metin dışından bilgi eklemeden özetle.";
     }
 
     private static int CountWords(string text)

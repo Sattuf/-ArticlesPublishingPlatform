@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 /**
  * شريط بحث ذكي مع اقتراحات تلقائية
  */
-const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالات..." }) => {
+const SmartSearchBar = ({ onSearch, placeholder = "Makalelerde ara..." }) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -36,7 +36,7 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
         setSuggestions(articleSuggestions);
         setShowSuggestions(true);
       } catch (error) {
-        console.error('خطأ في جلب الاقتراحات:', error);
+        console.error('Öneriler alınamadı:', error);
         setSuggestions([]);
       } finally {
         setIsLoading(false);
@@ -125,14 +125,14 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
   };
 
   return (
-    <div ref={searchRef} className="relative w-full max-w-2xl">
+    <div ref={searchRef} className="relative w-full max-w-xl">
       {/* حقل البحث */}
       <div className="relative">
-        <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+        <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
           {isLoading ? (
-            <Loader className="w-5 h-5 text-gray-400 animate-spin" />
+            <Loader className="w-5 h-5 text-ink-soft animate-spin" />
           ) : (
-            <Search className="w-5 h-5 text-gray-400" />
+            <Search className="w-5 h-5 text-ink-soft" />
           )}
         </div>
 
@@ -143,13 +143,13 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
           onKeyDown={handleKeyDown}
           onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
           placeholder={placeholder}
-          className="w-full pr-12 pl-12 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-right"
+          className="w-full pl-11 pr-11 py-2 bg-paper text-ink border border-line rounded-full focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-left"
         />
 
         {query && (
           <button
             onClick={clearSearch}
-            className="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 hover:text-gray-600"
+            className="absolute inset-y-0 right-0 flex items-center pr-4 text-ink-soft hover:text-ink-soft"
           >
             <X className="w-5 h-5" />
           </button>
@@ -158,19 +158,19 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
 
       {/* قائمة الاقتراحات */}
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-80 overflow-y-auto">
+        <div className="absolute z-50 w-full mt-2 bg-surface border border-line rounded-xl shadow-lg max-h-80 overflow-y-auto">
           <div className="py-2">
             {suggestions.map((suggestion, index) => (
               <button
                 key={suggestion.id}
                 onClick={() => handleSuggestionClick(suggestion)}
-                className={`w-full px-4 py-3 text-right hover:bg-primary-50 transition-colors border-b border-gray-100 last:border-b-0 ${
-                  index === selectedIndex ? 'bg-primary-50 border-primary-200' : ''
+                className={`w-full px-4 py-3 text-left hover:bg-paper transition-colors border-b border-line last:border-b-0 ${
+                  index === selectedIndex ? 'bg-paper border-primary-200' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <span className="text-gray-800 font-medium flex-1 text-right line-clamp-2">
+                  <Search className="w-4 h-4 text-ink-soft flex-shrink-0" />
+                  <span className="text-ink font-medium flex-1 text-left line-clamp-2">
                     {suggestion.title}
                   </span>
                 </div>
@@ -179,12 +179,12 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
           </div>
 
           {/* زر عرض جميع النتائج */}
-          <div className="border-t border-gray-200">
+          <div className="border-t border-line">
             <button
               onClick={() => handleSearch()}
-              className="w-full px-4 py-3 text-center text-primary-600 hover:bg-primary-50 transition-colors font-medium text-sm"
+              className="w-full px-4 py-3 text-center text-primary-600 hover:bg-paper transition-colors font-medium text-sm"
             >
-              عرض جميع النتائج ({query})
+              Tüm sonuçları göster ({query})
             </button>
           </div>
         </div>
@@ -192,8 +192,8 @@ const SmartSearchBar = ({ onSearch, placeholder = "ابحث في المقالا�
 
       {/* رسالة عدم وجود نتائج */}
       {showSuggestions && query.length >= 2 && suggestions.length === 0 && !isLoading && (
-        <div className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg p-4">
-          <p className="text-gray-500 text-center">لا توجد اقتراحات</p>
+        <div className="absolute z-50 w-full mt-2 bg-surface border border-line rounded-xl shadow-lg p-4">
+          <p className="text-ink-soft text-center">Öneri yok</p>
         </div>
       )}
     </div>

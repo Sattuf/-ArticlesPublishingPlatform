@@ -50,7 +50,7 @@ public class SeriesController : ControllerBase
         var series = await SeriesWithItems().FirstOrDefaultAsync(s => s.Id == id);
 
         if (series == null)
-            return NotFound(new { message = "السلسلة غير موجودة" });
+            return NotFound(new { message = "Seri bulunamadı" });
 
         return ToResponse(series);
     }
@@ -99,7 +99,7 @@ public class SeriesController : ControllerBase
     {
         var series = await _context.ArticleSeries.FindAsync(id);
         if (series == null)
-            return NotFound(new { message = "السلسلة غير موجودة" });
+            return NotFound(new { message = "Seri bulunamadı" });
 
         if (series.AuthorId != ViewerId && !IsAdmin)
             return Forbid();
@@ -120,7 +120,7 @@ public class SeriesController : ControllerBase
     {
         var series = await _context.ArticleSeries.FindAsync(id);
         if (series == null)
-            return NotFound(new { message = "السلسلة غير موجودة" });
+            return NotFound(new { message = "Seri bulunamadı" });
 
         if (series.AuthorId != ViewerId && !IsAdmin)
             return Forbid();

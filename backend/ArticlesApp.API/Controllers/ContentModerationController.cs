@@ -32,7 +32,7 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var result = await _moderationService.ModerateArticleAsync(request.Content);
             return Ok(result);
@@ -40,7 +40,7 @@ public class ContentModerationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في مراقبة المقال");
-            return StatusCode(500, "حدث خطأ أثناء مراقبة المحتوى");
+            return StatusCode(500, "İçerik denetimi sırasında hata oluştu");
         }
     }
 
@@ -54,7 +54,7 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("التعليق فارغ");
+                return BadRequest("Yorum boş");
 
             var result = await _moderationService.ModerateCommentAsync(request.Content);
             return Ok(result);
@@ -62,7 +62,7 @@ public class ContentModerationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في مراقبة التعليق");
-            return StatusCode(500, "حدث خطأ أثناء مراقبة التعليق");
+            return StatusCode(500, "Yorum denetimi sırasında hata oluştu");
         }
     }
 
@@ -76,7 +76,7 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var isSafe = await _moderationService.IsContentSafeAsync(request.Content);
             return Ok(new { isSafe });
@@ -84,7 +84,7 @@ public class ContentModerationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في فحص أمان المحتوى");
-            return StatusCode(500, "حدث خطأ أثناء الفحص");
+            return StatusCode(500, "Kontrol sırasında hata oluştu");
         }
     }
 
@@ -98,7 +98,7 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var quality = await _moderationService.AssessContentQualityAsync(request.Content);
             return Ok(quality);
@@ -106,7 +106,7 @@ public class ContentModerationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في تقييم جودة المحتوى");
-            return StatusCode(500, "حدث خطأ أثناء التقييم");
+            return StatusCode(500, "Değerlendirme sırasında hata oluştu");
         }
     }
 
@@ -120,7 +120,7 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest("İçerik boş");
 
             var badWords = await _moderationService.DetectBadWordsAsync(request.Content);
             return Ok(badWords);
@@ -128,7 +128,7 @@ public class ContentModerationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "خطأ في كشف الكلمات المحظورة");
-            return StatusCode(500, "حدث خطأ أثناء الكشف");
+            return StatusCode(500, "Tespit sırasında hata oluştu");
         }
     }
 }

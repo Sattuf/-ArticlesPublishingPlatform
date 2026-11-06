@@ -18,18 +18,18 @@ function MyArticlesPage() {
   }, [dispatch, user])
 
   const handleDelete = async (id) => {
-    if (window.confirm('هل أنت متأكد من حذف هذا المقال؟')) {
+    if (window.confirm('Bu makaleyi silmek istediğinizden emin misiniz?')) {
       const result = await dispatch(deleteArticle(id))
       if (deleteArticle.fulfilled.match(result)) {
-        toast.success('تم حذف المقال')
+        toast.success('Makale silindi')
       }
     }
   }
 
   const getStatusBadge = (status) => {
     return {
-      text: ArticleStatusLabels[status] || 'غير معروف',
-      class: ArticleStatusColors[status] || 'bg-gray-100 text-gray-700',
+      text: ArticleStatusLabels[status] || 'Bilinmiyor',
+      class: ArticleStatusColors[status] || 'bg-paper text-ink',
     }
   }
 
@@ -37,7 +37,7 @@ function MyArticlesPage() {
     return (
       <div className="text-center py-12">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
-        <p className="mt-4 text-gray-600">جاري التحميل...</p>
+        <p className="mt-4 text-ink-soft">Yükleniyor...</p>
       </div>
     )
   }
@@ -45,43 +45,43 @@ function MyArticlesPage() {
   return (
     <div>
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">مقالاتي</h1>
+        <h1 className="text-3xl font-bold text-ink">Makalelerim</h1>
         <Link
           to="/dashboard/editor"
           className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 flex items-center gap-2"
         >
           <span>+</span>
-          مقال جديد
+          Yeni makale
         </Link>
       </div>
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b">
+          <thead className="bg-paper border-b">
             <tr>
-              <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">العنوان</th>
-              <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">الحالة</th>
-              <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">المشاهدات</th>
-              <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">التاريخ</th>
-              <th className="px-6 py-3 text-right text-sm font-medium text-gray-700">إجراءات</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-ink">Başlık</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-ink">Durum</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-ink">Görüntülenme</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-ink">Tarih</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-ink">İşlemler</th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {articles.map((article) => {
               const badge = getStatusBadge(article.status)
               return (
-                <tr key={article.id} className="hover:bg-gray-50">
+                <tr key={article.id} className="hover:bg-paper">
                   <td className="px-6 py-4">
-                    <div className="font-medium text-gray-800">{article.title}</div>
+                    <div className="font-medium text-ink">{article.title}</div>
                   </td>
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded-full text-xs ${badge.class}`}>
                       {badge.text}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-gray-600">{article.viewCount}</td>
-                  <td className="px-6 py-4 text-gray-600">
-                    {new Date(article.createdAt).toLocaleDateString('ar-EG')}
+                  <td className="px-6 py-4 text-ink-soft">{article.viewCount}</td>
+                  <td className="px-6 py-4 text-ink-soft">
+                    {new Date(article.createdAt).toLocaleDateString('tr-TR')}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
@@ -89,7 +89,7 @@ function MyArticlesPage() {
                         <Link
                           to={`/article/${article.slug}`}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded"
-                          title="عرض"
+                          title="Görüntüle"
                         >
                           <Eye className="w-4 h-4" />
                         </Link>
@@ -97,14 +97,14 @@ function MyArticlesPage() {
                       <Link
                         to={`/dashboard/editor/${article.id}`}
                         className="p-2 text-green-600 hover:bg-green-50 rounded"
-                        title="تعديل"
+                        title="Düzenle"
                       >
                         <Edit className="w-4 h-4" />
                       </Link>
                       <button
                         onClick={() => handleDelete(article.id)}
                         className="p-2 text-red-600 hover:bg-red-50 rounded"
-                        title="حذف"
+                        title="Sil"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -117,7 +117,7 @@ function MyArticlesPage() {
         </table>
 
         {articles.length === 0 && (
-          <div className="text-center py-12 text-gray-500">لا توجد مقالات</div>
+          <div className="text-center py-12 text-ink-soft">Makale yok</div>
         )}
       </div>
     </div>

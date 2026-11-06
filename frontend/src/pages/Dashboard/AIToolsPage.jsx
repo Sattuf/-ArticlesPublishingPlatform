@@ -13,7 +13,7 @@ function AIToolsPage() {
     dispatch(updateDraft({ title, content, tags }));
 
     // Navigate to editor
-    toast.success('تم نقل المحتوى إلى المحرر. يمكنك الآن تعديله ونشره!');
+    toast.success('İçerik düzenleyiciye aktarıldı. Artık düzenleyip yayımlayabilirsiniz!');
     setTimeout(() => {
       navigate('/dashboard/editor');
     }, 1000);
@@ -22,53 +22,53 @@ function AIToolsPage() {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">
-          🤖 أدوات الذكاء الاصطناعي المتقدمة
+        <h1 className="text-3xl font-bold text-ink mb-2">
+          🤖 Gelişmiş yapay zekâ araçları
         </h1>
-        <p className="text-gray-600">
-          استخدم قوة الذكاء الاصطناعي لتلخيص المقالات المنشورة أو إنشاء مقالات جديدة بسهولة
+        <p className="text-ink-soft">
+          Yapay zekâ ile yayımlanmış makaleleri özetleyin veya kolayca yeni makaleler oluşturun
         </p>
       </div>
 
       <ArticleAITools onContentGenerated={handleContentGenerated} />
 
-      <div className="mt-8 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-6">
-        <h3 className="text-lg font-bold text-gray-800 mb-3">💡 نصائح للاستخدام الأمثل:</h3>
-        <ul className="space-y-2 text-gray-700">
+      <div className="mt-8 bg-paper rounded-xl p-6">
+        <h3 className="text-lg font-bold text-ink mb-3">💡 En iyi kullanım için ipuçları:</h3>
+        <ul className="space-y-2 text-ink">
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">•</span>
-            <span><strong>تلخيص المقالات:</strong> الصق رابط أي مقال منشور للحصول على ملخص ذكي مع النقاط الرئيسية</span>
+            <span><strong>Makale özetleme:</strong> Ana noktalarla akıllı özet için yayımlanmış bir makalenin bağlantısını yapıştırın</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">•</span>
-            <span><strong>إنشاء مقالات:</strong> أدخل موضوع المقال وكلمات مفتاحية للحصول على مقال متكامل بهيكل احترافي</span>
+            <span><strong>Makale oluşturma:</strong> Profesyonel yapıda eksiksiz bir makale için konu ve anahtar kelimeler girin</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">•</span>
-            <span><strong>التعديل:</strong> المحتوى المُنشأ هو نقطة بداية - يمكنك تعديله وتخصيصه حسب احتياجاتك</span>
+            <span><strong>Düzenleme:</strong> Oluşturulan içerik bir başlangıç noktasıdır, ihtiyacınıza göre düzenleyebilirsiniz</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">•</span>
-            <span><strong>العناوين:</strong> اختر من بين 5 عناوين مقترحة أو استخدمها كمصدر إلهام</span>
+            <span><strong>Başlıklar:</strong> 5 önerilen başlıktan birini seçin veya ilham kaynağı olarak kullanın</span>
           </li>
         </ul>
       </div>
 
       <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg p-6 shadow-md border-t-4 border-purple-500">
+        <div className="bg-surface rounded-lg p-6 shadow-md border-t-4 border-purple-500">
           <div className="text-3xl mb-2">📝</div>
-          <h4 className="font-bold text-gray-800 mb-1">تلخيص ذكي</h4>
-          <p className="text-sm text-gray-600">خوارزمية TextRank المتقدمة لتلخيص دقيق</p>
+          <h4 className="font-bold text-ink mb-1">Akıllı özet</h4>
+          <p className="text-sm text-ink-soft">Doğru özetler için gelişmiş TextRank algoritması</p>
         </div>
-        <div className="bg-white rounded-lg p-6 shadow-md border-t-4 border-blue-500">
+        <div className="bg-surface rounded-lg p-6 shadow-md border-t-4 border-blue-500">
           <div className="text-3xl mb-2">✨</div>
-          <h4 className="font-bold text-gray-800 mb-1">إنشاء محتوى</h4>
-          <p className="text-sm text-gray-600">مقالات متكاملة بهيكل احترافي</p>
+          <h4 className="font-bold text-ink mb-1">İçerik oluşturma</h4>
+          <p className="text-sm text-ink-soft">Profesyonel yapıda eksiksiz makaleler</p>
         </div>
-        <div className="bg-white rounded-lg p-6 shadow-md border-t-4 border-green-500">
+        <div className="bg-surface rounded-lg p-6 shadow-md border-t-4 border-green-500">
           <div className="text-3xl mb-2">🎯</div>
-          <h4 className="font-bold text-gray-800 mb-1">عناوين جذابة</h4>
-          <p className="text-sm text-gray-600">5 عناوين مقترحة لكل مقال</p>
+          <h4 className="font-bold text-ink mb-1">Çekici başlıklar</h4>
+          <p className="text-sm text-ink-soft">Her makale için 5 başlık önerisi</p>
         </div>
       </div>
     </div>

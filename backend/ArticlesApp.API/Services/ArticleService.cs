@@ -14,6 +14,12 @@ public class ArticleService : IArticleService
 {
     private const int MaxSeriesOrder = 10;
 
+    private static readonly (char Turkish, char Ascii)[] TurkishLetters =
+    {
+        ('ı', 'i'), ('İ', 'i'), ('ş', 's'), ('Ş', 's'), ('ğ', 'g'), ('Ğ', 'g'),
+        ('ü', 'u'), ('Ü', 'u'), ('ö', 'o'), ('Ö', 'o'), ('ç', 'c'), ('Ç', 'c')
+    };
+
     private readonly ApplicationDbContext _context;
     private readonly IHtmlSanitizer _sanitizer;
 
@@ -363,7 +369,7 @@ public class ArticleService : IArticleService
     {
         if (categoryId.HasValue && !await _context.Categories.AnyAsync(c => c.Id == categoryId.Value))
         {
-            return "التصنيف غير موجود";
+            return "Kategori bulunamadı";
         }
 
         return null;
@@ -380,12 +386,12 @@ public class ArticleService : IArticleService
         var series = await _context.ArticleSeries.FindAsync(seriesId.Value);
         if (series == null)
         {
-            return ("السلسلة غير موجودة", null);
+            return ("Seri bulunamadı", null);
         }
 
         if (series.AuthorId != userId && !isAdmin)
         {
-            return ("لا يمكنك الإضافة إلى سلسلة لا تملكها", null);
+            return ("Size ait olmayan bir seriye ekleme yapamazsınız", null);
         }
 
         var items = await _context.ArticleSeriesItems
@@ -400,12 +406,12 @@ public class ArticleService : IArticleService
 
         if (order < 1 || order > MaxSeriesOrder)
         {
-            return ($"ترتيب المقال يجب أن يكون بين 1 و{MaxSeriesOrder}", null);
+            return ($"Makale sırası 1 ile {MaxSeriesOrder} arasında olmalıdır", null);
         }
 
         if (otherOrders.Contains(order))
         {
-            return ("يوجد مقال آخر بهذا الترتيب في السلسلة", null);
+            return ("Seride bu sırada başka bir makale var", null);
         }
 
         return (null, order);
@@ -429,6 +435,14 @@ public class ArticleService : IArticleService
         }
     }
 
+    private static int EstimateReadingMinutes(string html)
+    {
+        const int wordsPerMinute = 180;
+        var text = Regex.Replace(html, "<[^>]+>", " ");
+        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        return Math.Max(1, (int)Math.Ceiling(words / (double)wordsPerMinute));
+    }
+
     private static string Truncate(string value, int maxLength)
     {
         return value.Length > maxLength ? value[..maxLength].TrimEnd('-') : value;
@@ -436,9 +450,15 @@ public class ArticleService : IArticleService
 
     private static string GenerateSlug(string text)
     {
-        var slug = text.ToLowerInvariant();
-        // Support Arabic characters (\u0600-\u06FF) along with Latin letters
-        slug = Regex.Replace(slug, @"[^a-z0-9\u0600-\u06FF\s-]", "");
+        // Turkish letters have no case-insensitive ASCII form, so they are mapped before lower-casing.
+        var slug = text;
+        foreach (var (turkish, ascii) in TurkishLetters)
+        {
+            slug = slug.Replace(turkish, ascii);
+        }
+
+        slug = slug.ToLowerInvariant();
+        slug = Regex.Replace(slug, @"[^a-z0-9\s-]", "");
         slug = Regex.Replace(slug, @"\s+", "-");
         slug = Regex.Replace(slug, @"-+", "-");
         return slug.Trim('-');
@@ -468,11 +488,12 @@ public class ArticleService : IArticleService
 	            CreatedAt = article.CreatedAt,
 	            UpdatedAt = article.UpdatedAt,
 	            ViewCount = article.ViewCount,
+            ReadingMinutes = EstimateReadingMinutes(article.Content),
 	            VersionNumber = article.VersionNumber,
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
-                DisplayName = article.Author.DisplayName ?? "كاتب",
+                DisplayName = article.Author.DisplayName ?? "Yazar",
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
                 Bio = article.Author.Bio,
                 PromotedToAuthorAt = article.Author.PromotedToAuthorAt
@@ -539,10 +560,11 @@ public class ArticleService : IArticleService
 	            PublishedAt = article.PublishedAt,
 	            CreatedAt = article.CreatedAt,
 	            ViewCount = article.ViewCount,
+            ReadingMinutes = EstimateReadingMinutes(article.Content),
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
-                DisplayName = article.Author.DisplayName ?? "كاتب",
+                DisplayName = article.Author.DisplayName ?? "Yazar",
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
                 Bio = article.Author.Bio,
                 PromotedToAuthorAt = article.Author.PromotedToAuthorAt

@@ -21,7 +21,7 @@ public class CommentService : ICommentService
         var content = request.Content.Trim();
         if (content.Length == 0)
         {
-            return (false, "التعليق فارغ", null);
+            return (false, "Yorum boş", null);
         }
 
         if (request.ParentId.HasValue)
@@ -115,7 +115,7 @@ public class CommentService : ICommentService
             User = new CommentUserInfo
             {
                 Id = comment.User.Id,
-                DisplayName = comment.User.DisplayName ?? "مستخدم"
+                DisplayName = comment.User.DisplayName ?? "Kullanıcı"
             },
             Replies = comment.Replies
                 .Where(r => !r.IsHidden)

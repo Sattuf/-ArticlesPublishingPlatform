@@ -22,7 +22,7 @@ const ArticleAITools = ({ onContentGenerated }) => {
   // Summarize published article
   const handleSummarizeArticle = async () => {
     if (!articleUrl.trim()) {
-      toast.error('الرجاء إدخال رابط المقال');
+      toast.error('Lütfen makale bağlantısını girin');
       return;
     }
 
@@ -39,7 +39,7 @@ const ArticleAITools = ({ onContentGenerated }) => {
       const article = await response.json();
 
       if (!article || !article.content) {
-        toast.error('لم يتم العثور على المقال');
+        toast.error('Makale bulunamadı');
         return;
       }
 
@@ -56,10 +56,10 @@ const ArticleAITools = ({ onContentGenerated }) => {
         originalAuthor: article.authorName
       });
 
-      toast.success('تم تلخيص المقال بنجاح!');
+      toast.success('Makale özetlendi!');
     } catch (error) {
       console.error('Error summarizing article:', error);
-      toast.error('حدث خطأ أثناء تلخيص المقال');
+      toast.error('Makale özetlenirken hata oluştu');
     } finally {
       setLoading(false);
     }
@@ -68,7 +68,7 @@ const ArticleAITools = ({ onContentGenerated }) => {
   // Generate new article
   const handleGenerateArticle = async () => {
     if (!topic.trim()) {
-      toast.error('الرجاء إدخال موضوع المقال');
+      toast.error('Lütfen makale konusunu girin');
       return;
     }
 
@@ -80,7 +80,7 @@ const ArticleAITools = ({ onContentGenerated }) => {
       const keywordsList = keywords.split(',').map(k => k.trim()).filter(Boolean);
 
       // Generate title suggestions
-      const titlePrompt = `مقال عن ${topic}${keywordsList.length > 0 ? ` يتضمن: ${keywordsList.join(', ')}` : ''}`;
+      const titlePrompt = `${topic} hakkında makale${keywordsList.length > 0 ? `: ${keywordsList.join(', ')}` : ''}`;
       const titles = await aiService.generateTitles(titlePrompt, 5);
 
       // Generate article outline (using AI to create structured content)
@@ -116,10 +116,10 @@ ${conclusion}
         wordCount: fullContent.split(/\s+/).length
       });
 
-      toast.success('تم إنشاء المقال بنجاح!');
+      toast.success('Makale oluşturuldu!');
     } catch (error) {
       console.error('Error generating article:', error);
-      toast.error('حدث خطأ أثناء إنشاء المقال');
+      toast.error('Makale oluşturulurken hata oluştu');
     } finally {
       setLoading(false);
     }
@@ -128,61 +128,61 @@ ${conclusion}
   // Helper functions for content generation
   const generateArticleOutline = (topic) => {
     return [
-      'المقدمة',
-      `ما هو ${topic}؟`,
-      'الأهمية والفوائد',
-      'التطبيقات العملية',
-      'التحديات والحلول',
-      'الخلاصة'
+      'Giriş',
+      `${topic} nedir?`,
+      'Önemi ve faydaları',
+      'Pratik uygulamalar',
+      'Zorluklar ve çözümler',
+      'Sonuç'
     ];
   };
 
   const generateIntroduction = (topic, keywords) => {
-    const keywordText = keywords.length > 0 ? ` ويتناول جوانب مثل ${keywords.slice(0, 3).join('، ')}` : '';
-    return `<h2>المقدمة</h2>
-<p>يُعد ${topic} من المواضيع المهمة التي تستحق الاهتمام والدراسة${keywordText}. في هذا المقال، سنستكشف مختلف جوانب هذا الموضوع ونقدم رؤية شاملة تساعدك على فهمه بشكل أفضل.</p>`;
+    const keywordText = keywords.length > 0 ? ` ve ${keywords.slice(0, 3).join(', ')} gibi yönleri kapsar` : '';
+    return `<h2>Giriş</h2>
+<p>${topic}, ilgi ve incelemeyi hak eden önemli konulardan biridir${keywordText}. Bu yazıda konunun farklı yönlerini ele alıyor ve daha iyi anlamanıza yardımcı olacak kapsamlı bir bakış sunuyoruz.</p>`;
   };
 
   const generateMainContent = (topic) => {
-    return `<h2>ما هو ${topic}؟</h2>
-<p>${topic} هو مفهوم يشير إلى [وصف عام للموضوع]. يتميز بعدة خصائص أساسية تجعله موضوعاً جديراً بالاهتمام.</p>
+    return `<h2>${topic} nedir?</h2>
+<p>${topic}, [konunun genel tanımı] anlamına gelen bir kavramdır. Onu ilgiye değer kılan birkaç temel özelliğe sahiptir.</p>
 
-<h2>الأهمية والفوائد</h2>
-<p>تكمن أهمية ${topic} في عدة جوانب:</p>
+<h2>Önemi ve faydaları</h2>
+<p>${topic} konusunun önemi birkaç noktada öne çıkar:</p>
 <ul>
-  <li><strong>الفائدة الأولى:</strong> [اشرح الفائدة الأولى]</li>
-  <li><strong>الفائدة الثانية:</strong> [اشرح الفائدة الثانية]</li>
-  <li><strong>الفائدة الثالثة:</strong> [اشرح الفائدة الثالثة]</li>
+  <li><strong>Birinci fayda:</strong> [birinci faydayı açıklayın]</li>
+  <li><strong>İkinci fayda:</strong> [ikinci faydayı açıklayın]</li>
+  <li><strong>Üçüncü fayda:</strong> [üçüncü faydayı açıklayın]</li>
 </ul>
 
-<h2>التطبيقات العملية</h2>
-<p>يمكن تطبيق ${topic} في مجالات متعددة، منها:</p>
+<h2>Pratik uygulamalar</h2>
+<p>${topic} birçok alanda uygulanabilir:</p>
 <ol>
-  <li><strong>المجال الأول:</strong> [وصف التطبيق]</li>
-  <li><strong>المجال الثاني:</strong> [وصف التطبيق]</li>
-  <li><strong>المجال الثالث:</strong> [وصف التطبيق]</li>
+  <li><strong>Birinci alan:</strong> [uygulamayı açıklayın]</li>
+  <li><strong>İkinci alan:</strong> [uygulamayı açıklayın]</li>
+  <li><strong>Üçüncü alan:</strong> [uygulamayı açıklayın]</li>
 </ol>
 
-<h2>التحديات والحلول</h2>
-<p>على الرغم من الفوائد العديدة، هناك بعض التحديات التي قد تواجهنا:</p>
+<h2>Zorluklar ve çözümler</h2>
+<p>Birçok faydasına rağmen karşılaşılabilecek bazı zorluklar vardır:</p>
 <ul>
-  <li><strong>التحدي الأول:</strong> [وصف التحدي والحل المقترح]</li>
-  <li><strong>التحدي الثاني:</strong> [وصف التحدي والحل المقترح]</li>
+  <li><strong>Birinci zorluk:</strong> [zorluğu ve önerilen çözümü açıklayın]</li>
+  <li><strong>İkinci zorluk:</strong> [zorluğu ve önerilen çözümü açıklayın]</li>
 </ul>`;
   };
 
   const generateConclusion = (topic) => {
-    return `<h2>الخلاصة</h2>
-<p>في الختام، يمثل ${topic} موضوعاً مهماً يستحق المزيد من الاهتمام والبحث. من خلال فهم جوانبه المختلفة وتطبيقاته العملية، يمكننا الاستفادة منه بشكل أفضل في حياتنا اليومية.</p>
-<p>نأمل أن يكون هذا المقال قد قدم لك رؤية واضحة وشاملة عن ${topic}. لا تتردد في مشاركة أفكارك وتجاربك في التعليقات!</p>`;
+    return `<h2>Sonuç</h2>
+<p>Sonuç olarak ${topic}, daha fazla ilgi ve araştırmayı hak eden önemli bir konudur. Farklı yönlerini ve pratik uygulamalarını anlayarak günlük hayatımızda ondan daha iyi yararlanabiliriz.</p>
+<p>Bu yazının size ${topic} hakkında açık ve kapsamlı bir bakış sunduğunu umuyoruz. Düşüncelerinizi ve deneyimlerinizi yorumlarda paylaşabilirsiniz!</p>`;
   };
 
   const handleCopySummary = () => {
     if (summary) {
-      const text = `${summary.summary}\n\nالنقاط الرئيسية:\n${summary.keyPoints.map((p, i) => `${i + 1}. ${p}`).join('\n')}`;
+      const text = `${summary.summary}\n\nAna noktalar:\n${summary.keyPoints.map((p, i) => `${i + 1}. ${p}`).join('\n')}`;
       navigator.clipboard.writeText(text);
       setCopied(true);
-      toast.success('تم نسخ الملخص');
+      toast.success('Özet kopyalandı');
       setTimeout(() => setCopied(false), 2000);
     }
   };
@@ -191,7 +191,7 @@ ${conclusion}
     if (generatedContent) {
       navigator.clipboard.writeText(generatedContent.content);
       setContentCopied(true);
-      toast.success('تم نسخ المحتوى');
+      toast.success('İçerik kopyalandı');
       setTimeout(() => setContentCopied(false), 2000);
     }
   };
@@ -203,15 +203,15 @@ ${conclusion}
         content: generatedContent.content,
         tags: generatedContent.tags
       });
-      toast.success('تم نقل المحتوى إلى المحرر');
+      toast.success('İçerik düzenleyiciye aktarıldı');
     }
   };
 
   return (
     <div className="article-ai-tools">
       <div className="tools-header">
-        <h2>🤖 أدوات الذكاء الاصطناعي المتقدمة</h2>
-        <p>تلخيص المقالات المنشورة وإنشاء مقالات جديدة</p>
+        <h2>🤖 Gelişmiş yapay zekâ araçları</h2>
+        <p>Yayımlanmış makaleleri özetleyin, yeni makaleler oluşturun</p>
       </div>
 
       <div className="tools-tabs">
@@ -220,21 +220,21 @@ ${conclusion}
           onClick={() => setActiveTab('summarize')}
         >
           <FileText size={20} />
-          تلخيص مقال منشور
+          Yayımlanmış makaleyi özetle
         </button>
         <button
           className={`tab ${activeTab === 'generate' ? 'active' : ''}`}
           onClick={() => setActiveTab('generate')}
         >
           <Sparkles size={20} />
-          إنشاء مقال جديد
+          Yeni makale oluştur
         </button>
       </div>
 
       {activeTab === 'summarize' && (
         <div className="tab-content">
           <div className="input-section">
-            <label>رابط المقال المنشور</label>
+            <label>Yayımlanmış makalenin bağlantısı</label>
             <div className="input-with-button">
               <input
                 type="text"
@@ -251,34 +251,34 @@ ${conclusion}
                 {loading ? (
                   <>
                     <Loader className="spin" size={18} />
-                    جاري التلخيص...
+                    Özetleniyor...
                   </>
                 ) : (
                   <>
                     <Sparkles size={18} />
-                    تلخيص
+                    Özetle
                   </>
                 )}
               </button>
             </div>
             <p className="hint">
-              💡 الصق رابط أي مقال منشور على المنصة للحصول على ملخص ذكي
+              💡 Akıllı özet için platformdaki bir makalenin bağlantısını yapıştırın
             </p>
           </div>
 
           {summary && (
             <div className="result-section">
               <div className="result-header">
-                <h3>📝 ملخص المقال</h3>
+                <h3>📝 Makale özeti</h3>
                 <button onClick={handleCopySummary} className="copy-btn">
                   {copied ? <Check size={16} /> : <Copy size={16} />}
-                  {copied ? 'تم النسخ' : 'نسخ'}
+                  {copied ? 'Kopyalandı' : 'Kopyala'}
                 </button>
               </div>
 
               <div className="original-info">
-                <p><strong>العنوان الأصلي:</strong> {summary.originalTitle}</p>
-                <p><strong>الكاتب:</strong> {summary.originalAuthor}</p>
+                <p><strong>Özgün başlık:</strong> {summary.originalTitle}</p>
+                <p><strong>Yazar:</strong> {summary.originalAuthor}</p>
               </div>
 
               <div className="summary-box">
@@ -287,22 +287,22 @@ ${conclusion}
 
               <div className="stats-row">
                 <div className="stat">
-                  <span className="label">الكلمات الأصلية</span>
+                  <span className="label">Özgün kelime</span>
                   <span className="value">{summary.originalWordCount}</span>
                 </div>
                 <div className="stat">
-                  <span className="label">كلمات الملخص</span>
+                  <span className="label">Özet kelimesi</span>
                   <span className="value">{summary.summaryWordCount}</span>
                 </div>
                 <div className="stat">
-                  <span className="label">نسبة الضغط</span>
+                  <span className="label">Sıkıştırma oranı</span>
                   <span className="value">{(summary.compressionRatio * 100).toFixed(0)}%</span>
                 </div>
               </div>
 
               {summary.keyPoints && summary.keyPoints.length > 0 && (
                 <div className="key-points">
-                  <h4>🔑 النقاط الرئيسية:</h4>
+                  <h4>🔑 Ana noktalar:</h4>
                   <ul>
                     {summary.keyPoints.map((point, index) => (
                       <li key={index}>{point}</li>
@@ -318,21 +318,21 @@ ${conclusion}
       {activeTab === 'generate' && (
         <div className="tab-content">
           <div className="input-section">
-            <label>موضوع المقال *</label>
+            <label>Makale konusu *</label>
             <input
               type="text"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="مثال: الذكاء الاصطناعي في التعليم"
+              placeholder="Örnek: Eğitimde yapay zekâ"
               disabled={loading}
             />
 
-            <label>كلمات مفتاحية (اختياري)</label>
+            <label>Anahtar kelimeler (isteğe bağlı)</label>
             <input
               type="text"
               value={keywords}
               onChange={(e) => setKeywords(e.target.value)}
-              placeholder="مثال: تعلم آلي, تقنية, مستقبل (مفصولة بفاصلة)"
+              placeholder="Örnek: makine öğrenmesi, teknoloji, gelecek (virgülle ayırın)"
               disabled={loading}
             />
 
@@ -344,40 +344,40 @@ ${conclusion}
               {loading ? (
                 <>
                   <Loader className="spin" size={18} />
-                  جاري الإنشاء...
+                  Oluşturuluyor...
                 </>
               ) : (
                 <>
                   <Sparkles size={18} />
-                  إنشاء مقال
+                  Makale oluştur
                 </>
               )}
             </button>
 
             <p className="hint">
-              💡 سيتم إنشاء مقال متكامل بهيكل احترافي يمكنك تعديله
+              💡 Düzenleyebileceğiniz, profesyonel yapıda eksiksiz bir makale oluşturulur
             </p>
           </div>
 
           {generatedContent && (
             <div className="result-section">
               <div className="result-header">
-                <h3>✨ المقال المُنشأ</h3>
+                <h3>✨ Oluşturulan makale</h3>
                 <div className="header-actions">
                   <button onClick={handleCopyContent} className="copy-btn">
                     {contentCopied ? <Check size={16} /> : <Copy size={16} />}
-                    {contentCopied ? 'تم النسخ' : 'نسخ'}
+                    {contentCopied ? 'Kopyalandı' : 'Kopyala'}
                   </button>
                   {onContentGenerated && (
                     <button onClick={handleUseContent} className="use-btn">
-                      استخدام في المحرر
+                      Düzenleyicide kullan
                     </button>
                   )}
                 </div>
               </div>
 
               <div className="titles-section">
-                <h4>📌 عناوين مقترحة:</h4>
+                <h4>📌 Önerilen başlıklar:</h4>
                 <div className="titles-list">
                   {generatedContent.titles.map((title, index) => (
                     <div
@@ -392,7 +392,7 @@ ${conclusion}
               </div>
 
               <div className="content-preview">
-                <h4>📄 المحتوى:</h4>
+                <h4>📄 İçerik:</h4>
                 <div
                   className="content-html"
                   dangerouslySetInnerHTML={{ __html: generatedContent.content }}
@@ -400,7 +400,7 @@ ${conclusion}
               </div>
 
               <div className="tags-section">
-                <h4>🏷️ الوسوم المقترحة:</h4>
+                <h4>🏷️ Önerilen etiketler:</h4>
                 <div className="tags-list">
                   {generatedContent.tags.map((tag, index) => (
                     <span key={index} className="tag">{tag}</span>
@@ -410,11 +410,11 @@ ${conclusion}
 
               <div className="stats-row">
                 <div className="stat">
-                  <span className="label">عدد الكلمات</span>
+                  <span className="label">Kelime sayısı</span>
                   <span className="value">{generatedContent.wordCount}</span>
                 </div>
                 <div className="stat">
-                  <span className="label">الأقسام</span>
+                  <span className="label">Bölümler</span>
                   <span className="value">{generatedContent.outline.length}</span>
                 </div>
               </div>

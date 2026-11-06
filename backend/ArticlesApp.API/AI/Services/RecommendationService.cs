@@ -122,7 +122,7 @@ public class RecommendationService : IRecommendationService
                     Content = a.Content,
                     FeaturedImage = null,
                     AuthorId = a.AuthorId,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? "Yazar",
                     Status = a.Status.ToString(),
                     PublishedAt = a.PublishedAt,
                     ViewCount = a.ViewCount,
@@ -168,7 +168,7 @@ public class RecommendationService : IRecommendationService
                     Content = a.Content,
                     FeaturedImage = null,
                     AuthorId = a.AuthorId,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? "Yazar",
                     Status = a.Status.ToString(),
                     PublishedAt = a.PublishedAt,
                     ViewCount = a.ViewCount,
@@ -250,8 +250,7 @@ public class RecommendationService : IRecommendationService
     {
         var commonWords = new HashSet<string>
         {
-            "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
-            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض",
+            "ve", "ile", "bir", "bu", "şu", "o", "için", "gibi", "kadar", "ama", "fakat", "ancak", "veya", "ya", "de", "da", "ki", "mi", "mı", "mu", "mü", "ne", "çok", "daha", "en", "her", "hem", "olan", "olarak", "ise", "ben", "sen", "biz", "siz", "onlar", "bunu", "şunu", "ona", "bana", "sana",
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new"
         };

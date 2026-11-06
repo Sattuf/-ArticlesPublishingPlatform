@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Clock, Eye, ThumbsUp, User } from 'lucide-react';
-import SmartSearchBar from '../components/AI/SmartSearchBar';
 import aiService from '../services/aiService';
 
 /**
  * صفحة نتائج البحث الذكي
  */
 const SearchResultsPage = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
 
   const [results, setResults] = useState(null);
@@ -28,15 +27,10 @@ const SearchResultsPage = () => {
       const data = await aiService.semanticSearch(searchQuery, page, pageSize);
       setResults(data);
     } catch (error) {
-      console.error('خطأ في البحث:', error);
+      console.error('Arama hatası:', error);
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleSearch = (newQuery) => {
-    setSearchParams({ q: newQuery });
-    setCurrentPage(1);
   };
 
   const handlePageChange = (newPage) => {
@@ -45,22 +39,18 @@ const SearchResultsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div>
       <div className="container mx-auto px-4 max-w-6xl">
-        {/* Search Bar */}
-        <div className="mb-8">
-          <SmartSearchBar onSearch={handleSearch} placeholder="ابحث في المقالات..." />
-        </div>
 
         {/* Results Header */}
         {results && (
           <div className="mb-6">
             <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-gray-800">
-                نتائج البحث عن: <span className="text-primary-600">&quot;{query}&quot;</span>
+              <h1 className="font-display text-3xl text-ink">
+                Arama sonuçları: <span className="text-primary-600">&quot;{query}&quot;</span>
               </h1>
-              <div className="text-sm text-gray-500">
-                {results.totalCount} نتيجة في {results.searchTime}ms
+              <div className="text-sm text-ink-soft">
+                {results.totalCount.toLocaleString('tr-TR')} sonuç
               </div>
             </div>
           </div>
@@ -70,10 +60,10 @@ const SearchResultsPage = () => {
         {loading && (
           <div className="space-y-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="bg-white rounded-2xl shadow-soft p-6 animate-pulse">
-                <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-                <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+              <div key={i} className="bg-surface rounded border border-line p-6 animate-pulse">
+                <div className="h-6 bg-line rounded w-3/4 mb-4"></div>
+                <div className="h-4 bg-line rounded w-full mb-2"></div>
+                <div className="h-4 bg-line rounded w-5/6"></div>
               </div>
             ))}
           </div>
@@ -86,10 +76,10 @@ const SearchResultsPage = () => {
               <Link
                 key={article.id}
                 to={`/article/${article.slug}`}
-                className="block bg-white rounded-2xl shadow-soft hover:shadow-medium transition-all duration-300 p-6 group"
+                className="block bg-surface rounded border border-line hover:border-cobalt transition-all duration-300 p-6 group"
               >
                 {/* Title */}
-                <h2 className="text-xl font-bold text-gray-800 group-hover:text-primary-600 transition-colors mb-3">
+                <h2 className="font-display text-2xl text-ink group-hover:text-primary-600 transition-colors mb-3">
                   {article.title}
                 </h2>
 
@@ -97,14 +87,14 @@ const SearchResultsPage = () => {
                 {article.relevanceScore > 0 && (
                   <div className="mb-3">
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 bg-gray-200 rounded-full h-2">
+                      <div className="flex-1 bg-line rounded-full h-2">
                         <div
                           className="bg-primary-600 h-2 rounded-full transition-all"
                           style={{ width: `${article.relevanceScore * 100}%` }}
                         ></div>
                       </div>
-                      <span className="text-xs text-gray-500">
-                        {(article.relevanceScore * 100).toFixed(0)}% مطابقة
+                      <span className="text-xs text-ink-soft">
+                        {(article.relevanceScore * 100).toFixed(0)}% eşleşme
                       </span>
                     </div>
                   </div>
@@ -114,7 +104,7 @@ const SearchResultsPage = () => {
                 {article.highlightedSnippets && article.highlightedSnippets.length > 0 && (
                   <div className="mb-4">
                     {article.highlightedSnippets.map((snippet, index) => (
-                      <p key={index} className="text-gray-600 text-sm leading-relaxed mb-2">
+                      <p key={index} className="text-ink-soft text-sm leading-relaxed mb-2">
                         {snippet}
                       </p>
                     ))}
@@ -123,20 +113,20 @@ const SearchResultsPage = () => {
 
                 {/* Summary */}
                 {article.summary && (
-                  <p className="text-gray-600 mb-4 line-clamp-2">
+                  <p className="text-ink-soft mb-4 line-clamp-2">
                     {article.summary}
                   </p>
                 )}
 
                 {/* Meta Info */}
-                <div className="flex items-center gap-6 text-sm text-gray-500">
+                <div className="flex items-center gap-6 text-sm text-ink-soft">
                   <div className="flex items-center gap-1">
                     <User className="w-4 h-4" />
                     <span>{article.authorName}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Clock className="w-4 h-4" />
-                    <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
+                    <span>{new Date(article.publishedAt).toLocaleDateString('tr-TR')}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Eye className="w-4 h-4" />
@@ -168,11 +158,11 @@ const SearchResultsPage = () => {
 
         {/* No Results */}
         {!loading && results && results.results.length === 0 && (
-          <div className="bg-white rounded-2xl shadow-soft p-12 text-center">
-            <Search className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-700 mb-2">لا توجد نتائج</h3>
-            <p className="text-gray-500">
-              لم نتمكن من العثور على أي مقالات تطابق بحثك. جرب كلمات مفتاحية مختلفة.
+          <div className="bg-surface rounded border border-line p-12 text-center">
+            <Search className="w-16 h-16 text-line mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-ink mb-2">Sonuç bulunamadı</h3>
+            <p className="text-ink-soft">
+              Aramanızla eşleşen makale bulunamadı. Farklı anahtar kelimeler deneyin.
             </p>
           </div>
         )}
@@ -183,9 +173,9 @@ const SearchResultsPage = () => {
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="px-4 py-2 bg-white rounded-lg shadow-soft hover:shadow-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-surface rounded-lg shadow-soft hover:shadow-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              السابق
+              Önceki
             </button>
 
             {[...Array(results.totalPages)].map((_, index) => {
@@ -203,7 +193,7 @@ const SearchResultsPage = () => {
                     className={`px-4 py-2 rounded-lg shadow-soft hover:shadow-medium transition-all ${
                       currentPage === page
                         ? 'bg-primary-600 text-white'
-                        : 'bg-white text-gray-700'
+                        : 'bg-surface text-ink'
                     }`}
                   >
                     {page}
@@ -218,9 +208,9 @@ const SearchResultsPage = () => {
             <button
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === results.totalPages}
-              className="px-4 py-2 bg-white rounded-lg shadow-soft hover:shadow-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-surface rounded-lg shadow-soft hover:shadow-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              التالي
+              Sonraki
             </button>
           </div>
         )}

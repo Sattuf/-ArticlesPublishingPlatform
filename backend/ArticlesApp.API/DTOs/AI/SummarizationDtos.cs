@@ -12,11 +12,11 @@ public class SummaryDto
 
 public class SummarizationOptions
 {
-    public string Audience { get; set; } = "عام"; // الجمهور المستهدف
-    public string Tone { get; set; } = "رسمي"; // النبرة: رسمي/تعليمي/إخباري...
+    public string Audience { get; set; } = "genel"; // الجمهور المستهدف
+    public string Tone { get; set; } = "resmi"; // النبرة: رسمي/تعليمي/إخباري...
     public int? TargetLength { get; set; } // عدد الكلمات المستهدفة
     public string OutputFormat { get; set; } = "mixed"; // paragraph | bullets | mixed
-    public string Language { get; set; } = "ar"; // لغة الإخراج
+    public string Language { get; set; } = "tr"; // لغة الإخراج
     public bool IncludeKeyPoints { get; set; } = true; // تضمين النقاط الرئيسية
 }
 

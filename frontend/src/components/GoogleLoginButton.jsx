@@ -11,10 +11,10 @@ function GoogleLoginButton() {
   const handleSuccess = async ({ credential }) => {
     const result = await dispatch(googleLogin(credential))
     if (googleLogin.fulfilled.match(result)) {
-      toast.success('تم تسجيل الدخول بنجاح عبر Google')
+      toast.success('Google ile giriş yapıldı')
       navigate('/dashboard')
     } else {
-      toast.error(result.payload || 'فشل تسجيل الدخول عبر Google')
+      toast.error(result.payload || 'Google ile giriş başarısız oldu')
     }
   }
 
@@ -24,7 +24,7 @@ function GoogleLoginButton() {
 
     return (
       <p className="text-center text-red-600">
-        تسجيل الدخول غير مُعدّ: أضف VITE_GOOGLE_CLIENT_ID إلى إعدادات الواجهة.
+        Giriş yapılandırılmamış: arayüz ayarlarına VITE_GOOGLE_CLIENT_ID ekleyin.
       </p>
     )
   }
@@ -33,8 +33,8 @@ function GoogleLoginButton() {
     <div className="flex justify-center">
       <GoogleLogin
         onSuccess={handleSuccess}
-        onError={() => toast.error('فشل تسجيل الدخول عبر Google')}
-        locale="ar"
+        onError={() => toast.error('Google ile giriş başarısız oldu')}
+        locale="tr"
         size="large"
         width="320"
       />

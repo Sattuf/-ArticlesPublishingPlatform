@@ -94,7 +94,7 @@ public class UploadService : IUploadService
     {
         if (file == null || file.Length == 0)
         {
-            return (false, "لم يتم تحديد صورة", null);
+            return (false, "Görsel seçilmedi", null);
         }
 
         var maxFileSizeMB = 2;
