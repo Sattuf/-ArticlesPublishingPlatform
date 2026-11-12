@@ -94,7 +94,7 @@ function PrivacyPage() {
         {/* Additional Details */}
         <div className="bg-white rounded-2xl shadow-soft p-8 mb-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">تفاصيل إضافية</h2>
-          
+
           <div className="space-y-6">
             <div>
               <h3 className="text-lg font-bold text-gray-900 mb-3">🔒 التشفير والأمان</h3>

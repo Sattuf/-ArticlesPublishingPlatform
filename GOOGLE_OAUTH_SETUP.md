@@ -78,14 +78,14 @@ https://yourdomain.com
 
 ```env
 VITE_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
-VITE_GOOGLE_CLIENT_SECRET=your-google-client-secret
-VITE_API_BASE_URL=http://localhost:5001/api
+VITE_API_URL=http://localhost:5001/api
 ```
 
 **⚠️ تحذير أمني:**
 - **لا تضع** `.env` في Git (موجود بالفعل في `.gitignore`)
-- **Client Secret** يجب أن يبقى سرياً ولا يُضمّن في Frontend في الإنتاج
-- استخدم **Backend-only flow** للتحقق من Google ID Token
+- لا تضع **Client Secret** في أي متغير `VITE_`، فكل ما يبدأ بهذا الاسم يصل إلى المتصفح. التطبيق لا يحتاج السر أصلًا
+- الخلفية تتحقق من Google ID Token مقابل `GOOGLE_CLIENT_ID` الموجود في ملف `.env` الرئيسي
+- أول مدير هو حساب Google المحدد في `ADMIN_EMAIL`
 
 #### ب. تثبيت الحزم المطلوبة:
 

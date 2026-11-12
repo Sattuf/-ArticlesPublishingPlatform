@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { Calendar, Eye, MessageCircle, Heart, User } from 'lucide-react'
 
@@ -35,7 +34,7 @@ function ArticleCard({ article }) {
 
                     {article.category && (
                         <span className="px-3 py-1 bg-primary-50 text-primary-600 text-xs font-medium rounded-full">
-                            {article.category}
+                            {article.category.name}
                         </span>
                     )}
                 </div>

@@ -48,6 +48,11 @@ public class GlobalExceptionHandler
 
         switch (exception)
         {
+            case ForbiddenException:
+                response.StatusCode = (int)HttpStatusCode.Forbidden;
+                response.Message = "ليس لديك صلاحية لتنفيذ هذا الإجراء";
+                break;
+
             case ArgumentNullException argNullEx:
                 response.StatusCode = (int)HttpStatusCode.BadRequest;
                 response.Message = "بيانات مفقودة";
@@ -94,6 +99,16 @@ public class GlobalExceptionHandler
 
         var json = JsonSerializer.Serialize(response, options);
         await context.Response.WriteAsync(json);
+    }
+}
+
+/// <summary>
+/// يُرمى عندما يكون المستخدم مسجلاً لكنه لا يملك صلاحية تنفيذ الإجراء
+/// </summary>
+public class ForbiddenException : Exception
+{
+    public ForbiddenException(string message) : base(message)
+    {
     }
 }
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import aiService from '../../services/aiService';
 import './AnalyticsDashboard.css';
 
@@ -35,7 +35,6 @@ const AnalyticsDashboard = () => {
         setBehavior(behaviorData);
       } catch (authErr) {
         // User not authenticated, skip behavior data
-        console.log('User behavior requires authentication');
         setBehavior(null);
       }
     } catch (err) {

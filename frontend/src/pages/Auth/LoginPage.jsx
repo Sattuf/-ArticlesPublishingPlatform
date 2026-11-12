@@ -3,11 +3,12 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Shield, CheckCircle, Star, Lock } from 'lucide-react'
 import GoogleLoginButton from '../../components/GoogleLoginButton'
+import DevLoginPanel from '../../components/Auth/DevLoginPanel'
 
 function LoginPage() {
   const navigate = useNavigate()
   const { user } = useSelector((state) => state.auth)
-  
+
   useEffect(() => {
     // Redirect if already logged in
     if (user) {
@@ -33,9 +34,11 @@ function LoginPage() {
                   <p className="text-gray-600 text-lg">سجل دخولك للوصول إلى منصة المقالات</p>
                 </div>
 
+                {import.meta.env.DEV && <DevLoginPanel />}
+
                 {/* Google Login Button */}
                 <div className="mb-8">
-                  <GoogleLoginButton text="تسجيل الدخول عبر Google" />
+                  <GoogleLoginButton />
                 </div>
 
                 {/* Info Box */}

@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import api from '../services/api.js'
 import toast from 'react-hot-toast'
-import { User, Mail, Globe, Loader2, FileText } from 'lucide-react'
+import { Loader2, FileText } from 'lucide-react'
 import ArticleCard from '../components/Article/ArticleCard.jsx'
 import Pagination from '../components/Common/Pagination.jsx'
 
@@ -19,7 +19,7 @@ function AuthorPage() {
     totalCount: 0,
   })
 
-  const fetchAuthorData = async (page = 1) => {
+  const fetchAuthorData = useCallback(async (page = 1) => {
     setLoading(true)
     setError(null)
     try {
@@ -63,11 +63,11 @@ function AuthorPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [authorId, pagination.pageSize])
 
   useEffect(() => {
     fetchAuthorData()
-  }, [authorId])
+  }, [fetchAuthorData])
 
   const handlePageChange = (newPage) => {
     fetchAuthorData(newPage)
@@ -94,26 +94,23 @@ function AuthorPage() {
       {/* Author Header */}
       <div className="bg-white shadow-lg rounded-xl p-8 mb-10 border-t-4 border-primary-500">
         <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8 md:space-x-reverse">
-          <img
-            className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
-            src={author.profilePictureUrl || 'https://via.placeholder.com/150?text=No+Image'}
-            alt={author.displayName}
-          />
+          {author.profilePictureUrl ? (
+            <img
+              className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
+              src={author.profilePictureUrl}
+              alt={author.displayName}
+            />
+          ) : (
+            <div className="w-32 h-32 rounded-full border-4 border-gray-200 bg-primary-100 text-primary-700 flex items-center justify-center text-4xl font-bold">
+              {author.displayName?.charAt(0) || 'ك'}
+            </div>
+          )}
           <div className="text-center md:text-right">
             <h1 className="text-4xl font-extrabold text-gray-900 mb-2">{author.displayName}</h1>
             <p className="text-xl text-primary-600 font-semibold mb-4">
               {author.promotedToAuthorAt ? 'كاتب' : 'عضو'}
             </p>
             <p className="text-gray-600 max-w-xl mx-auto md:mx-0 mb-4">{author.bio || 'لم يقم الكاتب بإضافة نبذة شخصية بعد.'}</p>
-            <div className="flex justify-center md:justify-start space-x-4 space-x-reverse text-gray-500">
-              {author.email && (
-                <span className="flex items-center">
-                  <Mail className="w-5 h-5 ml-1" />
-                  {author.email}
-                </span>
-              )}
-              {/* Add more info like website if available */}
-            </div>
           </div>
         </div>
       </div>

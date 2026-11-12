@@ -1,58 +1,65 @@
+using ArticlesApp.API.Configuration;
+using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Google.Apis.Auth;
 
 namespace ArticlesApp.API.Services;
 
 public class AuthService : IAuthService
 {
+    private const string LoginFailedMessage = "فشل تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.";
+
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IConfiguration _configuration;
+    private readonly IGoogleTokenValidator _googleTokenValidator;
+    private readonly GoogleAuthSettings _googleSettings;
+    private readonly ILogger<AuthService> _logger;
 
-    public AuthService(UserManager<ApplicationUser> userManager, IConfiguration configuration)
+    public AuthService(
+        UserManager<ApplicationUser> userManager,
+        IConfiguration configuration,
+        IGoogleTokenValidator googleTokenValidator,
+        IOptions<GoogleAuthSettings> googleSettings,
+        ILogger<AuthService> logger)
     {
         _userManager = userManager;
         _configuration = configuration;
+        _googleTokenValidator = googleTokenValidator;
+        _googleSettings = googleSettings.Value;
+        _logger = logger;
     }
 
     public async Task<(bool Success, string? Error, LoginResponse? Response)> GoogleLoginAsync(GoogleLoginRequest request)
     {
         try
         {
-            // Verify Google ID Token
-            var payload = await Google.Apis.Auth.GoogleJsonWebSignature.ValidateAsync(request.IdToken);
-            
-            if (payload == null)
+            var google = await _googleTokenValidator.ValidateAsync(request.IdToken);
+
+            if (!google.EmailVerified)
             {
-                return (false, "Invalid Google token", null);
+                return (false, "يجب توثيق البريد الإلكتروني في حساب Google أولاً.", null);
             }
 
-            var email = payload.Email;
-            var googleUserId = payload.Subject;
-            var displayName = payload.Name;
-            var profilePictureUrl = payload.Picture;
+            var user = await _userManager.FindByEmailAsync(google.Email);
 
-            // Check if user already exists
-            var user = await _userManager.FindByEmailAsync(email);
-            
             if (user == null)
             {
-                // Create new user with Google OAuth
                 user = new ApplicationUser
                 {
-                    UserName = email,
-                    Email = email,
-                    DisplayName = displayName,
-                    ProfilePictureUrl = profilePictureUrl,
+                    UserName = google.Email,
+                    Email = google.Email,
+                    DisplayName = google.Name ?? google.Email.Split('@')[0],
+                    ProfilePictureUrl = google.Picture,
                     IsActive = true,
-                    EmailConfirmed = true, // Google users are pre-verified
+                    EmailConfirmed = true, // Google verified this address
                     OAuthProvider = "Google",
-                    OAuthProviderId = googleUserId,
+                    OAuthProviderId = google.Subject,
                     IsOAuthUser = true,
                     HasPassword = false
                 };
@@ -67,29 +74,33 @@ public class AuthService : IAuthService
             }
             else
             {
-                // Update existing user with Google OAuth info if not already set
-                if (string.IsNullOrEmpty(user.OAuthProvider))
-                {
-                    user.OAuthProvider = "Google";
-                    user.OAuthProviderId = googleUserId;
-                    user.IsOAuthUser = true;
-                    user.EmailConfirmed = true;
-                }
-                
-                // Update profile picture if available
-                if (!string.IsNullOrEmpty(profilePictureUrl))
-                {
-                    user.ProfilePictureUrl = profilePictureUrl;
-                }
-                
-                // Check if account is active
                 if (!user.IsActive)
                 {
                     return (false, "Your account has been deactivated. Please contact support.", null);
                 }
-                
-                await _userManager.UpdateAsync(user);
+
+                // Google can reassign an address, but the subject identifies one account forever.
+                if (!string.IsNullOrEmpty(user.OAuthProviderId) && user.OAuthProviderId != google.Subject)
+                {
+                    _logger.LogWarning("Google subject mismatch for user {UserId}", user.Id);
+                    return (false, LoginFailedMessage, null);
+                }
+
+                if (string.IsNullOrEmpty(user.OAuthProvider))
+                {
+                    user.OAuthProvider = "Google";
+                    user.OAuthProviderId = google.Subject;
+                    user.IsOAuthUser = true;
+                    user.EmailConfirmed = true;
+                }
+
+                if (!string.IsNullOrEmpty(google.Picture))
+                {
+                    user.ProfilePictureUrl = google.Picture;
+                }
             }
+
+            await PromoteBootstrapAdminAsync(user);
 
             user.LastLoginAt = DateTime.UtcNow;
             await _userManager.UpdateAsync(user);
@@ -99,9 +110,32 @@ public class AuthService : IAuthService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Google login error: {ex.Message}");
-            return (false, "فشل تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.", null);
+            _logger.LogWarning(ex, "Google login failed");
+            return (false, LoginFailedMessage, null);
         }
+    }
+
+    public async Task<LoginResponse> DevLoginAsync(string role)
+    {
+        var user = await DevAccounts.EnsureAsync(_userManager, role);
+        return await GenerateJwtToken(user);
+    }
+
+    private async Task PromoteBootstrapAdminAsync(ApplicationUser user)
+    {
+        if (!string.Equals(user.Email, _googleSettings.BootstrapAdminEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        if (roles.Contains("Admin"))
+        {
+            return;
+        }
+
+        await _userManager.RemoveFromRolesAsync(user, roles);
+        await _userManager.AddToRoleAsync(user, "Admin");
     }
 
     private async Task<LoginResponse> GenerateJwtToken(ApplicationUser user)

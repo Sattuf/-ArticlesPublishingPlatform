@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import analyticsService from '../../services/analyticsService';
 import StatsCard from '../../components/analytics/StatsCard';
 import LineChart from '../../components/analytics/LineChart';
@@ -13,21 +13,7 @@ const AnalyticsDashboard = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
 
-  useEffect(() => {
-    fetchDashboardStats();
-  }, [timeRange]);
-
-  useEffect(() => {
-    let interval;
-    if (autoRefresh) {
-      interval = setInterval(() => {
-        fetchDashboardStats(true);
-      }, 60000); // تحديث كل دقيقة
-    }
-    return () => clearInterval(interval);
-  }, [autoRefresh, timeRange]);
-
-  const fetchDashboardStats = async (isRefresh = false) => {
+  const fetchDashboardStats = useCallback(async (isRefresh = false) => {
     try {
       if (isRefresh) {
         setRefreshing(true);
@@ -44,11 +30,25 @@ const AnalyticsDashboard = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [timeRange])
+
+  useEffect(() => {
+    fetchDashboardStats();
+  }, [fetchDashboardStats]);
+
+  useEffect(() => {
+    let interval;
+    if (autoRefresh) {
+      interval = setInterval(() => {
+        fetchDashboardStats(true);
+      }, 60000); // تحديث كل دقيقة
+    }
+    return () => clearInterval(interval);
+  }, [autoRefresh, fetchDashboardStats]);
 
   const handleExport = () => {
     if (!stats) return;
-    
+
     const dataStr = JSON.stringify(stats, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(dataBlob);

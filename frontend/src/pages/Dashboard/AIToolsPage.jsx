@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { updateDraft } from '../../store/slices/editorSlice';
@@ -12,7 +11,7 @@ function AIToolsPage() {
   const handleContentGenerated = ({ title, content, tags }) => {
     // Update draft with generated content
     dispatch(updateDraft({ title, content, tags }));
-    
+
     // Navigate to editor
     toast.success('تم نقل المحتوى إلى المحرر. يمكنك الآن تعديله ونشره!');
     setTimeout(() => {

@@ -1,4 +1,5 @@
 using ArticlesApp.API.Data;
+using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,59 +15,59 @@ namespace ArticlesApp.API.Controllers;
 [Route("api/[controller]")]
 public class SeriesController : ControllerBase
 {
-    private readonly ApplicationDbContext _context;
-    private readonly ILogger<SeriesController> _logger;
+    private const int MaxListedSeries = 100;
 
-    public SeriesController(ApplicationDbContext context, ILogger<SeriesController> logger)
+    private readonly ApplicationDbContext _context;
+
+    public SeriesController(ApplicationDbContext context)
     {
         _context = context;
-        _logger = logger;
     }
+
+    private string? ViewerId => User.FindFirstValue(ClaimTypes.NameIdentifier);
+    private bool IsAdmin => User.IsInRole("Admin");
 
     /// <summary>
     /// الحصول على جميع السلاسل
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ArticleSeries>>> GetAllSeries()
+    public async Task<ActionResult<List<SeriesResponse>>> GetAllSeries()
     {
-        try
-        {
-            var series = await _context.ArticleSeries
-                .Include(s => s.Items).ThenInclude(i => i.Article)
-                .OrderByDescending(s => s.CreatedAt)
-                .ToListAsync();
+        var series = await SeriesWithItems()
+            .OrderByDescending(s => s.CreatedAt)
+            .Take(MaxListedSeries)
+            .ToListAsync();
 
-            return Ok(series);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في الحصول على السلاسل");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على السلاسل");
-        }
+        return series.Select(ToResponse).ToList();
     }
 
     /// <summary>
     /// الحصول على سلسلة محددة
     /// </summary>
     [HttpGet("{id}")]
-    public async Task<ActionResult<ArticleSeries>> GetSeries(int id)
+    public async Task<ActionResult<SeriesResponse>> GetSeries(int id)
     {
-        try
-        {
-            var series = await _context.ArticleSeries
-                .Include(s => s.Items).ThenInclude(i => i.Article)
-                .FirstOrDefaultAsync(s => s.Id == id);
+        var series = await SeriesWithItems().FirstOrDefaultAsync(s => s.Id == id);
 
-            if (series == null)
-                return NotFound("السلسلة غير موجودة");
+        if (series == null)
+            return NotFound(new { message = "السلسلة غير موجودة" });
 
-            return Ok(series);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في الحصول على السلسلة {SeriesId}", id);
-            return StatusCode(500, "حدث خطأ أثناء الحصول على السلسلة");
-        }
+        return ToResponse(series);
+    }
+
+    /// <summary>
+    /// الحصول على سلاسل مؤلف محدد
+    /// </summary>
+    [HttpGet("author/{authorId}")]
+    public async Task<ActionResult<List<SeriesResponse>>> GetSeriesByAuthor(string authorId)
+    {
+        var series = await SeriesWithItems()
+            .Where(s => s.AuthorId == authorId)
+            .OrderByDescending(s => s.CreatedAt)
+            .Take(MaxListedSeries)
+            .ToListAsync();
+
+        return series.Select(ToResponse).ToList();
     }
 
     /// <summary>
@@ -74,27 +75,19 @@ public class SeriesController : ControllerBase
     /// </summary>
     [HttpPost]
     [Authorize(Roles = "Author,Admin")]
-    public async Task<ActionResult<ArticleSeries>> CreateSeries([FromBody] ArticleSeries series)
+    public async Task<ActionResult<SeriesResponse>> CreateSeries([FromBody] SeriesRequest request)
     {
-        try
+        var series = new ArticleSeries
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
+            Title = request.Title,
+            Description = request.Description,
+            AuthorId = ViewerId!
+        };
 
-            series.AuthorId = userId;
-            series.CreatedAt = DateTime.UtcNow;
+        _context.ArticleSeries.Add(series);
+        await _context.SaveChangesAsync();
 
-            _context.ArticleSeries.Add(series);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetSeries), new { id = series.Id }, series);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في إنشاء السلسلة");
-            return StatusCode(500, "حدث خطأ أثناء إنشاء السلسلة");
-        }
+        return CreatedAtAction(nameof(GetSeries), new { id = series.Id }, ToResponse(series));
     }
 
     /// <summary>
@@ -102,33 +95,20 @@ public class SeriesController : ControllerBase
     /// </summary>
     [HttpPut("{id}")]
     [Authorize(Roles = "Author,Admin")]
-    public async Task<IActionResult> UpdateSeries(int id, [FromBody] ArticleSeries updatedSeries)
+    public async Task<IActionResult> UpdateSeries(int id, [FromBody] SeriesRequest request)
     {
-        try
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var isAdmin = User.IsInRole("Admin");
+        var series = await _context.ArticleSeries.FindAsync(id);
+        if (series == null)
+            return NotFound(new { message = "السلسلة غير موجودة" });
 
-            var series = await _context.ArticleSeries.FindAsync(id);
-            if (series == null)
-                return NotFound("السلسلة غير موجودة");
+        if (series.AuthorId != ViewerId && !IsAdmin)
+            return Forbid();
 
-            // التحقق من الصلاحيات
-            if (series.AuthorId != userId && !isAdmin)
-                return Forbid();
+        series.Title = request.Title;
+        series.Description = request.Description;
+        await _context.SaveChangesAsync();
 
-            series.Title = updatedSeries.Title;
-            series.Description = updatedSeries.Description;
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في تحديث السلسلة {SeriesId}", id);
-            return StatusCode(500, "حدث خطأ أثناء تحديث السلسلة");
-        }
+        return NoContent();
     }
 
     /// <summary>
@@ -138,51 +118,54 @@ public class SeriesController : ControllerBase
     [Authorize(Roles = "Author,Admin")]
     public async Task<IActionResult> DeleteSeries(int id)
     {
-        try
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var isAdmin = User.IsInRole("Admin");
+        var series = await _context.ArticleSeries.FindAsync(id);
+        if (series == null)
+            return NotFound(new { message = "السلسلة غير موجودة" });
 
-            var series = await _context.ArticleSeries.FindAsync(id);
-            if (series == null)
-                return NotFound("السلسلة غير موجودة");
+        if (series.AuthorId != ViewerId && !IsAdmin)
+            return Forbid();
 
-            // التحقق من الصلاحيات
-            if (series.AuthorId != userId && !isAdmin)
-                return Forbid();
+        _context.ArticleSeries.Remove(series);
+        await _context.SaveChangesAsync();
 
-            _context.ArticleSeries.Remove(series);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في حذف السلسلة {SeriesId}", id);
-            return StatusCode(500, "حدث خطأ أثناء حذف السلسلة");
-        }
+        return NoContent();
     }
 
-    /// <summary>
-    /// الحصول على سلاسل مؤلف محدد
-    /// </summary>
-    [HttpGet("author/{authorId}")]
-    public async Task<ActionResult<IEnumerable<ArticleSeries>>> GetSeriesByAuthor(string authorId)
+    private IQueryable<ArticleSeries> SeriesWithItems()
     {
-        try
-        {
-            var series = await _context.ArticleSeries
-                .Include(s => s.Items).ThenInclude(i => i.Article)
-                .Where(s => s.AuthorId == authorId)
-                .OrderByDescending(s => s.CreatedAt)
-                .ToListAsync();
+        return _context.ArticleSeries
+            .AsNoTracking()
+            .Include(s => s.Items).ThenInclude(i => i.Article);
+    }
 
-            return Ok(series);
-        }
-        catch (Exception ex)
+    private SeriesResponse ToResponse(ArticleSeries series)
+    {
+        return new SeriesResponse
         {
-            _logger.LogError(ex, "خطأ في الحصول على سلاسل المؤلف {AuthorId}", authorId);
-            return StatusCode(500, "حدث خطأ أثناء الحصول على السلاسل");
-        }
+            Id = series.Id,
+            Title = series.Title,
+            Description = series.Description,
+            CreatedAt = series.CreatedAt,
+            AuthorId = series.AuthorId,
+            Items = series.Items
+                .Where(i => CanView(i.Article))
+                .OrderBy(i => i.Order)
+                .Select(i => new SeriesItemResponse
+                {
+                    ArticleId = i.ArticleId,
+                    Title = i.Article.Title,
+                    Slug = i.Article.Slug,
+                    Order = i.Order,
+                    Status = i.Article.Status
+                })
+                .ToList()
+        };
+    }
+
+    private bool CanView(Article article)
+    {
+        return IsAdmin
+            || article.AuthorId == ViewerId
+            || (article.Status == ArticleStatus.Published && article.Visibility == ArticleVisibility.Public);
     }
 }

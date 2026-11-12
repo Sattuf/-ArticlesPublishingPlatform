@@ -37,7 +37,7 @@ function App() {
         <Route path="author/:authorId" element={<AuthorPage />} />
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
-        
+
         {/* Protected Routes - All authenticated users */}
         <Route
           path="profile"

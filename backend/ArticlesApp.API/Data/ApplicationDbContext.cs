@@ -21,7 +21,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AuditLog> AuditLogs { get; set; }
     public DbSet<ArticleSeries> ArticleSeries { get; set; }
     public DbSet<ArticleSeriesItem> ArticleSeriesItems { get; set; }
-    public DbSet<UserSettings> UserSettings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -157,17 +156,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasIndex(e => e.ActorId);
             entity.HasIndex(e => e.CreatedAt);
             entity.HasIndex(e => new { e.ResourceType, e.ResourceId });
-        });
-
-        // UserSettings configuration
-        builder.Entity<UserSettings>(entity =>
-        {
-            entity.HasIndex(e => e.UserId).IsUnique();
-
-            entity.HasOne(e => e.User)
-                .WithOne()
-                .HasForeignKey<UserSettings>(e => e.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

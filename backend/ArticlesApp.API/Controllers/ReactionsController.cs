@@ -1,5 +1,6 @@
 using ArticlesApp.API.Data;
 using ArticlesApp.API.Models;
+using ArticlesApp.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +14,12 @@ namespace ArticlesApp.API.Controllers;
 public class ReactionsController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
+    private readonly IArticleService _articleService;
 
-    public ReactionsController(ApplicationDbContext context)
+    public ReactionsController(ApplicationDbContext context, IArticleService articleService)
     {
         _context = context;
+        _articleService = articleService;
     }
 
     [HttpPost]
@@ -24,8 +27,7 @@ public class ReactionsController : ControllerBase
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        var article = await _context.Articles.FindAsync(articleId);
-        if (article == null)
+        if (!await _articleService.CanViewArticleAsync(articleId, userId, User.IsInRole("Admin")))
         {
             return NotFound(new { message = "Article not found" });
         }
@@ -57,6 +59,11 @@ public class ReactionsController : ControllerBase
     public async Task<IActionResult> GetReactionStatus(int articleId)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        if (!await _articleService.CanViewArticleAsync(articleId, userId, User.IsInRole("Admin")))
+        {
+            return NotFound(new { message = "Article not found" });
+        }
 
         var hasReacted = await _context.Reactions
             .AnyAsync(r => r.ArticleId == articleId && r.UserId == userId);

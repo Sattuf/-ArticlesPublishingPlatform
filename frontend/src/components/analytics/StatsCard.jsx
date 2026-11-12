@@ -1,10 +1,9 @@
-import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import './StatsCard.css';
 
 const StatsCard = ({ title, value, icon, trend, color = '#3B82F6', subtitle }) => {
   const isPositive = trend && (trend.startsWith('+') || parseFloat(trend) > 0);
-  
+
   return (
     <div className="stats-card" style={{ borderLeftColor: color }}>
       <div className="stats-card-header">

@@ -19,7 +19,7 @@ export const fetchArticles = createAsyncThunk(
       const params = new URLSearchParams()
       params.append('page', page)
       params.append('pageSize', pageSize)
-      if (status) params.append('status', status)
+      if (status !== undefined) params.append('status', status)
       if (authorId) params.append('authorId', authorId)
       if (search) params.append('search', search)
 
@@ -51,18 +51,6 @@ export const deleteArticle = createAsyncThunk(
       return id
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'فشل حذف المقال')
-    }
-  }
-)
-
-export const updateArticleStatus = createAsyncThunk(
-  'articles/updateArticleStatus',
-  async ({ id, status }, { rejectWithValue }) => {
-    try {
-      await api.put(`/articles/${id}/status`, { status })
-      return { id, status }
-    } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل تحديث حالة المقال')
     }
   }
 )
@@ -112,13 +100,6 @@ const articlesSlice = createSlice({
       // Delete article
       .addCase(deleteArticle.fulfilled, (state, action) => {
         state.articles = state.articles.filter(article => article.id !== action.payload)
-      })
-      // Update article status
-      .addCase(updateArticleStatus.fulfilled, (state, action) => {
-        const article = state.articles.find(a => a.id === action.payload.id)
-        if (article) {
-          article.status = action.payload.status
-        }
       })
   },
 })

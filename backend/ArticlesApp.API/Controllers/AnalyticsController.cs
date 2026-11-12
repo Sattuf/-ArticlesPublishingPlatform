@@ -1,4 +1,5 @@
 using ArticlesApp.API.DTOs;
+using ArticlesApp.API.Services;
 using ArticlesApp.API.Services.AI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,13 +12,16 @@ namespace ArticlesApp.API.Controllers;
 public class AnalyticsController : ControllerBase
 {
     private readonly IAnalyticsService _analyticsService;
+    private readonly IArticleService _articleService;
     private readonly ILogger<AnalyticsController> _logger;
 
     public AnalyticsController(
         IAnalyticsService analyticsService,
+        IArticleService articleService,
         ILogger<AnalyticsController> logger)
     {
         _analyticsService = analyticsService;
+        _articleService = articleService;
         _logger = logger;
     }
 
@@ -71,6 +75,12 @@ public class AnalyticsController : ControllerBase
     {
         try
         {
+            var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!await _articleService.CanViewArticleAsync(articleId, viewerId, User.IsInRole("Admin")))
+            {
+                return NotFound("Article not found");
+            }
+
             var performance = await _analyticsService.PredictArticlePerformanceAsync(articleId);
             return Ok(performance);
         }

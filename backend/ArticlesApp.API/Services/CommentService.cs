@@ -1,5 +1,6 @@
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
+using ArticlesApp.API.Middleware;
 using ArticlesApp.API.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,18 +16,12 @@ public class CommentService : ICommentService
     }
 
     public async Task<(bool Success, string? Error, CommentResponse? Comment)> CreateCommentAsync(
-        int articleId, CreateCommentRequest request, string userId, bool isAdmin)
+        int articleId, CreateCommentRequest request, string userId)
     {
-        var article = await _context.Articles.FindAsync(articleId);
-        if (article == null)
+        var content = request.Content.Trim();
+        if (content.Length == 0)
         {
-            return (false, "Article not found", null);
-        }
-
-        // التحقق من أن المستخدم هو كاتب المقال أو مدير
-        if (article.AuthorId != userId && !isAdmin)
-        {
-            return (false, "Only the article author or admin can comment", null);
+            return (false, "التعليق فارغ", null);
         }
 
         if (request.ParentId.HasValue)
@@ -42,7 +37,7 @@ public class CommentService : ICommentService
         {
             ArticleId = articleId,
             UserId = userId,
-            Content = request.Content,
+            Content = content,
             ParentId = request.ParentId
         };
 
@@ -53,22 +48,35 @@ public class CommentService : ICommentService
         return (true, null, response);
     }
 
-    public async Task<(bool Success, string? Error)> DeleteCommentAsync(
-        int commentId, string userId, bool isAdmin, string? articleAuthorId)
+    public async Task<(bool Success, string? Error)> DeleteCommentAsync(int commentId, string userId, bool isAdmin)
     {
-        var comment = await _context.Comments.FindAsync(commentId);
-        if (comment == null)
+        var comment = await _context.Comments
+            .Include(c => c.Article)
+            .FirstOrDefaultAsync(c => c.Id == commentId)
+            ?? throw new KeyNotFoundException("Comment not found");
+
+        if (comment.UserId != userId && comment.Article.AuthorId != userId && !isAdmin)
         {
-            return (false, "Comment not found");
+            throw new ForbiddenException("You don't have permission to delete this comment");
         }
 
-        // Can delete if: owner, admin, or article author
-        if (comment.UserId != userId && !isAdmin && comment.Article.AuthorId != articleAuthorId)
+        // Replies are restricted by a foreign key, so the whole thread is removed together.
+        var threads = await _context.Comments
+            .Where(c => c.ArticleId == comment.ArticleId)
+            .Select(c => new { c.Id, c.ParentId })
+            .ToListAsync();
+
+        var idsToDelete = new HashSet<int> { commentId };
+        var pending = new Queue<int>(idsToDelete);
+        while (pending.TryDequeue(out var parentId))
         {
-            return (false, "You don't have permission to delete this comment");
+            foreach (var reply in threads.Where(c => c.ParentId == parentId && idsToDelete.Add(c.Id)))
+            {
+                pending.Enqueue(reply.Id);
+            }
         }
 
-        _context.Comments.Remove(comment);
+        _context.Comments.RemoveRange(await _context.Comments.Where(c => idsToDelete.Contains(c.Id)).ToListAsync());
         await _context.SaveChangesAsync();
         return (true, null);
     }
@@ -107,7 +115,7 @@ public class CommentService : ICommentService
             User = new CommentUserInfo
             {
                 Id = comment.User.Id,
-                DisplayName = comment.User.DisplayName ?? comment.User.Email!
+                DisplayName = comment.User.DisplayName ?? "مستخدم"
             },
             Replies = comment.Replies
                 .Where(r => !r.IsHidden)

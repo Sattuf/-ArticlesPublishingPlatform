@@ -32,6 +32,8 @@ public class AdminController : ControllerBase
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
+        (page, pageSize) = PaginationLimits.Normalize(page, pageSize);
+
         var totalCount = await _userManager.Users.CountAsync();
 
         var users = await _userManager.Users
@@ -171,7 +173,22 @@ public class AdminController : ControllerBase
             return BadRequest(new { message = "Cannot delete your own account" });
         }
 
-        await _userManager.DeleteAsync(user);
+        // Articles, comments and uploads must not vanish with their owner, and the database forbids it.
+        var hasContent = await _context.Articles.IgnoreQueryFilters().AnyAsync(a => a.AuthorId == id)
+            || await _context.Comments.AnyAsync(c => c.UserId == id)
+            || await _context.Reactions.AnyAsync(r => r.UserId == id)
+            || await _context.Uploads.AnyAsync(u => u.UploadedBy == id)
+            || await _context.ArticleSeries.AnyAsync(s => s.AuthorId == id);
+        if (hasContent)
+        {
+            return Conflict(new { message = "لا يمكن حذف مستخدم لديه محتوى. عطّل الحساب بدلاً من ذلك." });
+        }
+
+        var result = await _userManager.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            return BadRequest(new { message = string.Join(", ", result.Errors.Select(e => e.Description)) });
+        }
 
         await _auditLogService.LogAsync(actorId, "Delete", "User", id);
 
@@ -181,6 +198,8 @@ public class AdminController : ControllerBase
     [HttpGet("audit-logs")]
     public async Task<IActionResult> GetAuditLogs([FromQuery] int page = 1, [FromQuery] int pageSize = 50)
     {
+        (page, pageSize) = PaginationLimits.Normalize(page, pageSize);
+
         var totalCount = await _context.AuditLogs.CountAsync();
 
         var logs = await _context.AuditLogs

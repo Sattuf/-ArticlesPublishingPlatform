@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
-import { Users, Shield, Mail, CheckCircle, Send, Trash2 } from 'lucide-react'
+import { Shield, Mail, CheckCircle, Trash2 } from 'lucide-react'
 
 function AdminUsersPage() {
   const [users, setUsers] = useState([])
@@ -16,7 +16,7 @@ function AdminUsersPage() {
       const response = await api.get('/admin/users')
       setUsers(response.data.users)
     } catch (error) {
-      toast.error('فشل جلب المستخدمين')
+      toast.error(error.message || 'فشل جلب المستخدمين')
     } finally {
       setLoading(false)
     }
@@ -49,15 +49,6 @@ function AdminUsersPage() {
       fetchUsers()
     } catch (error) {
       toast.error(error.response?.data?.message || 'فشل تأكيد البريد الإلكتروني')
-    }
-  }
-
-  const handleResendConfirmation = async (userId) => {
-    try {
-      await api.post(`/admin/users/${userId}/resend-confirmation`)
-      toast.success('تم إرسال بريد التأكيد بنجاح')
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل إرسال بريد التأكيد')
     }
   }
 
@@ -173,14 +164,6 @@ function AdminUsersPage() {
                         >
                           <CheckCircle size={14} />
                           <span>تأكيد</span>
-                        </button>
-                        <button
-                          onClick={() => handleResendConfirmation(user.id)}
-                          className="px-3 py-1 rounded text-sm bg-purple-100 text-purple-700 hover:bg-purple-200 flex items-center gap-1"
-                          title="إعادة إرسال بريد التأكيد"
-                        >
-                          <Send size={14} />
-                          <span>إعادة إرسال</span>
                         </button>
                       </>
                     )}

@@ -2,6 +2,7 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
 import Link from '@tiptap/extension-link'
+import Youtube from '@tiptap/extension-youtube'
 import { useDispatch } from 'react-redux'
 import { uploadImage } from '../../store/slices/editorSlice'
 import toast from 'react-hot-toast'
@@ -18,14 +19,17 @@ import {
   Heading2,
   Video,
 } from 'lucide-react'
-import videoService from '../../services/videoService'
 
 function RichTextEditor({ content, onChange }) {
   const dispatch = useDispatch()
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: false }),
+      Youtube.configure({
+        nocookie: true,
+        controls: true,
+      }),
       Image.configure({
         inline: true,
         allowBase64: true,
@@ -35,6 +39,7 @@ function RichTextEditor({ content, onChange }) {
       }),
     ],
     content,
+    shouldRerenderOnTransaction: true,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML())
     },
@@ -70,35 +75,15 @@ function RichTextEditor({ content, onChange }) {
     }
   }
 
-  const addVideo = async () => {
-    const url = prompt('أدخل رابط فيديو YouTube أو Vimeo:')
-    if (url) {
-      try {
-        const videoData = await videoService.getVideoThumbnail(url)
-        
-        // إنشاء HTML للفيديو مع الصورة المصغرة
-        const videoHTML = `
-          <div class="video-embed" data-video-url="${videoData.videoUrl}" data-embed-url="${videoData.embedUrl}">
-            <div class="video-thumbnail" style="position: relative; cursor: pointer;">
-              <img src="${videoData.thumbnailUrl}" alt="${videoData.title}" style="width: 100%; max-width: 640px; border-radius: 8px;" />
-              <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 68px; height: 48px;">
-                <svg viewBox="0 0 68 48" width="68" height="48">
-                  <path d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z" fill="#f00"></path>
-                  <path d="M 45,24 27,14 27,34" fill="#fff"></path>
-                </svg>
-              </div>
-            </div>
-            <p style="margin-top: 8px; font-size: 14px; color: #666;">
-              <strong>${videoData.title}</strong> - ${videoData.provider}
-            </p>
-          </div>
-        `
-        
-        editor.chain().focus().insertContent(videoHTML).run()
-        toast.success('تم إضافة الفيديو بنجاح')
-      } catch (error) {
-        toast.error('فشل تحميل معلومات الفيديو. تأكد من صحة الرابط.')
-      }
+  const addVideo = () => {
+    const url = prompt('أدخل رابط فيديو YouTube:')
+    if (!url) return
+
+    const added = editor.chain().focus().setYoutubeVideo({ src: url.trim() }).run()
+    if (added) {
+      toast.success('تم إضافة الفيديو بنجاح')
+    } else {
+      toast.error('الرابط ليس فيديو YouTube صالحًا')
     }
   }
 
@@ -212,7 +197,7 @@ function RichTextEditor({ content, onChange }) {
           type="button"
           onClick={addVideo}
           className="p-2 rounded hover:bg-gray-200 bg-red-50 hover:bg-red-100"
-          title="إضافة فيديو YouTube/Vimeo"
+          title="إضافة فيديو YouTube"
         >
           <Video className="w-5 h-5 text-red-600" />
         </button>

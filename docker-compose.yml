@@ -5,12 +5,11 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: articles-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ArticlesAppDb}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env file}
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -27,6 +26,7 @@ services:
       context: ./backend/ArticlesApp.API
       dockerfile: Dockerfile
     container_name: articles-backend
+    restart: unless-stopped
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
       - ASPNETCORE_URLS=${ASPNETCORE_URLS:-http://+:5001}
@@ -35,14 +35,13 @@ services:
       - JwtSettings__Issuer=${JWT_ISSUER:-ArticlesApp}
       - JwtSettings__Audience=${JWT_AUDIENCE:-ArticlesAppUsers}
       - JwtSettings__ExpiryInMinutes=${JWT_EXPIRY_MINUTES:-60}
-      - AISettings__OpenAIApiKey=${OPENAI_API_KEY:-}
+      - GoogleAuth__ClientId=${GOOGLE_CLIENT_ID:?Please set GOOGLE_CLIENT_ID in .env file}
+      - GoogleAuth__BootstrapAdminEmail=${ADMIN_EMAIL:-}
+      - Cors__AllowedOrigins__0=${FRONTEND_URL:?Please set FRONTEND_URL in .env file}
+      - BaseUrl=${BACKEND_BASE_URL:-http://localhost}
       - AISettings__GeminiApiKey=${GEMINI_API_KEY:-}
-    ports:
-      - "5001:5001"
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     networks:
       - articles-network
@@ -54,24 +53,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
-
-  # Redis Cache
-  redis:
-    image: redis:7-alpine
-    container_name: articles-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - articles-network
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    command: redis-server --appendonly yes
 
   # Frontend
   caddy:
@@ -96,7 +77,11 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Please set GOOGLE_CLIENT_ID in .env file}
     container_name: articles-frontend
+    restart: unless-stopped
     # Remove port mapping as Caddy will handle external access
     # ports:
     #   - "5173:80"
@@ -108,7 +93,6 @@ services:
 volumes:
   caddy_data:
   postgres_data:
-  redis_data:
 
 networks:
   articles-network:

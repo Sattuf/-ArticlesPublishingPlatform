@@ -22,6 +22,12 @@ public class CommentsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetComments(int articleId)
     {
+        var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!await _articleService.CanViewArticleAsync(articleId, viewerId, User.IsInRole("Admin")))
+        {
+            return NotFound(new { message = "Article not found" });
+        }
+
         var comments = await _commentService.GetArticleCommentsAsync(articleId);
         return Ok(comments);
     }
@@ -31,8 +37,12 @@ public class CommentsController : ControllerBase
     public async Task<IActionResult> CreateComment(int articleId, [FromBody] CreateCommentRequest request)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-        var isAdmin = User.IsInRole("Admin");
-        var (success, error, comment) = await _commentService.CreateCommentAsync(articleId, request, userId, isAdmin);
+        if (!await _articleService.CanViewArticleAsync(articleId, userId, User.IsInRole("Admin")))
+        {
+            return NotFound(new { message = "Article not found" });
+        }
+
+        var (success, error, comment) = await _commentService.CreateCommentAsync(articleId, request, userId);
 
         if (!success)
         {
@@ -63,7 +73,7 @@ public class CommentsManagementController : ControllerBase
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var isAdmin = User.IsInRole("Admin");
 
-        var (success, error) = await _commentService.DeleteCommentAsync(id, userId, isAdmin, null);
+        var (success, error) = await _commentService.DeleteCommentAsync(id, userId, isAdmin);
 
         if (!success)
         {

@@ -52,3 +52,6 @@ wwwroot/uploads/*
 
 # macOS
 .DS_Store
+
+# User uploads are runtime data
+ArticlesApp.API/wwwroot/uploads/profile-pictures/

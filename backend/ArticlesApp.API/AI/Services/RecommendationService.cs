@@ -31,7 +31,7 @@ public class RecommendationService : IRecommendationService
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
                 .Include(a => a.Comments)
-                .Where(a => a.Status == ArticleStatus.Published)
+                .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Where(a => a.AuthorId != userId); // استبعاد مقالات المستخدم نفسه
 
             // إذا كان لدينا اهتمامات، نبحث عن مقالات مشابهة
@@ -106,7 +106,7 @@ public class RecommendationService : IRecommendationService
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
                 .Include(a => a.Comments)
-                .Where(a => a.Id != articleId && a.Status == ArticleStatus.Published)
+                .Where(a => a.Id != articleId && a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Where(a => keywords.Any(k =>
                     EF.Functions.ILike(a.Title ?? string.Empty, $"%{k}%") ||
                     EF.Functions.ILike(a.Content ?? string.Empty, $"%{k}%")
@@ -122,7 +122,7 @@ public class RecommendationService : IRecommendationService
                     Content = a.Content,
                     FeaturedImage = null,
                     AuthorId = a.AuthorId,
-                    AuthorName = a.Author.DisplayName ?? a.Author.UserName ?? "Unknown",
+                    AuthorName = a.Author.DisplayName ?? "كاتب",
                     Status = a.Status.ToString(),
                     PublishedAt = a.PublishedAt,
                     ViewCount = a.ViewCount,
@@ -151,7 +151,7 @@ public class RecommendationService : IRecommendationService
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
                 .Include(a => a.Comments)
-                .Where(a => a.Status == ArticleStatus.Published)
+                .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Where(a => a.PublishedAt >= DateTime.UtcNow.AddDays(-30)) // آخر 30 يوم
                 .OrderByDescending(a => 
                     (a.ViewCount * 1) + 
@@ -168,7 +168,7 @@ public class RecommendationService : IRecommendationService
                     Content = a.Content,
                     FeaturedImage = null,
                     AuthorId = a.AuthorId,
-                    AuthorName = a.Author.DisplayName ?? a.Author.UserName ?? "Unknown",
+                    AuthorName = a.Author.DisplayName ?? "كاتب",
                     Status = a.Status.ToString(),
                     PublishedAt = a.PublishedAt,
                     ViewCount = a.ViewCount,
@@ -185,25 +185,6 @@ public class RecommendationService : IRecommendationService
         {
             _logger.LogError(ex, "خطأ في الحصول على المقالات الرائجة");
             return new List<ArticleDto>();
-        }
-    }
-
-    public async Task UpdateUserPreferencesAsync(string userId, int articleId, UserAction action)
-    {
-        try
-        {
-            // في المستقبل، يمكن حفظ هذه البيانات في جدول منفصل
-            // لتحليل سلوك المستخدم وتحسين التوصيات
-            
-            _logger.LogInformation(
-                "تحديث تفضيلات المستخدم: UserId={UserId}, ArticleId={ArticleId}, Action={Action}",
-                userId, articleId, action);
-
-            await Task.CompletedTask;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "خطأ في تحديث تفضيلات المستخدم");
         }
     }
 

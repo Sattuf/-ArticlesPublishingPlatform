@@ -3,7 +3,7 @@
 > منصة حديثة لنشر وقراءة المقالات مع دعم الذكاء الاصطناعي وتسجيل الدخول عبر Google
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8.0-purple.svg)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
 [![React](https://img.shields.io/badge/React-18.2-blue.svg)](https://reactjs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Latest-blue.svg)](https://www.postgresql.org/)
 
@@ -13,9 +13,6 @@
 
 ### 🔐 المصادقة والأمان
 - ✅ **تسجيل دخول بضغطة واحدة عبر Google OAuth** (جديد في v1.2.0)
-- ✅ تسجيل دخول تقليدي بالبريد الإلكتروني وكلمة المرور
-- ✅ استعادة كلمة المرور
-- ✅ تأكيد البريد الإلكتروني (للمستخدمين التقليديين فقط)
 - ✅ JWT للمصادقة
 - ✅ نظام أدوار (Reader, Author, Admin)
 
@@ -50,10 +47,9 @@
 
 ### المتطلبات الأساسية
 
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download)
-- [Node.js 18+](https://nodejs.org/)
-- [PostgreSQL 14+](https://www.postgresql.org/)
-- [Redis](https://redis.io/) (اختياري للتخزين المؤقت)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
+- [Node.js 22+](https://nodejs.org/)
+- [PostgreSQL 14+](https://www.postgresql.org/) للنشر فقط
 
 ### التثبيت
 
@@ -64,103 +60,61 @@ git clone https://github.com/Sattuf/-ArticlesPublishingPlatform.git
 cd -ArticlesPublishingPlatform
 ```
 
-#### 2. إعداد Backend
+#### 2. التجربة المحلية السريعة
 
-```bash
-cd backend/ArticlesApp.API
+لا تحتاج PostgreSQL ولا Docker ولا حساب Google، ويكفي .NET 10 SDK وNode.js:
 
-# Restore packages
-dotnet restore
-
-# إعداد قاعدة البيانات
-# قم بتحديث connection string في appsettings.json
-dotnet ef database update
-
-# (اختياري) إعداد Google OAuth
-dotnet user-secrets set "Authentication:Google:ClientId" "your-client-id"
-dotnet user-secrets set "Authentication:Google:ClientSecret" "your-client-secret"
-
-# تشغيل Backend
-dotnet run
+```powershell
+.\run-local.ps1
 ```
 
-Backend سيعمل على: `http://localhost:5001`
+افتح http://localhost:5173/login واختر حساب مدير أو كاتب أو قارئ من لوحة الدخول التجريبي.
+تُحفظ البيانات في `backend/ArticlesApp.API/articles-local.db`، واحذف هذا الملف لتبدأ من جديد.
+الدخول التجريبي والبيانات التجريبية يعملان في بيئة `Development` فقط، ولا وجود لهما في الإنتاج.
 
-#### 3. إعداد Frontend
+#### 3. إعداد المتغيرات للنشر
 
 ```bash
-cd frontend
-
-# تثبيت الحزم
-npm install
-
-# (اختياري) إنشاء ملف .env للـ Google OAuth
 cp .env.example .env
-# قم بتحديث VITE_GOOGLE_CLIENT_ID في .env
+cp frontend/.env.example frontend/.env
+```
 
-# تشغيل Frontend
+عبّئ في `.env` الرئيسي: `JWT_SECRET_KEY` (32 بايت على الأقل) و`GOOGLE_CLIENT_ID` و`ADMIN_EMAIL`.
+وللتشغيل دون Docker أضف `DB_CONNECTION`، وللتشغيل عبر Docker أضف `POSTGRES_PASSWORD`.
+وعبّئ `VITE_GOOGLE_CLIENT_ID` في `frontend/.env` بقيمة `GOOGLE_CLIENT_ID` نفسها.
+
+حساب Google المحدد في `ADMIN_EMAIL` يصبح مديرًا عند أول دخول، ومنه تُرقّى بقية الحسابات.
+لا توجد حسابات افتراضية ولا كلمات مرور مخزنة. لا تكتب أي سر في `appsettings.json`.
+
+#### 4. التشغيل
+
+```bash
+# الخلفية: تطبّق الترحيلات تلقائيًا عند الإقلاع، وتحتاج DB_CONNECTION
+cd backend/ArticlesApp.API
+dotnet run
+
+# الواجهة
+cd frontend
+npm ci
 npm run dev
+
+# أو كل شيء عبر Docker
+docker compose up -d --build
 ```
 
-Frontend سيعمل على: `http://localhost:5173`
+#### 5. الاختبارات
 
----
-
-## 🔧 الإعدادات
-
-### Backend Configuration
-
-قم بتحديث `appsettings.json`:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Database=ArticlesAppDb;Username=postgres;Password=yourpassword"
-  },
-  "JwtSettings": {
-    "SecretKey": "your-secret-key-here",
-    "Issuer": "ArticlesApp",
-    "Audience": "ArticlesAppUsers",
-    "ExpiryInMinutes": 60
-  },
-  "EmailSettings": {
-    "SmtpHost": "smtp.gmail.com",
-    "SmtpPort": 587,
-    "FromAddress": "your-email@gmail.com",
-    "Username": "your-email@gmail.com",
-    "Password": "your-app-password"
-  },
-  "FrontendSettings": {
-    "BaseUrl": "http://localhost:5173"
-  }
-}
-```
-
-### Frontend Configuration
-
-قم بإنشاء ملف `.env`:
-
-```env
-VITE_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
-VITE_API_BASE_URL=http://localhost:5001/api
+```bash
+cd backend/ArticlesApp.API.Tests
+dotnet test
 ```
 
 ---
 
 ## 📖 التوثيق
 
-### دلائل شاملة:
-
-- 📘 [دليل إعداد Google OAuth](GOOGLE_OAUTH_SETUP.md) - **جديد!**
-- 📗 [دليل البدء السريع](QUICK_START.md)
-- 📙 [دليل النشر](DEPLOYMENT.md)
-- 📕 [دليل الأمان](SECURITY.md)
-- 📔 [التحسينات المعمارية](ARCHITECTURE_IMPROVEMENTS.md)
-
-### سجل التغييرات:
-
-- 📋 [الإصدار 1.2.0](CHANGELOG_v1.2.0.md) - **أحدث إصدار**
-- 📋 [سجل التغييرات الكامل](CHANGELOG.md)
+- [إعداد Google OAuth](GOOGLE_OAUTH_SETUP.md)
+- [إعدادات الأمان](SECURITY_CONFIGURATION.md)
 
 ---
 
@@ -193,12 +147,10 @@ ArticlesPublishingPlatform/
 ## 🛠️ التقنيات المستخدمة
 
 ### Backend:
-- **Framework**: ASP.NET Core 8.0
+- **Framework**: ASP.NET Core 10.0
 - **ORM**: Entity Framework Core
 - **Database**: PostgreSQL
 - **Authentication**: ASP.NET Identity + JWT + Google OAuth
-- **Caching**: Redis
-- **AI**: ML.NET (للتوصيات)
 
 ### Frontend:
 - **Framework**: React 18.2

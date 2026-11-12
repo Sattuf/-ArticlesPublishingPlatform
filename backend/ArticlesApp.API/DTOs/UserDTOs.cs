@@ -45,13 +45,3 @@ public class UpdateProfileRequest
     [MaxLength(500)]
     public string? Bio { get; set; }
 }
-
-public class ChangePasswordRequest
-{
-    [Required]
-    public string CurrentPassword { get; set; } = string.Empty;
-
-    [Required]
-    [MinLength(8)]
-    public string NewPassword { get; set; } = string.Empty;
-}
