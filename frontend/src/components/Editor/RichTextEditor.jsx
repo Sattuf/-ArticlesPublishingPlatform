@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
@@ -44,6 +45,13 @@ function RichTextEditor({ content, onChange }) {
       onChange(editor.getHTML())
     },
   })
+
+  // Keep the editor in sync when the content is replaced from outside (loaded draft, AI suggestions).
+  useEffect(() => {
+    if (editor && !editor.isDestroyed && content !== undefined && content !== editor.getHTML()) {
+      editor.commands.setContent(content || '', { emitUpdate: false })
+    }
+  }, [content, editor])
 
   const handleImageUpload = async () => {
     const input = document.createElement('input')

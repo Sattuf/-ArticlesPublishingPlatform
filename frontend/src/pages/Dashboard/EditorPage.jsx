@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
@@ -9,6 +9,8 @@ import {
   clearDraft,
 } from '../../store/slices/editorSlice'
 import RichTextEditor from '../../components/Editor/RichTextEditor'
+import AcademicAssistant from '../../components/Academic/AcademicAssistant'
+import { htmlToText, textToHtml } from '../../components/Academic/textUtils'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
 import { Save, Eye, FileText, BookOpen } from 'lucide-react'
@@ -20,6 +22,8 @@ function EditorPage() {
   const dispatch = useDispatch()
   const { draft, article, saving, loading } = useSelector((state) => state.editor)
   const { user } = useSelector((state) => state.auth)
+  const draftRef = useRef(draft)
+  draftRef.current = draft
   const [showPreview, setShowPreview] = useState(false)
   const [series, setSeries] = useState([])
   const [loadingSeries, setLoadingSeries] = useState(false)
@@ -321,6 +325,22 @@ function EditorPage() {
                 💡 اكتب المحتوى أولاً، ثم استخدم أزرار الذكاء الاصطناعي أعلاه لتوليد العنوان والملخص والوسوم
               </p>
             </div>
+
+            {/* Academic language tools (LLM) */}
+            <AcademicAssistant
+              tabs={['language', 'summary', 'concepts', 'quiz']}
+              title="مساعد الكتابة الأكاديمية"
+              getSource={() => {
+                const text = htmlToText(draftRef.current.content || '')
+                return text ? { text } : null
+              }}
+              getText={() => htmlToText(draftRef.current.content || '')}
+              onApply={(text) => {
+                if (window.confirm('سيُستبدل محتوى المقال بالنص الناتج (مع فقدان التنسيق). هل تريد المتابعة؟')) {
+                  dispatch(updateDraft({ content: textToHtml(text) }))
+                }
+              }}
+            />
           </div>
         ) : (
           <div className="border border-gray-300 rounded-lg p-6">
