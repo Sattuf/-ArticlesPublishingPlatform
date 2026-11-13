@@ -17,8 +17,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
     public string ProviderName => "Gemini";
     public bool IsAvailable => !string.IsNullOrWhiteSpace(_settings.GeminiApiKey);
 
-    private const string Model = "gemini-1.5-flash";
-    private const string EndpointTemplate = "https://generativelanguage.googleapis.com/v1beta/models/{0}:generateContent?key={1}";
+    private const string EndpointTemplate = "https://generativelanguage.googleapis.com/v1beta/models/{0}:generateContent";
 
     public GeminiSummarizationProvider(
         IHttpClientFactory httpClientFactory,
@@ -185,13 +184,14 @@ public class GeminiSummarizationProvider : ISummarizationProvider
 
     private async Task<string> CallGeminiAsync(object body, CancellationToken ct)
     {
-        var url = string.Format(EndpointTemplate, Model + "-latest", _settings.GeminiApiKey);
+        var url = string.Format(EndpointTemplate, Uri.EscapeDataString(_settings.GeminiModel));
         var json = JsonSerializer.Serialize(body);
         using var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json")
         };
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        request.Headers.Add("x-goog-api-key", _settings.GeminiApiKey);
 
         using var response = await _httpClient.SendAsync(request, ct);
         var responseText = await response.Content.ReadAsStringAsync(ct);

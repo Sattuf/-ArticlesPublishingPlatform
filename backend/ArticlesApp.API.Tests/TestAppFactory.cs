@@ -32,6 +32,9 @@ public class TestAppFactory : WebApplicationFactory<ApplicationDbContext>
 
     public FakeGoogleTokenValidator Google { get; } = new();
 
+    /// <summary>Extra service overrides applied after the app's own registrations.</summary>
+    public Action<IServiceCollection>? ConfigureServices { get; set; }
+
     public TestAppFactory(string environment = "Development")
     {
         _environment = environment;
@@ -66,6 +69,7 @@ public class TestAppFactory : WebApplicationFactory<ApplicationDbContext>
 
             services.AddDbContext<ApplicationDbContext>(o => o.UseSqlite(_connection));
             services.AddSingleton<IGoogleTokenValidator>(Google);
+            ConfigureServices?.Invoke(services);
         });
     }
 

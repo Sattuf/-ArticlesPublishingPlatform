@@ -21,6 +21,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AuditLog> AuditLogs { get; set; }
     public DbSet<ArticleSeries> ArticleSeries { get; set; }
     public DbSet<ArticleSeriesItem> ArticleSeriesItems { get; set; }
+    public DbSet<Book> Books { get; set; }
+    public DbSet<BookChapter> BookChapters { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -148,6 +150,38 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(e => new { e.SeriesId, e.Order }).IsUnique(); // Ensure unique order within a series
             entity.Property(e => e.Order).IsRequired();
+        });
+
+        // Book configuration
+        builder.Entity<Book>(entity =>
+        {
+            entity.HasIndex(e => e.Slug).IsUnique();
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.AuthorId);
+
+            entity.HasOne(e => e.Author)
+                .WithMany()
+                .HasForeignKey(e => e.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Category)
+                .WithMany()
+                .HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        builder.Entity<BookChapter>(entity =>
+        {
+            entity.HasIndex(e => new { e.BookId, e.Order });
+
+            entity.HasOne(e => e.Book)
+                .WithMany(b => b.Chapters)
+                .HasForeignKey(e => e.BookId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(e => !e.Book.IsDeleted);
         });
 
         // AuditLog configuration

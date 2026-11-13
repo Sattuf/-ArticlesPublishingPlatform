@@ -6,6 +6,7 @@ using ArticlesApp.API.Middleware;
 using ArticlesApp.API.Services;
 using ArticlesApp.API.Services.AI;
 using ArticlesApp.API.Services.AI.Providers;
+using ArticlesApp.API.Services.AI.Llm;
 using Microsoft.Extensions.DependencyInjection;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -205,15 +206,14 @@ builder.Services.AddAuthorization(options =>
 builder.Services.Configure<AISettings>(builder.Configuration.GetSection("AISettings"));
 builder.Services.PostConfigure<AISettings>(settings =>
 {
-    // Allow using plain GEMINI_API_KEY from environment if AISettings:GeminiApiKey is not set
-    var envKey = string.IsNullOrWhiteSpace(settings.GeminiApiKey)
-        ? Environment.GetEnvironmentVariable("GEMINI_API_KEY")
-        : settings.GeminiApiKey;
-    if (!string.IsNullOrWhiteSpace(envKey))
-    {
-        settings.GeminiApiKey = envKey;
-        settings.DefaultProvider = "Gemini";
-    }
+    // API keys come from the environment / .env (OPENAI_API_KEY, GEMINI_API_KEY).
+    static string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : null;
+    settings.OpenAIApiKey = Env("OPENAI_API_KEY") ?? settings.OpenAIApiKey;
+    settings.OpenAIModel = Env("OPENAI_MODEL") ?? settings.OpenAIModel;
+    settings.OpenAIBaseUrl = Env("OPENAI_BASE_URL") ?? settings.OpenAIBaseUrl;
+    settings.GeminiApiKey = Env("GEMINI_API_KEY") ?? settings.GeminiApiKey;
+    settings.GeminiModel = Env("GEMINI_MODEL") ?? settings.GeminiModel;
+    settings.DefaultProvider = Env("AI_PROVIDER") ?? settings.DefaultProvider;
 });
 
 // Google sign-in
@@ -243,6 +243,11 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(10)));
     options.AddPolicy("ai", context =>
         RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(60)));
+    // LLM calls cost money: limit them per signed-in user (falling back to IP).
+    options.AddPolicy("llm", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ClientKey(context),
+            _ => PerMinute(builder.Configuration.GetValue("AISettings:RequestsPerMinute", 20))));
 });
 
 // The API is only reachable through the Caddy proxy, which sets X-Forwarded-For.
@@ -286,6 +291,16 @@ builder.Services.AddScoped<IContentModerationService, ContentModerationService>(
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<IPlagiarismService, PlagiarismService>();
 builder.Services.AddScoped<ISummarizationService, SummarizationService>();
+
+// Academic LLM tools (OpenAI / Gemini with local fallback)
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ILlmClient, OpenAILlmClient>();
+builder.Services.AddSingleton<ILlmClient, GeminiLlmClient>();
+builder.Services.AddSingleton<ILlmClientResolver, LlmClientResolver>();
+builder.Services.AddScoped<IAcademicAssistantService, AcademicAssistantService>();
+
+// Books
+builder.Services.AddScoped<IBookService, BookService>();
 
 // Admin Services
 builder.Services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
