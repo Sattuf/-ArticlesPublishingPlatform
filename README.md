@@ -65,8 +65,18 @@ cd -ArticlesPublishingPlatform
 لا تحتاج PostgreSQL ولا Docker ولا حساب Google، ويكفي .NET 10 SDK وNode.js:
 
 ```powershell
+# Windows
 .\run-local.ps1
 ```
+
+```bash
+# macOS / Linux
+./run-local.sh
+```
+
+عند أول تشغيل يطلب السكربت مفتاح Gemini (من https://aistudio.google.com/apikey) ويحفظه في الملف `gemini.env`.
+هذا الملف مستثنى من git ولا يُرفع أبدًا. احذفه إذا أردت تغيير المفتاح. وإذا ضغطت Enter دون مفتاح يعمل التلخيص بالمزود المحلي.
+النموذج الافتراضي `gemini-2.5-flash`، ويمكن تغييره عبر `AISettings__GeminiModel`.
 
 افتح http://localhost:5173/login واختر حساب مدير أو كاتب أو قارئ من لوحة الدخول التجريبي.
 تُحفظ البيانات في `backend/ArticlesApp.API/articles-local.db`، واحذف هذا الملف لتبدأ من جديد.
