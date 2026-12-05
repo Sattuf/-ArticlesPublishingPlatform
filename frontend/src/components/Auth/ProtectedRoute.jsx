@@ -1,3 +1,4 @@
+// Korumalı sayfa sarmalayıcısı: giriş yapılmamışsa giriş sayfasına, rol yetmiyorsa ana sayfaya yönlendirir.
 import { Navigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 

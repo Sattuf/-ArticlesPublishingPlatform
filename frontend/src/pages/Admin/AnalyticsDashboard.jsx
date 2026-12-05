@@ -1,4 +1,7 @@
+// Yönetici istatistik paneli: kullanıcı/makale sayıları, büyüme grafikleri, en iyi yazarlar ve akıllı öneriler.
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { localeOf } from '../../i18n';
 import analyticsService from '../../services/analyticsService';
 import StatsCard from '../../components/analytics/StatsCard';
 import LineChart from '../../components/analytics/LineChart';
@@ -6,6 +9,9 @@ import { RefreshCw, Download } from 'lucide-react';
 import './AnalyticsDashboard.css';
 
 const AnalyticsDashboard = () => {
+  const { t, i18n } = useTranslation();
+  const locale = localeOf(i18n.language);
+  const fmt = (n) => (n ?? 0).toLocaleString(locale);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -25,7 +31,7 @@ const AnalyticsDashboard = () => {
       setStats(data);
     } catch (err) {
       console.error('Error fetching analytics:', err);
-      setError(err.response?.data?.message || 'فشل تحميل الإحصائيات');
+      setError(err.response?.data?.message || t('adminStats.loadFailed'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -41,7 +47,7 @@ const AnalyticsDashboard = () => {
     if (autoRefresh) {
       interval = setInterval(() => {
         fetchDashboardStats(true);
-      }, 60000); // تحديث كل دقيقة
+      }, 60000); // Her dakika yenile
     }
     return () => clearInterval(interval);
   }, [autoRefresh, fetchDashboardStats]);
@@ -63,7 +69,7 @@ const AnalyticsDashboard = () => {
     return (
       <div className="analytics-loading">
         <div className="spinner"></div>
-        <p>جاري تحميل الإحصائيات...</p>
+        <p>{t('adminStats.loading')}</p>
       </div>
     );
   }
@@ -71,10 +77,10 @@ const AnalyticsDashboard = () => {
   if (error) {
     return (
       <div className="analytics-error">
-        <h2>⚠️ خطأ</h2>
+        <h2>⚠️ {t('common.error')}</h2>
         <p>{error}</p>
-        <button onClick={fetchDashboardStats} className="retry-btn">
-          إعادة المحاولة
+        <button onClick={() => fetchDashboardStats()} className="retry-btn">
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -88,9 +94,9 @@ const AnalyticsDashboard = () => {
     <div className="analytics-dashboard">
       <header className="dashboard-header">
         <div>
-          <h1>📊 لوحة الإحصائيات</h1>
+          <h1>📊 {t('adminStats.title')}</h1>
           <p className="dashboard-subtitle">
-            نظرة شاملة على أداء المنصة
+            {t('adminStats.subtitle')}
           </p>
         </div>
         <div className="dashboard-controls">
@@ -100,20 +106,20 @@ const AnalyticsDashboard = () => {
               checked={autoRefresh}
               onChange={(e) => setAutoRefresh(e.target.checked)}
             />
-            <span>تحديث تلقائي</span>
+            <span>{t('adminStats.autoRefresh')}</span>
           </label>
           <button
             onClick={() => fetchDashboardStats(true)}
             disabled={refreshing}
             className="refresh-btn"
-            title="تحديث البيانات"
+            title={t('adminStats.refresh')}
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'spinning' : ''}`} />
           </button>
           <button
             onClick={handleExport}
             className="export-btn"
-            title="تصدير البيانات"
+            title={t('adminStats.export')}
           >
             <Download className="w-4 h-4" />
           </button>
@@ -122,91 +128,91 @@ const AnalyticsDashboard = () => {
             onChange={(e) => setTimeRange(Number(e.target.value))}
             className="time-range-select"
           >
-            <option value={7}>آخر 7 أيام</option>
-            <option value={30}>آخر 30 يوم</option>
-            <option value={90}>آخر 3 أشهر</option>
+            <option value={7}>{t('adminStats.last7')}</option>
+            <option value={30}>{t('adminStats.last30')}</option>
+            <option value={90}>{t('adminStats.last90')}</option>
           </select>
         </div>
       </header>
 
-      {/* Quick Stats Summary */}
+      {/* Kısa özet */}
       <div className="quick-summary">
         <div className="summary-item">
-          <span className="summary-label">آخر تحديث</span>
-          <span className="summary-value">{new Date().toLocaleString('en-US')}</span>
+          <span className="summary-label">{t('adminStats.lastUpdate')}</span>
+          <span className="summary-value">{new Date().toLocaleString(locale)}</span>
         </div>
         <div className="summary-item">
-          <span className="summary-label">الفترة الزمنية</span>
-          <span className="summary-value">{timeRange} يوم</span>
+          <span className="summary-label">{t('adminStats.period')}</span>
+          <span className="summary-value">{t('adminStats.days', { count: timeRange })}</span>
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {/* İstatistik kartları */}
       <div className="stats-grid">
         <StatsCard 
-          title="إجمالي المستخدمين"
+          title={t('adminStats.totalUsers')}
           value={stats.totalUsers}
           icon="👥"
           color="#3B82F6"
         />
         <StatsCard 
-          title="المستخدمين النشطين"
+          title={t('adminStats.activeUsers')}
           value={stats.activeUsers}
           icon="✨"
           color="#10B981"
         />
         <StatsCard 
-          title="إجمالي المقالات"
+          title={t('adminStats.totalArticles')}
           value={stats.totalArticles}
           icon="📝"
           color="#8B5CF6"
         />
         <StatsCard 
-          title="المقالات المنشورة"
+          title={t('adminStats.publishedArticles')}
           value={stats.publishedArticles}
           icon="✅"
           color="#10B981"
         />
         <StatsCard 
-          title="إجمالي المشاهدات"
+          title={t('adminStats.totalViews')}
           value={stats.totalViews}
           icon="👁️"
           color="#F59E0B"
         />
         <StatsCard 
-          title="إجمالي الإعجابات"
+          title={t('adminStats.totalLikes')}
           value={stats.totalLikes}
           icon="❤️"
           color="#EF4444"
         />
         <StatsCard 
-          title="إجمالي التعليقات"
+          title={t('adminStats.totalComments')}
           value={stats.totalComments}
           icon="💬"
           color="#06B6D4"
         />
         <StatsCard 
-          title="معدل التفاعل"
+          title={t('adminStats.engagementRate')}
           value={`${stats.engagementRate.toFixed(2)}%`}
           icon="📈"
           color="#8B5CF6"
         />
       </div>
 
-      {/* Growth Charts */}
+      {/* Büyüme grafikleri */}
       {stats.userGrowthChart && stats.userGrowthChart.length > 0 && (
         <div className="charts-section">
           <div className="charts-grid">
             <LineChart
               data={stats.userGrowthChart}
-              title="📈 نمو المستخدمين"
+              title={`📈 ${t('adminStats.userGrowth')}`}
               color="#3B82F6"
               height={250}
             />
             {stats.articleGrowthChart && stats.articleGrowthChart.length > 0 && (
               <LineChart
                 data={stats.articleGrowthChart}
-                title="📝 نمو المقالات"
+                title={`📝 ${t('adminStats.articleGrowth')}`}
                 color="#8B5CF6"
                 height={250}
               />
@@ -215,7 +221,7 @@ const AnalyticsDashboard = () => {
           {stats.engagementChart && stats.engagementChart.length > 0 && (
             <LineChart
               data={stats.engagementChart}
-              title="💬 التفاعل اليومي (إعجابات + تعليقات)"
+              title={`💬 ${t('adminStats.dailyEngagement')}`}
               color="#10B981"
               height={250}
             />
@@ -223,10 +229,10 @@ const AnalyticsDashboard = () => {
         </div>
       )}
 
-      {/* Article Status Distribution */}
+      {/* Makale durum dağılımı */}
       {stats.articleStatusDistribution && stats.articleStatusDistribution.length > 0 && (
         <div className="section">
-          <h2>📊 توزيع حالة المقالات</h2>
+          <h2>📊 {t('adminStats.statusDistribution')}</h2>
           <div className="status-distribution">
             {stats.articleStatusDistribution.map((item, index) => (
               <div key={index} className="status-item">
@@ -235,7 +241,7 @@ const AnalyticsDashboard = () => {
                   backgroundColor: item.color 
                 }}></div>
                 <div className="status-info">
-                  <span className="status-name">{item.name}</span>
+                  <span className="status-name">{item.status !== undefined ? t(`status.${item.status}`, { defaultValue: item.name }) : item.name}</span>
                   <span className="status-value">{item.value} ({item.percentage.toFixed(1)}%)</span>
                 </div>
               </div>
@@ -244,19 +250,19 @@ const AnalyticsDashboard = () => {
         </div>
       )}
 
-      {/* Top Authors */}
+      {/* En iyi yazarlar */}
       {stats.topAuthors && stats.topAuthors.length > 0 && (
         <div className="section">
-          <h2>🏆 أفضل الكتّاب</h2>
+          <h2>🏆 {t('adminStats.topAuthors')}</h2>
           <div className="table-container">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>الكاتب</th>
-                  <th>المقالات</th>
-                  <th>المشاهدات</th>
-                  <th>الإعجابات</th>
-                  <th>التعليقات</th>
+                  <th>{t('common.author')}</th>
+                  <th>{t('adminStats.articles')}</th>
+                  <th>{t('adminStats.views')}</th>
+                  <th>{t('adminStats.likes')}</th>
+                  <th>{t('adminStats.comments')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -269,9 +275,9 @@ const AnalyticsDashboard = () => {
                       </div>
                     </td>
                     <td>{author.articleCount}</td>
-                    <td>{author.totalViews.toLocaleString('en-US')}</td>
-                    <td>{author.totalLikes.toLocaleString('en-US')}</td>
-                    <td>{author.totalComments.toLocaleString('en-US')}</td>
+                    <td>{fmt(author.totalViews)}</td>
+                    <td>{fmt(author.totalLikes)}</td>
+                    <td>{fmt(author.totalComments)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -280,19 +286,19 @@ const AnalyticsDashboard = () => {
         </div>
       )}
 
-      {/* Top Articles */}
+      {/* En çok görüntülenen makaleler */}
       {stats.topArticles && stats.topArticles.length > 0 && (
         <div className="section">
-          <h2>🔥 أكثر المقالات مشاهدة</h2>
+          <h2>🔥 {t('adminStats.topArticles')}</h2>
           <div className="table-container">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>العنوان</th>
-                  <th>الكاتب</th>
-                  <th>المشاهدات</th>
-                  <th>الإعجابات</th>
-                  <th>التعليقات</th>
+                  <th>{t('adminStats.titleCol')}</th>
+                  <th>{t('common.author')}</th>
+                  <th>{t('adminStats.views')}</th>
+                  <th>{t('adminStats.likes')}</th>
+                  <th>{t('adminStats.comments')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -305,9 +311,9 @@ const AnalyticsDashboard = () => {
                       </div>
                     </td>
                     <td>{article.authorName}</td>
-                    <td>{article.viewCount.toLocaleString('en-US')}</td>
-                    <td>{article.likeCount.toLocaleString('en-US')}</td>
-                    <td>{article.commentCount.toLocaleString('en-US')}</td>
+                    <td>{fmt(article.viewCount)}</td>
+                    <td>{fmt(article.likeCount)}</td>
+                    <td>{fmt(article.commentCount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -316,16 +322,16 @@ const AnalyticsDashboard = () => {
         </div>
       )}
 
-      {/* AI Insights */}
+      {/* Akıllı öneriler */}
       {stats.insights && stats.insights.length > 0 && (
         <div className="section">
-          <h2>💡 رؤى ذكية</h2>
+          <h2>💡 {t('adminStats.insights')}</h2>
           <div className="insights-grid">
             {stats.insights.map((insight, index) => (
-              <div key={index} className="insight-card" style={{ borderLeftColor: insight.color }}>
+              <div key={index} className="insight-card" style={{ borderInlineStartColor: insight.color }}>
                 <div className="insight-header">
                   <span className="insight-icon">{insight.icon}</span>
-                  <span className={`insight-type ${insight.type}`}>{insight.type}</span>
+                  <span className={`insight-type ${insight.type}`}>{t(`adminStats.insightTypes.${insight.type}`, { defaultValue: insight.type })}</span>
                 </div>
                 <h3 className="insight-title">{insight.title}</h3>
                 <p className="insight-description">{insight.description}</p>

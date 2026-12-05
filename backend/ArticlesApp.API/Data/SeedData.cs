@@ -8,7 +8,7 @@ public static class SeedData
     {
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-        // Seed roles
+        // Rolleri oluştur
         string[] roleNames = { "Admin", "Author", "Reader" };
         foreach (var roleName in roleNames)
         {

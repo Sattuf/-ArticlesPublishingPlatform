@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # PostgreSQL Database
+  # PostgreSQL veritabanı
   postgres:
     image: postgres:15-alpine
     container_name: articles-db
@@ -20,7 +20,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Backend API
+  # Sunucu (API)
   backend:
     build:
       context: ./backend/ArticlesApp.API
@@ -54,15 +54,15 @@ services:
       retries: 3
       start_period: 40s
 
-  # Frontend
+  # Caddy ters vekil sunucusu (dış erişim noktası)
   caddy:
     image: caddy:2-alpine
     container_name: articles-caddy
     restart: unless-stopped
     ports:
-      # The Caddyfile is configured to listen on port 80 for HTTP
+      # Caddyfile, HTTP için 80 numaralı portu dinler
       - "80:80"
-      # In a production environment, you would map 443:443 for HTTPS
+      # Üretimde HTTPS için 443:443 de eşlenmelidir
       # - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
@@ -82,7 +82,7 @@ services:
         VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Please set GOOGLE_CLIENT_ID in .env file}
     container_name: articles-frontend
     restart: unless-stopped
-    # Remove port mapping as Caddy will handle external access
+    # Dış erişimi Caddy sağladığı için port eşlemesi yok
     # ports:
     #   - "5173:80"
     depends_on:

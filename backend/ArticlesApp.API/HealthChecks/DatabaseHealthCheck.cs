@@ -4,7 +4,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace ArticlesApp.API.HealthChecks;
 
 /// <summary>
-/// فحص صحة الاتصال بقاعدة البيانات
+/// Veritabanı bağlantısının sağlık kontrolü
 /// </summary>
 public class DatabaseHealthCheck : IHealthCheck
 {
@@ -23,16 +23,16 @@ public class DatabaseHealthCheck : IHealthCheck
     {
         try
         {
-            // محاولة الاتصال بقاعدة البيانات
+            // Veritabanına bağlanmayı dene
             await _context.Database.CanConnectAsync(cancellationToken);
 
-            return HealthCheckResult.Healthy("Database connection is healthy");
+            return HealthCheckResult.Healthy("Veritabanı bağlantısı sağlıklı");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Database health check failed");
             return HealthCheckResult.Unhealthy(
-                "Database connection failed",
+                "Veritabanı bağlantısı başarısız",
                 ex);
         }
     }

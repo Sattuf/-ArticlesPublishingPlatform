@@ -4,27 +4,27 @@ using ArticlesApp.API.Models;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// نظام التوصيات الذكي
+/// Akıllı öneri sistemi
 /// </summary>
 public interface IRecommendationService
 {
     /// <summary>
-    /// توصيات مخصصة للمستخدم
+    /// Kullanıcıya özel öneriler
     /// </summary>
     Task<List<ArticleDto>> GetPersonalizedRecommendationsAsync(string userId, int count = 10);
     
     /// <summary>
-    /// مقالات مشابهة
+    /// Benzer makaleler
     /// </summary>
     Task<List<ArticleDto>> GetSimilarArticlesAsync(int articleId, int count = 5);
     
     /// <summary>
-    /// المقالات الرائجة
+    /// Popüler makaleler
     /// </summary>
     Task<List<ArticleDto>> GetTrendingArticlesAsync(int count = 10);
     
     /// <summary>
-    /// الحصول على اهتمامات المستخدم
+    /// Kullanıcının ilgi alanlarını getirir
     /// </summary>
     Task<List<string>> GetUserInterestsAsync(string userId);
 }

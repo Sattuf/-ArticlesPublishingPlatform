@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ArticlesApp.API.Controllers;
 
 /// <summary>
-/// Passwordless sign-in for local trials. Outside Development this route does not exist.
+/// Yerel denemeler için şifresiz giriş. Development ortamı dışında bu yol yoktur.
 /// </summary>
 [ApiController]
 [Route("api/dev-auth")]

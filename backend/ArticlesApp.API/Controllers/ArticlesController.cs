@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
 using ArticlesApp.API.Services;
@@ -8,7 +9,7 @@ using System.Security.Claims;
 namespace ArticlesApp.API.Controllers;
 
 /// <summary>
-/// Controller لإدارة المقالات
+/// Makaleleri yöneten denetleyici
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
@@ -27,12 +28,12 @@ public class ArticlesController : ControllerBase
     private bool IsAdmin => User.IsInRole("Admin");
 
     /// <summary>
-    /// الحصول على مقالات مؤلف محدد
+    /// Belirli bir yazarın makalelerini getirir
     /// </summary>
-    /// <param name="authorId">معرف المؤلف</param>
-    /// <param name="page">رقم الصفحة</param>
-    /// <param name="pageSize">عدد العناصر في الصفحة</param>
-    /// <returns>قائمة المقالات مع معلومات الترقيم</returns>
+    /// <param name="authorId">Yazar kimliği</param>
+    /// <param name="page">Sayfa numarası</param>
+    /// <param name="pageSize">Sayfa başına öğe sayısı</param>
+    /// <returns>Sayfalama bilgisiyle makale listesi</returns>
     [HttpGet("author/{authorId}")]
     public async Task<IActionResult> GetArticlesByAuthor(
         string authorId,
@@ -55,15 +56,15 @@ public class ArticlesController : ControllerBase
     }
 
     /// <summary>
-    /// الحصول على قائمة المقالات مع إمكانية التصفية
+    /// Makale listesini filtreleme seçenekleriyle getirir
     /// </summary>
-    /// <param name="page">رقم الصفحة</param>
-    /// <param name="pageSize">عدد العناصر في الصفحة</param>
-    /// <param name="status">حالة المقال (اختياري)</param>
-    /// <param name="authorId">معرف المؤلف (اختياري)</param>
-    /// <param name="categoryId">معرف الفئة (اختياري)</param>
-    /// <param name="search">نص البحث (اختياري)</param>
-    /// <returns>قائمة المقالات المصفاة</returns>
+    /// <param name="page">Sayfa numarası</param>
+    /// <param name="pageSize">Sayfa başına öğe sayısı</param>
+    /// <param name="status">Makale durumu (isteğe bağlı)</param>
+    /// <param name="authorId">Yazar kimliği (isteğe bağlı)</param>
+    /// <param name="categoryId">Kategori kimliği (isteğe bağlı)</param>
+    /// <param name="search">Arama metni (isteğe bağlı)</param>
+    /// <returns>Filtrelenmiş makale listesi</returns>
     [HttpGet]
     public async Task<IActionResult> GetArticles(
         [FromQuery] int page = 1,
@@ -89,10 +90,10 @@ public class ArticlesController : ControllerBase
     }
 
     /// <summary>
-    /// الحصول على مقال محدد بواسطة المعرف
+    /// Kimliğe göre tek bir makaleyi getirir
     /// </summary>
-    /// <param name="id">معرف المقال</param>
-    /// <returns>بيانات المقال</returns>
+    /// <param name="id">Makale kimliği</param>
+    /// <returns>Makale verileri</returns>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetArticleById(int id)
     {
@@ -100,17 +101,17 @@ public class ArticlesController : ControllerBase
 
         if (article == null)
         {
-            return NotFound(new { message = "Article not found" });
+            return NotFound(new { message = L.T("Makale bulunamadı", "المقال غير موجود") });
         }
 
         return Ok(article);
     }
 
     /// <summary>
-    /// الحصول على مقال محدد بواسطة الـ slug
+    /// Slug değerine göre tek bir makaleyi getirir
     /// </summary>
-    /// <param name="slug">معرف المقال النصي</param>
-    /// <returns>بيانات المقال</returns>
+    /// <param name="slug">Makalenin metin kimliği (slug)</param>
+    /// <returns>Makale verileri</returns>
     [HttpGet("slug/{slug}")]
     public async Task<IActionResult> GetArticleBySlug(string slug)
     {
@@ -118,17 +119,17 @@ public class ArticlesController : ControllerBase
 
         if (article == null)
         {
-            return NotFound(new { message = "Article not found" });
+            return NotFound(new { message = L.T("Makale bulunamadı", "المقال غير موجود") });
         }
 
         return Ok(article);
     }
 
     /// <summary>
-    /// إنشاء مقال جديد
+    /// Yeni makale oluşturur
     /// </summary>
-    /// <param name="request">بيانات المقال الجديد</param>
-    /// <returns>المقال المُنشأ</returns>
+    /// <param name="request">Yeni makale verileri</param>
+    /// <returns>Oluşturulan makale</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpPost]
     public async Task<IActionResult> CreateArticle([FromBody] CreateArticleRequest request)
@@ -147,11 +148,11 @@ public class ArticlesController : ControllerBase
     }
 
     /// <summary>
-    /// تحديث مقال موجود
+    /// Mevcut bir makaleyi günceller
     /// </summary>
-    /// <param name="id">معرف المقال</param>
-    /// <param name="request">البيانات المحدثة</param>
-    /// <returns>المقال المحدث</returns>
+    /// <param name="id">Makale kimliği</param>
+    /// <param name="request">Güncellenmiş veriler</param>
+    /// <returns>Güncellenmiş makale</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateArticle(int id, [FromBody] UpdateArticleRequest request)
@@ -172,11 +173,11 @@ public class ArticlesController : ControllerBase
     }
 
     /// <summary>
-    /// تحديث حالة المقال (نشر، مسودة، إلخ)
+    /// Makale durumunu günceller (yayın, taslak vb.)
     /// </summary>
-    /// <param name="id">معرف المقال</param>
-    /// <param name="request">الحالة الجديدة</param>
-    /// <returns>رسالة نجاح</returns>
+    /// <param name="id">Makale kimliği</param>
+    /// <param name="request">Yeni durum</param>
+    /// <returns>Başarı mesajı</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpPut("{id}/status")]
     public async Task<IActionResult> UpdateArticleStatus(int id, [FromBody] UpdateArticleStatusRequest request)
@@ -193,14 +194,14 @@ public class ArticlesController : ControllerBase
 
         await _auditLogService.LogAsync(userId, "UpdateStatus", "Article", id.ToString(), request.Status.ToString());
 
-        return Ok(new { message = "Article status updated successfully" });
+        return Ok(new { message = L.T("Makale durumu güncellendi", "تم تحديث حالة المقال بنجاح") });
     }
 
     /// <summary>
-    /// حذف مقال
+    /// Makaleyi siler
     /// </summary>
-    /// <param name="id">معرف المقال</param>
-    /// <returns>رسالة نجاح</returns>
+    /// <param name="id">Makale kimliği</param>
+    /// <returns>Başarı mesajı</returns>
     [Authorize(Policy = "AuthorOrAdmin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteArticle(int id)
@@ -217,6 +218,6 @@ public class ArticlesController : ControllerBase
 
         await _auditLogService.LogAsync(userId, "Delete", "Article", id.ToString());
 
-        return Ok(new { message = "Article deleted successfully" });
+        return Ok(new { message = L.T("Makale silindi", "تم حذف المقال بنجاح") });
     }
 }

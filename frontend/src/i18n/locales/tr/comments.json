@@ -1,0 +1,19 @@
+{
+  "title": "Yorumlar ({{count}})",
+  "empty": "Lütfen bir yorum yazın",
+  "tooLong": "Yorum çok uzun (en fazla 500 karakter)",
+  "notAllowed": "Yalnızca makalenin yazarı veya yönetici yorum yapabilir",
+  "added": "Yorum başarıyla eklendi",
+  "addFailed": "Yorum eklenirken bir hata oluştu",
+  "confirmDelete": "Bu yorumu silmek istediğinizden emin misiniz?",
+  "deleted": "Yorum başarıyla silindi",
+  "deleteFailed": "Yorum silinirken bir hata oluştu",
+  "placeholder": "Yorumunuzu buraya yazın... (en fazla 500 karakter)",
+  "sending": "Gönderiliyor...",
+  "send": "Gönder",
+  "loading": "Yorumlar yükleniyor...",
+  "authorBadge": "Yazar",
+  "delete": "Yorumu sil",
+  "none": "Henüz yorum yok",
+  "loginToComment": "Yorum yapmak için giriş yapın"
+}

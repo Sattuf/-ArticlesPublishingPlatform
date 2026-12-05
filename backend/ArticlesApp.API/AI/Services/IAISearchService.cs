@@ -3,27 +3,27 @@ using ArticlesApp.API.DTOs;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// خدمة البحث الذكي باستخدام الذكاء الاصطناعي
+/// Yapay zekâ destekli akıllı arama servisi
 /// </summary>
 public interface IAISearchService
 {
     /// <summary>
-    /// بحث دلالي ذكي يفهم معنى الاستعلام
+    /// Sorgunun anlamını kavrayan akıllı anlamsal arama
     /// </summary>
     Task<SearchResultsDto> SemanticSearchAsync(string query, int page = 1, int pageSize = 10);
     
     /// <summary>
-    /// اقتراحات بحث ذكية أثناء الكتابة
+    /// Yazarken akıllı arama önerileri
     /// </summary>
     Task<List<string>> GetSmartSuggestionsAsync(string partialQuery);
     
     /// <summary>
-    /// استخراج الكلمات المفتاحية من النص
+    /// Metinden anahtar kelimeleri çıkarır
     /// </summary>
     Task<List<string>> ExtractKeywordsAsync(string content);
     
     /// <summary>
-    /// البحث المتقدم مع فلاتر
+    /// Filtreli gelişmiş arama
     /// </summary>
     Task<SearchResultsDto> AdvancedSearchAsync(AdvancedSearchDto searchParams);
 }

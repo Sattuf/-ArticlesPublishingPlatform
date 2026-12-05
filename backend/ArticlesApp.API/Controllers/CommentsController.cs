@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -25,7 +26,7 @@ public class CommentsController : ControllerBase
         var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!await _articleService.CanViewArticleAsync(articleId, viewerId, User.IsInRole("Admin")))
         {
-            return NotFound(new { message = "Article not found" });
+            return NotFound(new { message = L.T("Makale bulunamadı", "المقال غير موجود") });
         }
 
         var comments = await _commentService.GetArticleCommentsAsync(articleId);
@@ -39,7 +40,7 @@ public class CommentsController : ControllerBase
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         if (!await _articleService.CanViewArticleAsync(articleId, userId, User.IsInRole("Admin")))
         {
-            return NotFound(new { message = "Article not found" });
+            return NotFound(new { message = L.T("Makale bulunamadı", "المقال غير موجود") });
         }
 
         var (success, error, comment) = await _commentService.CreateCommentAsync(articleId, request, userId);
@@ -80,6 +81,6 @@ public class CommentsManagementController : ControllerBase
             return BadRequest(new { message = error });
         }
 
-        return Ok(new { message = "Comment deleted successfully" });
+        return Ok(new { message = L.T("Yorum silindi", "تم حذف التعليق بنجاح") });
     }
 }

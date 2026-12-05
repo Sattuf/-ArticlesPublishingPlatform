@@ -26,7 +26,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(builder);
 
-        // Article configuration
+        // Makale yapılandırması
         builder.Entity<Article>(entity =>
         {
             entity.HasIndex(e => e.Slug).IsUnique();
@@ -47,19 +47,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasQueryFilter(e => !e.IsDeleted);
         });
 
-        // Category configuration
+        // Kategori yapılandırması
         builder.Entity<Category>(entity =>
         {
             entity.HasIndex(e => e.Slug).IsUnique();
         });
 
-        // Tag configuration
+        // Etiket yapılandırması
         builder.Entity<Tag>(entity =>
         {
             entity.HasIndex(e => e.Slug).IsUnique();
         });
 
-        // ArticleTag (many-to-many) configuration
+        // ArticleTag (çoka-çok) yapılandırması
         builder.Entity<ArticleTag>(entity =>
         {
             entity.HasKey(at => new { at.ArticleId, at.TagId });
@@ -75,7 +75,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // Comment configuration
+        // Yorum yapılandırması
         builder.Entity<Comment>(entity =>
         {
             entity.HasIndex(e => e.ArticleId);
@@ -97,7 +97,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // Reaction configuration
+        // Tepki yapılandırması
         builder.Entity<Reaction>(entity =>
         {
             entity.HasIndex(e => new { e.ArticleId, e.UserId }).IsUnique();
@@ -113,7 +113,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // Upload configuration
+        // Yükleme yapılandırması
         builder.Entity<Upload>(entity =>
         {
             entity.HasOne(e => e.Uploader)
@@ -122,7 +122,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // ArticleSeries configuration
+        // Makale serisi yapılandırması
         builder.Entity<ArticleSeries>(entity =>
         {
             entity.HasOne(e => e.Author)
@@ -131,7 +131,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // ArticleSeriesItem configuration (Many-to-Many with payload)
+        // ArticleSeriesItem yapılandırması (ek alanlı çoka-çok)
         builder.Entity<ArticleSeriesItem>(entity =>
         {
             entity.HasKey(e => new { e.SeriesId, e.ArticleId });
@@ -144,13 +144,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(e => e.Article)
                 .WithMany(a => a.SeriesItems)
                 .HasForeignKey(e => e.ArticleId)
-                .OnDelete(DeleteBehavior.Restrict); // Prevent deleting article if it's part of a series
+                .OnDelete(DeleteBehavior.Restrict); // Bir serinin parçası olan makalenin silinmesini engelle
 
-            entity.HasIndex(e => new { e.SeriesId, e.Order }).IsUnique(); // Ensure unique order within a series
+            entity.HasIndex(e => new { e.SeriesId, e.Order }).IsUnique(); // Seri içinde sıranın benzersiz olmasını sağla
             entity.Property(e => e.Order).IsRequired();
         });
 
-        // AuditLog configuration
+        // Denetim günlüğü yapılandırması
         builder.Entity<AuditLog>(entity =>
         {
             entity.HasIndex(e => e.ActorId);

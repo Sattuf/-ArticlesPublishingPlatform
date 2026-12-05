@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs.Analytics;
 using ArticlesApp.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace ArticlesApp.API.Controllers;
 
 [ApiController]
 [Route("api/admin/[controller]")]
-[Authorize(Roles = "Admin")] // ✅ المدير فقط
+[Authorize(Roles = "Admin")] // Yalnızca yönetici
 public class AdminAnalyticsController : ControllerBase
 {
     private readonly IAdminAnalyticsService _analyticsService;
@@ -22,7 +23,7 @@ public class AdminAnalyticsController : ControllerBase
     }
 
     /// <summary>
-    /// الحصول على إحصائيات Dashboard الكاملة - للمدير فقط
+    /// Panelin tüm istatistiklerini getirir - yalnızca yönetici
     /// </summary>
     [HttpGet("dashboard")]
     public async Task<ActionResult<DashboardStatsDto>> GetDashboard([FromQuery] int days = 30)
@@ -30,20 +31,20 @@ public class AdminAnalyticsController : ControllerBase
         try
         {
             if (days < 1 || days > 365)
-                return BadRequest("يجب أن يكون النطاق الزمني بين 1 و 365 يوم");
+                return BadRequest(L.T("Zaman aralığı 1 ile 365 gün arasında olmalıdır", "يجب أن يكون النطاق الزمني بين 1 و 365 يوم"));
 
             var stats = await _analyticsService.GetDashboardStatsAsync(days);
             return Ok(stats);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على إحصائيات Dashboard");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الإحصائيات");
+            _logger.LogError(ex, "Panel istatistikleri alınırken hata");
+            return StatusCode(500, L.T("İstatistikler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على الإحصائيات"));
         }
     }
 
     /// <summary>
-    /// الحصول على مخطط نمو المستخدمين - للمدير فقط
+    /// Kullanıcı artış grafiğini getirir - yalnızca yönetici
     /// </summary>
     [HttpGet("user-growth")]
     public async Task<ActionResult<List<TrendChartDto>>> GetUserGrowth([FromQuery] int days = 30)
@@ -55,13 +56,13 @@ public class AdminAnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على مخطط نمو المستخدمين");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المخطط");
+            _logger.LogError(ex, "Kullanıcı artış grafiği alınırken hata");
+            return StatusCode(500, L.T("Grafik alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على المخطط"));
         }
     }
 
     /// <summary>
-    /// الحصول على مخطط نمو المقالات - للمدير فقط
+    /// Makale artış grafiğini getirir - yalnızca yönetici
     /// </summary>
     [HttpGet("article-growth")]
     public async Task<ActionResult<List<TrendChartDto>>> GetArticleGrowth([FromQuery] int days = 30)
@@ -73,13 +74,13 @@ public class AdminAnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على مخطط نمو المقالات");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المخطط");
+            _logger.LogError(ex, "Makale artış grafiği alınırken hata");
+            return StatusCode(500, L.T("Grafik alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على المخطط"));
         }
     }
 
     /// <summary>
-    /// الحصول على مخطط التفاعل - للمدير فقط
+    /// Etkileşim grafiğini getirir - yalnızca yönetici
     /// </summary>
     [HttpGet("engagement")]
     public async Task<ActionResult<List<TrendChartDto>>> GetEngagement([FromQuery] int days = 30)
@@ -91,13 +92,13 @@ public class AdminAnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على مخطط التفاعل");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المخطط");
+            _logger.LogError(ex, "Etkileşim grafiği alınırken hata");
+            return StatusCode(500, L.T("Grafik alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على المخطط"));
         }
     }
 
     /// <summary>
-    /// الحصول على أفضل الكتّاب - للمدير فقط
+    /// En iyi yazarları getirir - yalnızca yönetici
     /// </summary>
     [HttpGet("top-authors")]
     public async Task<ActionResult<List<TopAuthorDto>>> GetTopAuthors(
@@ -111,13 +112,13 @@ public class AdminAnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على أفضل الكتّاب");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الكتّاب");
+            _logger.LogError(ex, "En iyi yazarlar alınırken hata");
+            return StatusCode(500, L.T("Yazarlar alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على الكتّاب"));
         }
     }
 
     /// <summary>
-    /// الحصول على أفضل المقالات - للمدير فقط
+    /// En iyi makaleleri getirir - yalnızca yönetici
     /// </summary>
     [HttpGet("top-articles")]
     public async Task<ActionResult<List<TopArticleDto>>> GetTopArticles(
@@ -131,13 +132,13 @@ public class AdminAnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على أفضل المقالات");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المقالات");
+            _logger.LogError(ex, "En iyi makaleler alınırken hata");
+            return StatusCode(500, L.T("Makaleler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على المقالات"));
         }
     }
 
     /// <summary>
-    /// الحصول على الرؤى الذكية - للمدير فقط
+    /// Akıllı önerileri getirir - yalnızca yönetici
     /// </summary>
     [HttpGet("insights")]
     public async Task<ActionResult<List<InsightDto>>> GetInsights()
@@ -149,8 +150,8 @@ public class AdminAnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على الرؤى");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الرؤى");
+            _logger.LogError(ex, "Öneriler alınırken hata");
+            return StatusCode(500, L.T("Öneriler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على الرؤى"));
         }
     }
 }

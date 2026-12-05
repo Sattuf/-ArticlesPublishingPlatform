@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
@@ -34,7 +35,7 @@ public class CategoriesController : ControllerBase
     {
         if (await _context.Categories.AnyAsync(c => c.Slug == request.Slug))
         {
-            return Conflict(new { message = "يوجد تصنيف بهذا المعرف" });
+            return Conflict(new { message = L.T("Bu kimlikle bir kategori zaten var", "يوجد تصنيف بهذا المعرف") });
         }
 
         var category = new Category { Name = request.Name, Slug = request.Slug, Description = request.Description };

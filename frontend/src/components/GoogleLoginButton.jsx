@@ -3,38 +3,35 @@ import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { googleLogin } from '../store/slices/authSlice'
 import toast from 'react-hot-toast'
+import { isGoogleConfigured } from '../config/google'
+import { useTranslation } from 'react-i18next'
+
+// Google ile giriş düğmesi: Google'ın verdiği kimlik belirtecini sunucuya doğrulatır
 
 function GoogleLoginButton() {
+  const { t, i18n } = useTranslation()
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
   const handleSuccess = async ({ credential }) => {
     const result = await dispatch(googleLogin(credential))
     if (googleLogin.fulfilled.match(result)) {
-      toast.success('تم تسجيل الدخول بنجاح عبر Google')
-      navigate('/dashboard')
+      toast.success(t('auth.googleSuccess'))
+      navigate(result.payload.role === 'Reader' ? '/' : '/dashboard')
     } else {
-      toast.error(result.payload || 'فشل تسجيل الدخول عبر Google')
+      toast.error(result.payload || t('auth.googleFailed'))
     }
   }
 
-  if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-    // Local trials use the dev sign-in panel instead.
-    if (import.meta.env.DEV) return null
-
-    return (
-      <p className="text-center text-red-600">
-        تسجيل الدخول غير مُعدّ: أضف VITE_GOOGLE_CLIENT_ID إلى إعدادات الواجهة.
-      </p>
-    )
-  }
+  // Gerçek bir istemci kimliği olmadan düğme çalışmaz; bu durumda e-posta girişi kullanılır
+  if (!isGoogleConfigured) return null
 
   return (
     <div className="flex justify-center">
       <GoogleLogin
         onSuccess={handleSuccess}
-        onError={() => toast.error('فشل تسجيل الدخول عبر Google')}
-        locale="ar"
+        onError={() => toast.error(t('auth.googleFailed'))}
+        locale={i18n.language}
         size="large"
         width="320"
       />

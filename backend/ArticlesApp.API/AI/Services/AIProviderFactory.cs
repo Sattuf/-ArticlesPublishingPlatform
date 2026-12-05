@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// مصنع لإنشاء وإدارة مزودي خدمات الذكاء الاصطناعي
-/// يطبق Strategy Pattern للتبديل بين المزودين المختلفين
+/// Yapay zekâ sağlayıcılarını oluşturan ve yöneten fabrika
+/// Sağlayıcılar arasında geçiş için Strateji desenini uygular
 /// </summary>
 public class AIProviderFactory
 {
@@ -26,7 +26,7 @@ public class AIProviderFactory
     }
 
     /// <summary>
-    /// الحصول على مزود التلخيص المناسب
+    /// Uygun özetleme sağlayıcısını getirir
     /// </summary>
     public ISummarizationProvider GetSummarizationProvider(string? providerName = null)
     {
@@ -40,12 +40,12 @@ public class AIProviderFactory
                 "local" => _serviceProvider.GetRequiredService<LocalSummarizationProvider>(),
                 _ => _serviceProvider.GetRequiredService<LocalSummarizationProvider>()
             };
-            _logger.LogInformation("تم اختيار مزود التلخيص: Requested={Requested}, Actual={Actual}", providerName, selected.ProviderName);
+            _logger.LogInformation("Özetleme sağlayıcısı seçildi: İstenen={Requested}, Kullanılan={Actual}", providerName, selected.ProviderName);
             return selected;
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "فشل في الحصول على مزود {Provider}، استخدام المزود المحلي", providerName);
+            _logger.LogWarning(ex, "{Provider} sağlayıcısı alınamadı, yerel sağlayıcı kullanılıyor", providerName);
             return _serviceProvider.GetRequiredService<LocalSummarizationProvider>();
         }
     }
@@ -57,14 +57,14 @@ public class AIProviderFactory
             var provider = _serviceProvider.GetRequiredService<GeminiSummarizationProvider>();
             if (!provider.IsAvailable)
             {
-                _logger.LogWarning("Gemini API key غير متوفر، سيتم استخدام المزود المحلي");
+                _logger.LogWarning("Gemini API anahtarı yok, yerel sağlayıcı kullanılacak");
                 return _serviceProvider.GetRequiredService<LocalSummarizationProvider>();
             }
             return provider;
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "تعذر تهيئة مزود Gemini، استخدام المزود المحلي");
+            _logger.LogWarning(ex, "Gemini sağlayıcısı başlatılamadı, yerel sağlayıcı kullanılıyor");
             return _serviceProvider.GetRequiredService<LocalSummarizationProvider>();
         }
     }

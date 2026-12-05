@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Runs the app locally on macOS/Linux: API on http://localhost:5001, site on http://localhost:5173.
-# Needs only the .NET 10 SDK and Node.js. Without DB_CONNECTION the API uses a local SQLite file.
-# The Gemini API key is asked for once and kept in gemini.env (ignored by git, never committed).
+# Uygulamayı macOS/Linux'ta yerel olarak çalıştırır: API http://localhost:5001, site http://localhost:5173.
+# Yalnızca .NET 10 SDK ve Node.js gerekir. DB_CONNECTION yoksa API yerel bir SQLite dosyası kullanır.
+# Gemini API anahtarı bir kez sorulur ve gemini.env dosyasında saklanır (git'e asla eklenmez).
 set -e
 root="$(cd "$(dirname "$0")" && pwd)"
 key_file="$root/gemini.env"
 
 if [ ! -f "$key_file" ]; then
   echo
-  echo "Gemini API key (from https://aistudio.google.com/apikey)."
-  echo "Press Enter without a key to use the built-in local summarizer instead."
+  echo "Gemini API anahtarı (https://aistudio.google.com/apikey adresinden alınır)."
+  echo "Anahtar girmeden Enter tuşuna basarsanız yerleşik yerel özetleyici kullanılır."
   read -r -p "GEMINI_API_KEY: " key
   key="$(echo "$key" | tr -d '[:space:]')"
   if [ -n "$key" ]; then
     echo "GEMINI_API_KEY=$key" > "$key_file"
-    echo "Saved to gemini.env. Delete that file to change the key."
+    echo "gemini.env dosyasına kaydedildi. Anahtarı değiştirmek için bu dosyayı silin."
   fi
 fi
 
@@ -22,7 +22,7 @@ if [ -f "$key_file" ]; then
   GEMINI_API_KEY="$(grep -E '^\s*GEMINI_API_KEY\s*=' "$key_file" | head -1 | cut -d= -f2- | tr -d '[:space:]"')"
   export GEMINI_API_KEY
 fi
-[ -n "$GEMINI_API_KEY" ] && echo "AI summaries: Gemini" || echo "AI summaries: local (no Gemini key)"
+[ -n "$GEMINI_API_KEY" ] && echo "Yapay zekâ özetleri: Gemini" || echo "Yapay zekâ özetleri: yerel (Gemini anahtarı yok)"
 
 [ -d "$root/frontend/node_modules" ] || npm --prefix "$root/frontend" ci
 

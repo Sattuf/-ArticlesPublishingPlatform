@@ -3,13 +3,13 @@ namespace ArticlesApp.API.Configuration;
 public class GoogleAuthSettings
 {
     /// <summary>
-    /// The OAuth client ID that Google ID tokens must be issued for.
+    /// Google kimlik belirteçlerinin verilmiş olması gereken OAuth istemci kimliği.
     /// </summary>
     public string ClientId { get; set; } = string.Empty;
 
     /// <summary>
-    /// The Google account that becomes Admin when it signs in, so a new
-    /// installation has a first administrator without any stored password.
+    /// Giriş yaptığında yönetici olan Google hesabı; böylece yeni bir
+    /// kurulum, kayıtlı bir şifre olmadan ilk yöneticisine sahip olur.
     /// </summary>
     public string BootstrapAdminEmail { get; set; } = string.Empty;
 }

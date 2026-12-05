@@ -3,11 +3,14 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Clock, Eye, ThumbsUp, User } from 'lucide-react';
 import SmartSearchBar from '../components/AI/SmartSearchBar';
 import aiService from '../services/aiService';
+import { useTranslation } from 'react-i18next';
+import { localeOf } from '../i18n';
 
 /**
- * صفحة نتائج البحث الذكي
+ * Akıllı arama sonuçları sayfası
  */
 const SearchResultsPage = () => {
+  const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
 
@@ -28,7 +31,7 @@ const SearchResultsPage = () => {
       const data = await aiService.semanticSearch(searchQuery, page, pageSize);
       setResults(data);
     } catch (error) {
-      console.error('خطأ في البحث:', error);
+      console.error('Search error:', error);
     } finally {
       setLoading(false);
     }
@@ -47,26 +50,26 @@ const SearchResultsPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4 max-w-6xl">
-        {/* Search Bar */}
+        {/* Arama çubuğu */}
         <div className="mb-8">
-          <SmartSearchBar onSearch={handleSearch} placeholder="ابحث في المقالات..." />
+          <SmartSearchBar onSearch={handleSearch} placeholder={t('search.placeholder')} />
         </div>
 
-        {/* Results Header */}
+        {/* Sonuç başlığı */}
         {results && (
           <div className="mb-6">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-gray-800">
-                نتائج البحث عن: <span className="text-primary-600">&quot;{query}&quot;</span>
+                {t('search.resultsFor')} <span className="text-primary-600">&quot;{query}&quot;</span>
               </h1>
               <div className="text-sm text-gray-500">
-                {results.totalCount} نتيجة في {results.searchTime}ms
+                {t('search.resultCount', { count: results.totalCount, ms: results.searchTime })}
               </div>
             </div>
           </div>
         )}
 
-        {/* Loading State */}
+        {/* Yükleniyor durumu */}
         {loading && (
           <div className="space-y-4">
             {[1, 2, 3].map(i => (
@@ -79,7 +82,7 @@ const SearchResultsPage = () => {
           </div>
         )}
 
-        {/* Results */}
+        {/* Sonuçlar */}
         {!loading && results && results.results.length > 0 && (
           <div className="space-y-4">
             {results.results.map((article) => (
@@ -88,12 +91,12 @@ const SearchResultsPage = () => {
                 to={`/article/${article.slug}`}
                 className="block bg-white rounded-2xl shadow-soft hover:shadow-medium transition-all duration-300 p-6 group"
               >
-                {/* Title */}
+                {/* Başlık */}
                 <h2 className="text-xl font-bold text-gray-800 group-hover:text-primary-600 transition-colors mb-3">
                   {article.title}
                 </h2>
 
-                {/* Relevance Score */}
+                {/* İlgililik puanı */}
                 {article.relevanceScore > 0 && (
                   <div className="mb-3">
                     <div className="flex items-center gap-2">
@@ -104,13 +107,13 @@ const SearchResultsPage = () => {
                         ></div>
                       </div>
                       <span className="text-xs text-gray-500">
-                        {(article.relevanceScore * 100).toFixed(0)}% مطابقة
+                        {t('search.match', { percent: (article.relevanceScore * 100).toFixed(0) })}
                       </span>
                     </div>
                   </div>
                 )}
 
-                {/* Highlighted Snippets */}
+                {/* Vurgulanan parçalar */}
                 {article.highlightedSnippets && article.highlightedSnippets.length > 0 && (
                   <div className="mb-4">
                     {article.highlightedSnippets.map((snippet, index) => (
@@ -121,14 +124,14 @@ const SearchResultsPage = () => {
                   </div>
                 )}
 
-                {/* Summary */}
+                {/* Özet */}
                 {article.summary && (
                   <p className="text-gray-600 mb-4 line-clamp-2">
                     {article.summary}
                   </p>
                 )}
 
-                {/* Meta Info */}
+                {/* Yazar, tarih ve sayılar */}
                 <div className="flex items-center gap-6 text-sm text-gray-500">
                   <div className="flex items-center gap-1">
                     <User className="w-4 h-4" />
@@ -136,7 +139,7 @@ const SearchResultsPage = () => {
                   </div>
                   <div className="flex items-center gap-1">
                     <Clock className="w-4 h-4" />
-                    <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
+                    <span>{new Date(article.publishedAt).toLocaleDateString(localeOf(i18n.language))}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Eye className="w-4 h-4" />
@@ -148,7 +151,7 @@ const SearchResultsPage = () => {
                   </div>
                 </div>
 
-                {/* Tags */}
+                {/* Etiketler */}
                 {article.tags && article.tags.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-4">
                     {article.tags.map((tag, index) => (
@@ -166,18 +169,18 @@ const SearchResultsPage = () => {
           </div>
         )}
 
-        {/* No Results */}
+        {/* Sonuç yok */}
         {!loading && results && results.results.length === 0 && (
           <div className="bg-white rounded-2xl shadow-soft p-12 text-center">
             <Search className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-700 mb-2">لا توجد نتائج</h3>
+            <h3 className="text-xl font-bold text-gray-700 mb-2">{t('search.noResults')}</h3>
             <p className="text-gray-500">
-              لم نتمكن من العثور على أي مقالات تطابق بحثك. جرب كلمات مفتاحية مختلفة.
+              {t('search.noResultsHint')}
             </p>
           </div>
         )}
 
-        {/* Pagination */}
+        {/* Sayfalama */}
         {!loading && results && results.totalPages > 1 && (
           <div className="mt-8 flex justify-center gap-2">
             <button
@@ -185,12 +188,12 @@ const SearchResultsPage = () => {
               disabled={currentPage === 1}
               className="px-4 py-2 bg-white rounded-lg shadow-soft hover:shadow-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              السابق
+              {t('common.previous')}
             </button>
 
             {[...Array(results.totalPages)].map((_, index) => {
               const page = index + 1;
-              // Show only nearby pages
+              // Yalnızca yakındaki sayfaları göster
               if (
                 page === 1 ||
                 page === results.totalPages ||
@@ -220,7 +223,7 @@ const SearchResultsPage = () => {
               disabled={currentPage === results.totalPages}
               className="px-4 py-2 bg-white rounded-lg shadow-soft hover:shadow-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              التالي
+              {t('common.next')}
             </button>
           </div>
         )}

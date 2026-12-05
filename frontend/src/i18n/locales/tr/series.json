@@ -1,0 +1,23 @@
+{
+  "fetchFailed": "Seriler getirilemedi",
+  "created": "Seri başarıyla oluşturuldu",
+  "createFailed": "Seri oluşturulamadı",
+  "updated": "Seri başarıyla güncellendi",
+  "updateFailed": "Seri güncellenemedi",
+  "confirmDelete": "Bu seriyi silmek istediğinizden emin misiniz? Seriye bağlı tüm makaleler seriden çıkarılacak.",
+  "deleted": "Seri başarıyla silindi",
+  "deleteFailed": "Seri silinemedi",
+  "pageTitle": "Makale Serilerini Yönet",
+  "new": "Yeni Seri",
+  "empty": "Henüz makale serisi yok",
+  "emptyHint": "Makalelerinizi düzenlemek için yeni bir seri oluşturun",
+  "createTitle": "Yeni Seri Oluştur",
+  "articleCount": "Makale sayısı: {{count}}",
+  "createdAt": "Oluşturulma tarihi: {{date}}",
+  "titleLabel": "Seri başlığı",
+  "titlePlaceholder": "Örnek: React öğrenme serisi",
+  "descLabel": "Açıklama (isteğe bağlı)",
+  "descPlaceholder": "Seri hakkında kısa bir açıklama...",
+  "create": "Oluştur",
+  "editTitle": "Seriyi Düzenle"
+}

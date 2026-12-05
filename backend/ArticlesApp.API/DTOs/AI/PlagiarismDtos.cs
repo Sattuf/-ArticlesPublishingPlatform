@@ -5,7 +5,7 @@ public class PlagiarismReportDto
     public bool IsOriginal { get; set; }
     public double OverallSimilarity { get; set; }
     public List<SimilarArticleDto> SimilarSources { get; set; } = new();
-    public string Verdict { get; set; } = string.Empty; // أصلي، مشتبه به، منسوخ
+    public string Verdict { get; set; } = string.Empty; // Özgün, şüpheli, kopya
     public DateTime CheckedAt { get; set; }
 }
 

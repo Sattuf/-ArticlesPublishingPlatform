@@ -3,14 +3,20 @@ import { useSelector, useDispatch } from 'react-redux'
 import { logout } from '../../store/slices/authSlice'
 import { Home, PenTool, User, LogOut, Users, Menu, X, ChevronDown, BarChart3, Newspaper } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '../Common/LanguageSwitcher'
+
+// Üst gezinme çubuğu: logo, rol bazlı bağlantılar, kullanıcı menüsü ve dil seçimi
 
 function Navbar() {
+  const { t } = useTranslation()
   const { user } = useSelector((state) => state.auth)
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
 
+  // Oturumu kapatır ve menüleri gizler
   const handleLogout = () => {
     dispatch(logout())
     navigate('/')
@@ -27,22 +33,24 @@ function Navbar() {
             <div className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-600 via-primary-500 to-primary-400 shadow-md group-hover:shadow-lg transition-shadow">
               <div className="absolute inset-0 rounded-2xl border border-white/20" />
               <Newspaper className="w-5 h-5 text-white/95" />
-              <PenTool className="w-3 h-3 text-primary-100 absolute -bottom-1 -left-1 rotate-12 drop-shadow-sm" />
+              <PenTool className="w-3 h-3 text-primary-100 absolute -bottom-1 -end-1 rotate-12 drop-shadow-sm" />
             </div>
             <span className="text-xl font-extrabold text-gray-900 group-hover:text-primary-600 transition-colors">
-              منصة المقالات
+              {t('nav.brand')}
             </span>
           </Link>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-8 mr-auto ml-8">
+          {/* Masaüstü menüsü */}
+          <div className="hidden md:flex items-center gap-8 ms-auto me-8">
             <Link
               to="/"
               className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
             >
               <Home className="w-5 h-5" />
-              <span>الرئيسية</span>
+              <span>{t('nav.home')}</span>
             </Link>
+
+            <LanguageSwitcher />
 
             {user ? (
               <>
@@ -52,7 +60,7 @@ function Navbar() {
                     className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
                   >
                     <PenTool className="w-5 h-5" />
-                    <span>لوحة التحكم</span>
+                    <span>{t('nav.dashboard')}</span>
                   </Link>
                 )}
 
@@ -63,19 +71,19 @@ function Navbar() {
                       className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
                     >
                       <Users className="w-5 h-5" />
-                      <span>المستخدمين</span>
+                      <span>{t('nav.users')}</span>
                     </Link>
                     <Link
                       to="/admin/analytics"
                       className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
                     >
                       <BarChart3 className="w-5 h-5" />
-                      <span>الإحصائيات</span>
+                      <span>{t('nav.analytics')}</span>
                     </Link>
                   </>
                 )}
 
-                {/* User Menu */}
+                {/* Kullanıcı menüsü */}
                 <div className="relative">
                   <button
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -100,32 +108,32 @@ function Navbar() {
                     />
                   </button>
 
-                  {/* Dropdown Menu */}
+                  {/* Açılır menü */}
                   {userMenuOpen && (
                     <>
-                      {/* Backdrop */}
+                      {/* Dışarı tıklayınca menüyü kapatan arka plan */}
                       <div
                         className="fixed inset-0 z-10"
                         onClick={() => setUserMenuOpen(false)}
                       ></div>
 
-                      {/* Menu */}
-                      <div className="absolute left-0 mt-2 w-56 bg-white rounded-xl shadow-large py-2 z-20">
+                      {/* Menü */}
+                      <div className="absolute end-0 mt-2 w-56 bg-white rounded-xl shadow-large py-2 z-20">
                         <Link
                           to="/profile"
                           onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
                         >
                           <User className="w-5 h-5 text-gray-600" />
-                          <span className="text-gray-700 font-medium">الملف الشخصي</span>
+                          <span className="text-gray-700 font-medium">{t('nav.profile')}</span>
                         </Link>
                         <div className="border-t border-gray-100 my-2"></div>
                         <button
                           onClick={handleLogout}
-                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-danger-50 transition-colors text-right"
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-danger-50 transition-colors text-start"
                         >
                           <LogOut className="w-5 h-5 text-danger-600" />
-                          <span className="text-danger-600 font-medium">تسجيل خروج</span>
+                          <span className="text-danger-600 font-medium">{t('nav.logout')}</span>
                         </button>
                       </div>
                     </>
@@ -138,14 +146,14 @@ function Navbar() {
                   to="/login"
                   className="text-gray-700 hover:text-primary-600 font-medium transition-colors px-4 py-2 rounded-full"
                 >
-                  تسجيل دخول
+                  {t('nav.login')}
                 </Link>
 
               </div>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobil menü düğmesi */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
@@ -158,7 +166,7 @@ function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobil menü */}
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-gray-100">
             <div className="flex flex-col gap-2">
@@ -168,12 +176,14 @@ function Navbar() {
                 className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 <Home className="w-5 h-5 text-gray-600" />
-                <span className="text-gray-700 font-medium">الرئيسية</span>
+                <span className="text-gray-700 font-medium">{t('nav.home')}</span>
               </Link>
+
+              <LanguageSwitcher className="px-4 py-3" />
 
               {user ? (
                 <>
-                  {/* User Info */}
+                  {/* Kullanıcı bilgisi */}
                   <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg my-2">
                     {user.profilePictureUrl ? (
                       <img
@@ -199,7 +209,7 @@ function Navbar() {
                       className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
                     >
                       <PenTool className="w-5 h-5 text-gray-600" />
-                      <span className="text-gray-700 font-medium">لوحة التحكم</span>
+                      <span className="text-gray-700 font-medium">{t('nav.dashboard')}</span>
                     </Link>
                   )}
 
@@ -211,7 +221,7 @@ function Navbar() {
                         className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
                       >
                         <Users className="w-5 h-5 text-gray-600" />
-                        <span className="text-gray-700 font-medium">المستخدمين</span>
+                        <span className="text-gray-700 font-medium">{t('nav.users')}</span>
                       </Link>
                       <Link
                         to="/admin/analytics"
@@ -219,7 +229,7 @@ function Navbar() {
                         className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
                       >
                         <BarChart3 className="w-5 h-5 text-gray-600" />
-                        <span className="text-gray-700 font-medium">الإحصائيات</span>
+                        <span className="text-gray-700 font-medium">{t('nav.analytics')}</span>
                       </Link>
                     </>
                   )}
@@ -230,15 +240,15 @@ function Navbar() {
                     className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
                   >
                     <User className="w-5 h-5 text-gray-600" />
-                    <span className="text-gray-700 font-medium">الملف الشخصي</span>
+                    <span className="text-gray-700 font-medium">{t('nav.profile')}</span>
                   </Link>
 
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-danger-50 transition-colors text-right"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-danger-50 transition-colors text-start"
                   >
                     <LogOut className="w-5 h-5 text-danger-600" />
-                    <span className="text-danger-600 font-medium">تسجيل خروج</span>
+                    <span className="text-danger-600 font-medium">{t('nav.logout')}</span>
                   </button>
                 </>
               ) : (
@@ -248,7 +258,7 @@ function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="text-center text-gray-700 hover:text-primary-600 font-medium px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
                   >
-                    تسجيل دخول
+                    {t('nav.login')}
                   </Link>
 
                 </div>

@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Services.AI.Abstractions;
 using System.Text.RegularExpressions;
@@ -5,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace ArticlesApp.API.Services.AI.Providers;
 
 /// <summary>
-/// مزود محلي للتلخيص باستخدام خوارزمية TextRank (بدون API خارجي)
+/// TextRank algoritmasıyla yerel özetleme sağlayıcısı (harici API gerektirmez)
 /// </summary>
 public class LocalSummarizationProvider : ISummarizationProvider
 {
@@ -35,7 +36,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
                 summary.Summary = content;
                 summary.SummaryWordCount = summary.OriginalWordCount;
                 summary.CompressionRatio = 1.0;
-                summary.SummaryType = "كامل";
+                summary.SummaryType = L.T("Tam", "كامل");
                 return summary;
             }
 
@@ -58,9 +59,9 @@ public class LocalSummarizationProvider : ISummarizationProvider
             
             summary.SummaryType = maxSentences switch
             {
-                <= 2 => "قصير",
-                <= 5 => "متوسط",
-                _ => "طويل"
+                <= 2 => L.T("Kısa", "قصير"),
+                <= 5 => L.T("Orta", "متوسط"),
+                _ => L.T("Uzun", "طويل")
             };
 
             summary.KeyPoints = await ExtractKeyPointsAsync(content, maxSentences, cancellationToken);
@@ -69,7 +70,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد الملخص");
+            _logger.LogError(ex, "Özet oluşturulurken hata");
             throw;
         }
     }
@@ -92,7 +93,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في استخراج النقاط الرئيسية");
+            _logger.LogError(ex, "Ana noktalar çıkarılırken hata");
             return new List<string>();
         }
     }
@@ -134,30 +135,30 @@ public class LocalSummarizationProvider : ISummarizationProvider
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد ملخص قصير");
+            _logger.LogError(ex, "Kısa özet oluşturulurken hata");
             return string.Empty;
         }
     }
 
-    // Helper Methods
+    // Yardımcı metotlar
     private List<string> SplitIntoSentences(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
             return new List<string>();
 
-        // إزالة الوسوم ثم تطبيع المسافات
+        // Etiketleri kaldır, ardından boşlukları normalleştir
         text = Regex.Replace(text, @"<[^>]+>", " ");
         text = Regex.Replace(text, @"\s+", " ").Trim();
 
-        // تقسيم إلى جمل مع الاحتفاظ بعلامات الوقف النهائية.
-        // نتجنب استخدام الفاصلة العربية '،' كفاصل للجمل لأنها تقطع المعنى.
-        // علامات انتهاء الجملة: . ! ؟ (\u061F) … (\u2026) و ؟ و ! و .
+        // Cümle sonu işaretlerini koruyarak cümlelere böl.
+        // Arapça virgül '،' cümle ayırıcı olarak kullanılmaz; anlamı böler.
+        // Cümle sonu işaretleri: . ! ? ؟ (Arapça soru işareti) … (üç nokta)
         var pattern = @"[^\.\!\?\u061F\u2026]+[\.\!\?\u061F\u2026]+|[^\.\!\?\u061F\u2026]+$";
         var matches = Regex.Matches(text, pattern);
 
         var sentences = matches
             .Select(m => m.Value.Trim())
-            // تقليل حد الطول قليلاً لتفادي استبعاد الجمل الصحيحة القصيرة
+            // Kısa ama geçerli cümleler elenmesin diye uzunluk sınırı biraz düşük tutulur
             .Where(s => s.Length >= 12)
             .ToList();
 
@@ -229,7 +230,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
 
         return sentence
             .ToLower()
-            // أضف فواصل عربية: '،' و '؛' و '؟' و '…'
+            // Arapça ayırıcıları da ekle: '،' '؛' '؟' '…'
             .Split(new[] { ' ', '\n', '\r', '\t', ',', ';', ':', '-', '(', ')', '[', ']', '"', '\'', '،', '؛', '؟', '…' },
                    StringSplitOptions.RemoveEmptyEntries)
             .Where(w => w.Length > 2)
@@ -242,6 +243,7 @@ public class LocalSummarizationProvider : ISummarizationProvider
         var keyIndicators = new[]
         {
             "مهم", "أساسي", "رئيسي", "خلاصة", "نتيجة", "خاتمة", "باختصار",
+            "önemli", "temel", "özetle", "sonuç", "sonuçta", "kısaca", "özellikle",
             "important", "key", "main", "summary", "conclusion", "result"
         };
 
@@ -256,6 +258,8 @@ public class LocalSummarizationProvider : ISummarizationProvider
             "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
             "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
             "كما", "لكن", "أو", "بل", "حتى", "لأن", "إذا", "لو", "ما", "لا", "نعم", "أيضا",
+            // Yaygın Türkçe kelimeler
+            "ve", "bir", "bu", "şu", "için", "ile", "gibi", "daha", "çok", "olarak", "olan", "ama", "veya", "ancak", "kadar", "sonra", "önce", "her", "hem", "de", "da", "mi", "ne", "en", "o", "ki", "değil", "var", "yok",
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new",
             "now", "old", "see", "two", "way", "who", "boy", "did", "its", "let", "put",

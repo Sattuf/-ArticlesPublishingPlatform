@@ -1,7 +1,7 @@
 using System.Net;
 using Xunit;
 
-// The tests configure the app through process-wide environment variables.
+// Testler uygulamayı süreç genelindeki ortam değişkenleriyle yapılandırır.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace ArticlesApp.API.Tests;

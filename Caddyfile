@@ -1,4 +1,4 @@
-# HTTP (Development)
+# HTTP (geliştirme)
 :80 {
     header {
         X-Content-Type-Options nosniff
@@ -6,50 +6,50 @@
         -Server
     }
 
-    # Reverse proxy for the backend API
+    # Sunucu API'sine yönlendirme
     handle /api/* {
         reverse_proxy backend:5001
     }
 
-    # Serve static files from the backend (e.g., uploaded images)
+    # Sunucudaki statik dosyalar (ör. yüklenen görseller)
     handle /uploads/* {
         reverse_proxy backend:5001
     }
 
-    # Everything else is the frontend. "handle /" would match only the root path.
+    # Geri kalan her şey arayüzdür. "handle /" yalnızca kök yolu eşlerdi.
     handle {
         reverse_proxy frontend:80
     }
 }
 
-# HTTPS (Production)
-# Uncomment and configure the following block for production with SSL
-# Replace 'yourdomain.com' with your actual domain
+# HTTPS (üretim)
+# Üretimde SSL için aşağıdaki bloğu açıp yapılandırın
+# 'yourdomain.com' yerine gerçek alan adınızı yazın
 # 
 # yourdomain.com {
-#     # Enable automatic HTTPS with Let's Encrypt
+#     # Let's Encrypt ile otomatik HTTPS
 #     tls {
 #         dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-#         # Or use other DNS providers: route53, digitalocean, etc.
-#         # Or use HTTP challenge: tls email@example.com
+#         # Veya başka DNS sağlayıcıları: route53, digitalocean vb.
+#         # Veya HTTP doğrulaması: tls email@example.com
 #     }
 # 
-#     # Reverse proxy for the backend API
+#     # Sunucu API'sine yönlendirme
 #     handle /api/* {
 #         reverse_proxy backend:5001
 #     }
 # 
-#     # Serve static files from the backend
+#     # Sunucudaki statik dosyalar
 #     handle /uploads/* {
 #         reverse_proxy backend:5001
 #     }
 #
-#     # Everything else is the frontend
+#     # Geri kalan her şey arayüzdür
 #     handle {
 #         reverse_proxy frontend:80
 #     }
 # 
-#     # Redirect HTTP to HTTPS
+#     # HTTP isteklerini HTTPS'e yönlendir
 #     @http {
 #         protocol http
 #     }

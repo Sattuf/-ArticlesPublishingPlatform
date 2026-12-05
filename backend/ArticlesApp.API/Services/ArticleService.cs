@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Middleware;
@@ -42,12 +43,15 @@ public class ArticleService : IArticleService
 
         var slug = await CreateUniqueSlugAsync(request.Slug, request.Title);
 
+        // Makale, etiketleri ve serideki yeri ya birlikte kaydedilir ya da hiç kaydedilmez.
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         var article = new Article
         {
             Title = request.Title,
             Slug = slug,
-            Content = _sanitizer.Sanitize(request.Content ?? string.Empty), // Sanitize content
-            Excerpt = _sanitizer.Sanitize(request.Excerpt ?? string.Empty), // Sanitize excerpt
+            Content = _sanitizer.Sanitize(request.Content ?? string.Empty), // İçeriği temizle
+            Excerpt = _sanitizer.Sanitize(request.Excerpt ?? string.Empty), // Özeti temizle
             AuthorId = authorId,
             CategoryId = request.CategoryId,
             Status = request.Status,
@@ -55,7 +59,7 @@ public class ArticleService : IArticleService
             IsFeatured = isAdmin && request.IsFeatured
         };
 
-        // Set PublishedAt if status is Published
+        // Durum Yayınlandı ise PublishedAt değerini ata
         if (request.Status == ArticleStatus.Published)
         {
             article.PublishedAt = DateTime.UtcNow;
@@ -64,13 +68,14 @@ public class ArticleService : IArticleService
         _context.Articles.Add(article);
         await _context.SaveChangesAsync();
 
-        // Add tags
+        // Etiketleri ekle
         if (request.Tags.Any())
         {
             await AddTagsToArticleAsync(article.Id, request.Tags);
         }
 
         await ApplySeriesAsync(article.Id, request.SeriesId, seriesOrder);
+        await transaction.CommitAsync();
 
         var response = await GetArticleByIdAsync(article.Id);
         return (true, null, response);
@@ -82,12 +87,12 @@ public class ArticleService : IArticleService
         var article = await _context.Articles.FindAsync(id);
         if (article == null)
         {
-            throw new KeyNotFoundException("Article not found");
+            throw new KeyNotFoundException(L.T("Makale bulunamadı", "المقال غير موجود"));
         }
 
         if (article.AuthorId != userId && !isAdmin)
         {
-            throw new ForbiddenException("You don't have permission to edit this article");
+            throw new ForbiddenException(L.T("Bu makaleyi düzenleme yetkiniz yok", "ليس لديك صلاحية لتعديل هذا المقال"));
         }
 
         var categoryError = await ValidateCategoryAsync(request.CategoryId);
@@ -102,18 +107,20 @@ public class ArticleService : IArticleService
             return (false, seriesError, null);
         }
 
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         article.Title = request.Title;
-        article.Content = _sanitizer.Sanitize(request.Content ?? string.Empty); // Sanitize content
-        article.Excerpt = _sanitizer.Sanitize(request.Excerpt ?? string.Empty); // Sanitize excerpt
+        article.Content = _sanitizer.Sanitize(request.Content ?? string.Empty); // İçeriği temizle
+        article.Excerpt = _sanitizer.Sanitize(request.Excerpt ?? string.Empty); // Özeti temizle
         article.CategoryId = request.CategoryId;
         article.UpdatedAt = DateTime.UtcNow;
         article.VersionNumber++;
 
-	        // Update status, visibility, and featured if provided
+	        // Gönderildiyse durumu, görünürlüğü ve öne çıkarma bilgisini güncelle
 	        if (request.Status.HasValue)
 	        {
 	            article.Status = request.Status.Value;
-	            // Set PublishedAt if changing to Published
+	            // Yayınlandı durumuna geçiyorsa PublishedAt değerini ata
 	            if (request.Status.Value == ArticleStatus.Published && article.PublishedAt == null)
 	            {
 	                article.PublishedAt = DateTime.UtcNow;
@@ -128,7 +135,7 @@ public class ArticleService : IArticleService
 	            article.IsFeatured = request.IsFeatured.Value;
 	        }
 
-        // Update tags
+        // Etiketleri güncelle
         var existingTags = await _context.ArticleTags
             .Where(at => at.ArticleId == id)
             .ToListAsync();
@@ -142,6 +149,7 @@ public class ArticleService : IArticleService
 
         await ApplySeriesAsync(id, request.SeriesId, seriesOrder);
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         var response = await GetArticleByIdAsync(id);
         return (true, null, response);
@@ -153,12 +161,12 @@ public class ArticleService : IArticleService
         var article = await _context.Articles.FindAsync(id);
         if (article == null)
         {
-            throw new KeyNotFoundException("Article not found");
+            throw new KeyNotFoundException(L.T("Makale bulunamadı", "المقال غير موجود"));
         }
 
         if (article.AuthorId != userId && !isAdmin)
         {
-            throw new ForbiddenException("You don't have permission to change this article's status");
+            throw new ForbiddenException(L.T("Bu makalenin durumunu değiştirme yetkiniz yok", "ليس لديك صلاحية لتغيير حالة هذا المقال"));
         }
 
         article.Status = status;
@@ -176,12 +184,12 @@ public class ArticleService : IArticleService
         var article = await _context.Articles.FindAsync(id);
         if (article == null)
         {
-            throw new KeyNotFoundException("Article not found");
+            throw new KeyNotFoundException(L.T("Makale bulunamadı", "المقال غير موجود"));
         }
 
         if (article.AuthorId != userId && !isAdmin)
         {
-            throw new ForbiddenException("You don't have permission to delete this article");
+            throw new ForbiddenException(L.T("Bu makaleyi silme yetkiniz yok", "ليس لديك صلاحية لحذف هذا المقال"));
         }
 
         article.IsDeleted = true;
@@ -231,7 +239,7 @@ public class ArticleService : IArticleService
         var isPublic = article.Status == ArticleStatus.Published && article.Visibility == ArticleVisibility.Public;
         if (!isPublic && !isOwner && !isAdmin) return null;
 
-        // Only real readers count: the editor also loads articles through this path.
+        // Yalnızca gerçek okuyucular sayılır: düzenleyici de makaleleri bu yoldan yükler.
         if (isPublic && !isOwner)
         {
             article.ViewCount++;
@@ -272,7 +280,7 @@ public class ArticleService : IArticleService
 	            .Include(a => a.SeriesItems).ThenInclude(si => si.Series)
 	            .AsQueryable();
 
-        // Unpublished and private articles are listed only to admins or to their owner asking for their own list.
+        // Yayınlanmamış ve gizli makaleler yalnızca yöneticilere veya kendi listesini isteyen sahibine gösterilir.
         var isOwnList = viewerId != null && authorId == viewerId;
         if (!isAdmin && !isOwnList)
         {
@@ -347,7 +355,7 @@ public class ArticleService : IArticleService
     {
         var slug = Truncate(GenerateSlug(string.IsNullOrWhiteSpace(requestedSlug) ? title : requestedSlug), 240);
 
-        // Deleted articles keep their slug in the unique index, so they must count as taken.
+        // Silinen makaleler slug değerini benzersiz dizinde tutar; bu yüzden dolu sayılmalıdır.
         var isTaken = slug.Length == 0
             || await _context.Articles.IgnoreQueryFilters().AnyAsync(a => a.Slug == slug);
         if (!isTaken)
@@ -363,7 +371,7 @@ public class ArticleService : IArticleService
     {
         if (categoryId.HasValue && !await _context.Categories.AnyAsync(c => c.Id == categoryId.Value))
         {
-            return "التصنيف غير موجود";
+            return L.T("Kategori bulunamadı", "التصنيف غير موجود");
         }
 
         return null;
@@ -380,12 +388,12 @@ public class ArticleService : IArticleService
         var series = await _context.ArticleSeries.FindAsync(seriesId.Value);
         if (series == null)
         {
-            return ("السلسلة غير موجودة", null);
+            return (L.T("Seri bulunamadı", "السلسلة غير موجودة"), null);
         }
 
         if (series.AuthorId != userId && !isAdmin)
         {
-            return ("لا يمكنك الإضافة إلى سلسلة لا تملكها", null);
+            return (L.T("Size ait olmayan bir seriye ekleme yapamazsınız", "لا يمكنك الإضافة إلى سلسلة لا تملكها"), null);
         }
 
         var items = await _context.ArticleSeriesItems
@@ -400,12 +408,12 @@ public class ArticleService : IArticleService
 
         if (order < 1 || order > MaxSeriesOrder)
         {
-            return ($"ترتيب المقال يجب أن يكون بين 1 و{MaxSeriesOrder}", null);
+            return (L.T($"Makale sırası 1 ile {MaxSeriesOrder} arasında olmalıdır", $"ترتيب المقال يجب أن يكون بين 1 و{MaxSeriesOrder}"), null);
         }
 
         if (otherOrders.Contains(order))
         {
-            return ("يوجد مقال آخر بهذا الترتيب في السلسلة", null);
+            return (L.T("Seride bu sırada başka bir makale zaten var", "يوجد مقال آخر بهذا الترتيب في السلسلة"), null);
         }
 
         return (null, order);
@@ -437,7 +445,7 @@ public class ArticleService : IArticleService
     private static string GenerateSlug(string text)
     {
         var slug = text.ToLowerInvariant();
-        // Support Arabic characters (\u0600-\u06FF) along with Latin letters
+        // Latin harflerinin yanında Arapça karakterleri (\u0600-\u06FF) de destekle
         slug = Regex.Replace(slug, @"[^a-z0-9\u0600-\u06FF\s-]", "");
         slug = Regex.Replace(slug, @"\s+", "-");
         slug = Regex.Replace(slug, @"-+", "-");
@@ -472,7 +480,7 @@ public class ArticleService : IArticleService
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
-                DisplayName = article.Author.DisplayName ?? "كاتب",
+                DisplayName = article.Author.DisplayName ?? L.T("Yazar", "كاتب"),
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
                 Bio = article.Author.Bio,
                 PromotedToAuthorAt = article.Author.PromotedToAuthorAt
@@ -542,7 +550,7 @@ public class ArticleService : IArticleService
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
-                DisplayName = article.Author.DisplayName ?? "كاتب",
+                DisplayName = article.Author.DisplayName ?? L.T("Yazar", "كاتب"),
                 ProfilePictureUrl = article.Author.ProfilePictureUrl,
                 Bio = article.Author.Bio,
                 PromotedToAuthorAt = article.Author.PromotedToAuthorAt

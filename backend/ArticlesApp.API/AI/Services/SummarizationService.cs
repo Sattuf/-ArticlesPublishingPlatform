@@ -4,7 +4,7 @@ using ArticlesApp.API.Services.AI.Abstractions;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// خدمة التلخيص التلقائي - تستخدم Factory Pattern للتبديل بين المزودين
+/// Otomatik özetleme servisi - sağlayıcılar arasında geçiş için Fabrika desenini kullanır
 /// </summary>
 public class SummarizationService : ISummarizationService
 {
@@ -28,7 +28,7 @@ public class SummarizationService : ISummarizationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد الملخص، استخدام المزود المحلي");
+            _logger.LogError(ex, "Özet oluşturulurken hata, yerel sağlayıcı kullanılıyor");
             return await _providerFactory.GetSummarizationProvider("Local").GenerateSummaryAsync(content, maxSentences);
         }
     }
@@ -42,7 +42,7 @@ public class SummarizationService : ISummarizationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في استخراج النقاط الرئيسية، استخدام المزود المحلي");
+            _logger.LogError(ex, "Ana noktalar çıkarılırken hata, yerel sağlayıcı kullanılıyor");
             return await _providerFactory.GetSummarizationProvider("Local").ExtractKeyPointsAsync(content, maxPoints);
         }
     }
@@ -56,7 +56,7 @@ public class SummarizationService : ISummarizationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد ملخص قصير، استخدام المزود المحلي");
+            _logger.LogError(ex, "Kısa özet oluşturulurken hata, yerel sağlayıcı kullanılıyor");
             return await _providerFactory.GetSummarizationProvider("Local").GenerateShortSummaryAsync(content, maxWords);
         }
     }

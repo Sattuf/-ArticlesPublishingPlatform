@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.Models;
 using ArticlesApp.API.Services;
@@ -29,7 +30,7 @@ public class ReactionsController : ControllerBase
 
         if (!await _articleService.CanViewArticleAsync(articleId, userId, User.IsInRole("Admin")))
         {
-            return NotFound(new { message = "Article not found" });
+            return NotFound(new { message = L.T("Makale bulunamadı", "المقال غير موجود") });
         }
 
         var existingReaction = await _context.Reactions
@@ -62,7 +63,7 @@ public class ReactionsController : ControllerBase
 
         if (!await _articleService.CanViewArticleAsync(articleId, userId, User.IsInRole("Admin")))
         {
-            return NotFound(new { message = "Article not found" });
+            return NotFound(new { message = L.T("Makale bulunamadı", "المقال غير موجود") });
         }
 
         var hasReacted = await _context.Reactions

@@ -1,8 +1,21 @@
+// Akıllı analiz paneli: kullanıcının okuma davranışı ve platformdaki güncel eğilimler.
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import aiService from '../../services/aiService';
+import { localeOf } from '../../i18n';
 import './AnalyticsDashboard.css';
 
+// Sunucu etkinlik düzeyini dilden bağımsız bir kod olarak döndürür
+const ACTIVITY_STYLES = {
+  veryActive: { color: '#16a34a', icon: '🚀' },
+  active: { color: '#28a745', icon: '🔥' },
+  moderate: { color: '#ffc107', icon: '⚡' },
+  low: { color: '#dc3545', icon: '💤' },
+};
+const DEFAULT_ACTIVITY = { color: '#6c757d', icon: '📊' };
+
 const AnalyticsDashboard = () => {
+  const { t, i18n } = useTranslation();
   const [behavior, setBehavior] = useState(null);
   const [trends, setTrends] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,7 +27,7 @@ const AnalyticsDashboard = () => {
   }, []);
 
   useEffect(() => {
-    // Switch to trends tab if no behavior data
+    // Davranış verisi yoksa eğilimler sekmesine geç
     if (!behavior && activeTab === 'behavior') {
       setActiveTab('trends');
     }
@@ -25,57 +38,33 @@ const AnalyticsDashboard = () => {
     setError(null);
 
     try {
-      // Load trends (public)
+      // Eğilimler herkese açıktır
       const trendsData = await aiService.predictTrends(7);
       setTrends(trendsData);
 
-      // Try to load user behavior (requires auth)
+      // Kullanıcı davranışı oturum gerektirir
       try {
         const behaviorData = await aiService.getUserBehavior();
         setBehavior(behaviorData);
-      } catch (authErr) {
-        // User not authenticated, skip behavior data
+      } catch {
+        // Giriş yapılmamış: davranış verisini atla
         setBehavior(null);
       }
     } catch (err) {
-      setError('حدث خطأ أثناء تحميل التحليلات');
+      setError(t('aiDash.loadError'));
       console.error('Error loading analytics:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const getActivityLevelColor = (level) => {
-    switch (level) {
-      case 'نشط':
-        return '#28a745';
-      case 'متوسط':
-        return '#ffc107';
-      case 'غير نشط':
-        return '#dc3545';
-      default:
-        return '#6c757d';
-    }
-  };
-
-  const getActivityLevelIcon = (level) => {
-    switch (level) {
-      case 'نشط':
-        return '🔥';
-      case 'متوسط':
-        return '⚡';
-      case 'غير نشط':
-        return '💤';
-      default:
-        return '📊';
-    }
-  };
+  const activityStyle = (level) => ACTIVITY_STYLES[level] || DEFAULT_ACTIVITY;
 
   if (loading) {
     return (
       <div className="analytics-loading">
         <div className="spinner-large"></div>
-        <p>جاري تحميل التحليلات...</p>
+        <p>{t('aiDash.loading')}</p>
       </div>
     );
   }
@@ -86,7 +75,7 @@ const AnalyticsDashboard = () => {
         <span className="error-icon">⚠️</span>
         <p>{error}</p>
         <button onClick={loadAnalytics} className="retry-btn">
-          إعادة المحاولة
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -95,9 +84,9 @@ const AnalyticsDashboard = () => {
   return (
     <div className="analytics-dashboard">
       <div className="dashboard-header">
-        <h2>📊 لوحة التحليلات الذكية</h2>
+        <h2>📊 {t('aiDash.title')}</h2>
         <p className="dashboard-subtitle">
-          تحليل شامل لسلوكك والاتجاهات في المنصة
+          {t('aiDash.subtitle')}
         </p>
       </div>
 
@@ -107,22 +96,22 @@ const AnalyticsDashboard = () => {
             className={`tab ${activeTab === 'behavior' ? 'active' : ''}`}
             onClick={() => setActiveTab('behavior')}
           >
-            👤 سلوك المستخدم
+            👤 {t('aiDash.tabBehavior')}
           </button>
         )}
         <button
           className={`tab ${activeTab === 'trends' ? 'active' : ''}`}
           onClick={() => setActiveTab('trends')}
         >
-          📈 الاتجاهات
+          📈 {t('aiDash.tabTrends')}
         </button>
       </div>
 
       {activeTab === 'behavior' && !behavior && (
         <div className="no-trends">
           <span className="no-data-icon">🔒</span>
-          <h4>يتطلب تسجيل الدخول</h4>
-          <p>سجل دخول لمشاهدة تحليل سلوكك الشخصي</p>
+          <h4>{t('aiDash.loginRequired')}</h4>
+          <p>{t('aiDash.loginHint')}</p>
         </div>
       )}
 
@@ -131,20 +120,20 @@ const AnalyticsDashboard = () => {
           <div className="activity-card">
             <div className="activity-header">
               <span className="activity-icon">
-                {getActivityLevelIcon(behavior.activityLevel)}
+                {activityStyle(behavior.activityLevel).icon}
               </span>
               <div className="activity-info">
-                <h3>مستوى النشاط</h3>
+                <h3>{t('aiDash.activityLevel')}</h3>
                 <p
                   className="activity-level"
-                  style={{ color: getActivityLevelColor(behavior.activityLevel) }}
+                  style={{ color: activityStyle(behavior.activityLevel).color }}
                 >
-                  {behavior.activityLevel}
+                  {t(`aiDash.levels.${behavior.activityLevel}`, { defaultValue: behavior.activityLevel })}
                 </p>
               </div>
             </div>
             <div className="activity-date">
-              آخر نشاط: {new Date(behavior.lastActivity).toLocaleDateString('ar-EG')}
+              {t('aiDash.lastActivity')}: {new Date(behavior.lastActivity).toLocaleDateString(localeOf(i18n.language))}
             </div>
           </div>
 
@@ -152,7 +141,7 @@ const AnalyticsDashboard = () => {
             <div className="stat-card">
               <div className="stat-icon">📚</div>
               <div className="stat-content">
-                <h4>المقالات المقروءة</h4>
+                <h4>{t('aiDash.articlesRead')}</h4>
                 <p className="stat-value">{behavior.totalArticlesRead}</p>
               </div>
             </div>
@@ -160,7 +149,7 @@ const AnalyticsDashboard = () => {
             <div className="stat-card">
               <div className="stat-icon">❤️</div>
               <div className="stat-content">
-                <h4>الإعجابات</h4>
+                <h4>{t('aiDash.likes')}</h4>
                 <p className="stat-value">{behavior.totalLikes}</p>
               </div>
             </div>
@@ -168,7 +157,7 @@ const AnalyticsDashboard = () => {
             <div className="stat-card">
               <div className="stat-icon">💬</div>
               <div className="stat-content">
-                <h4>التعليقات</h4>
+                <h4>{t('aiDash.comments')}</h4>
                 <p className="stat-value">{behavior.totalComments}</p>
               </div>
             </div>
@@ -176,9 +165,9 @@ const AnalyticsDashboard = () => {
             <div className="stat-card">
               <div className="stat-icon">⏱️</div>
               <div className="stat-content">
-                <h4>متوسط وقت القراءة</h4>
+                <h4>{t('aiDash.avgReadingTime')}</h4>
                 <p className="stat-value">
-                  {behavior.averageReadingTime.toFixed(1)} دقيقة
+                  {t('aiDash.minutes', { count: Number(behavior.averageReadingTime.toFixed(1)) })}
                 </p>
               </div>
             </div>
@@ -186,7 +175,7 @@ const AnalyticsDashboard = () => {
 
           {behavior.topInterests && behavior.topInterests.length > 0 && (
             <div className="interests-section">
-              <h3>🎯 اهتماماتك الرئيسية</h3>
+              <h3>🎯 {t('aiDash.interests')}</h3>
               <div className="interests-tags">
                 {behavior.topInterests.map((interest, index) => (
                   <span key={index} className="interest-tag">
@@ -199,7 +188,7 @@ const AnalyticsDashboard = () => {
 
           {behavior.favoriteAuthors && behavior.favoriteAuthors.length > 0 && (
             <div className="authors-section">
-              <h3>✍️ الكتّاب المفضلون</h3>
+              <h3>✍️ {t('aiDash.favoriteAuthors')}</h3>
               <div className="authors-list">
                 {behavior.favoriteAuthors.map((author, index) => (
                   <div key={index} className="author-item">
@@ -216,9 +205,9 @@ const AnalyticsDashboard = () => {
       {activeTab === 'trends' && trends.length > 0 && (
         <div className="trends-section">
           <div className="trends-header">
-            <h3>📈 الاتجاهات الحالية</h3>
+            <h3>📈 {t('aiDash.currentTrends')}</h3>
             <p className="trends-subtitle">
-              المواضيع الأكثر شيوعاً في آخر 7 أيام
+              {t('aiDash.trendsSubtitle')}
             </p>
           </div>
 
@@ -227,22 +216,22 @@ const AnalyticsDashboard = () => {
               <div key={index} className="trend-card">
                 <div className="trend-rank">
                   <span className="rank-number">#{index + 1}</span>
-                  {index === 0 && <span className="trending-badge">🔥 رائج</span>}
+                  {index === 0 && <span className="trending-badge">🔥 {t('aiDash.trending')}</span>}
                 </div>
 
                 <div className="trend-content">
                   <h4>{trend.topic}</h4>
                   <div className="trend-stats">
                     <div className="trend-stat">
-                      <span className="stat-label">المقالات:</span>
+                      <span className="stat-label">{t('aiDash.articles')}:</span>
                       <span className="stat-value">{trend.articleCount}</span>
                     </div>
                     <div className="trend-stat">
-                      <span className="stat-label">المشاهدات:</span>
+                      <span className="stat-label">{t('aiDash.views')}:</span>
                       <span className="stat-value">{trend.totalViews}</span>
                     </div>
                     <div className="trend-stat">
-                      <span className="stat-label">التفاعل:</span>
+                      <span className="stat-label">{t('aiDash.engagement')}:</span>
                       <span className="stat-value">{trend.engagementRate}%</span>
                     </div>
                   </div>
@@ -265,8 +254,8 @@ const AnalyticsDashboard = () => {
       {activeTab === 'trends' && trends.length === 0 && (
         <div className="no-trends">
           <span className="no-data-icon">📊</span>
-          <h4>لا توجد بيانات كافية</h4>
-          <p>سيتم عرض الاتجاهات عندما يتوفر المزيد من البيانات</p>
+          <h4>{t('aiDash.notEnough')}</h4>
+          <p>{t('aiDash.notEnoughHint')}</p>
         </div>
       )}
     </div>

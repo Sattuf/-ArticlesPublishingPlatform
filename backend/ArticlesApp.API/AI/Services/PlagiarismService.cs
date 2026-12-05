@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// خدمة كشف الانتحال - نسخة مجانية باستخدام Cosine Similarity
+/// İntihal tespit servisi - kosinüs benzerliği kullanan ücretsiz sürüm
 /// </summary>
 public class PlagiarismService : IPlagiarismService
 {
@@ -31,18 +32,18 @@ public class PlagiarismService : IPlagiarismService
                 CheckedAt = DateTime.UtcNow
             };
 
-            // جلب جميع المقالات المنشورة
+            // Yayınlanmış tüm makaleleri getir
             var existingArticles = await _context.Articles
                 .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
                 .Select(a => new { a.Id, a.Title, a.Content })
                 .ToListAsync();
 
-            // مقارنة مع كل مقال
+            // Her makaleyle karşılaştır
             foreach (var article in existingArticles)
             {
                 var similarity = CalculateCosineSimilarity(content, article.Content);
 
-                // إذا كان التشابه أكثر من 30%
+                // Benzerlik %30'dan fazlaysa
                 if (similarity > 0.3)
                 {
                     var matchedPhrases = FindMatchedPhrases(content, article.Content);
@@ -59,27 +60,27 @@ public class PlagiarismService : IPlagiarismService
                 }
             }
 
-            // حساب التشابه الإجمالي
+            // Toplam benzerliği hesapla
             if (report.SimilarSources.Any())
             {
                 report.OverallSimilarity = report.SimilarSources.Max(s => s.SimilarityPercentage);
                 
-                // تحديد الحكم
+                // Sonucu belirle
                 report.Verdict = report.OverallSimilarity switch
                 {
-                    >= 85 => "منسوخ",
-                    >= 50 => "مشتبه به",
-                    _ => "أصلي"
+                    >= 85 => L.T("Kopya", "منسوخ"),
+                    >= 50 => L.T("Şüpheli", "مشتبه به"),
+                    _ => L.T("Özgün", "أصلي")
                 };
 
                 report.IsOriginal = report.OverallSimilarity < 85;
             }
             else
             {
-                report.Verdict = "أصلي";
+                report.Verdict = L.T("Özgün", "أصلي");
             }
 
-            // ترتيب المصادر حسب التشابه
+            // Kaynakları benzerliğe göre sırala
             report.SimilarSources = report.SimilarSources
                 .OrderByDescending(s => s.SimilarityPercentage)
                 .Take(10)
@@ -89,7 +90,7 @@ public class PlagiarismService : IPlagiarismService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في فحص الانتحال");
+            _logger.LogError(ex, "İntihal denetiminde hata");
             throw;
         }
     }
@@ -102,7 +103,7 @@ public class PlagiarismService : IPlagiarismService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في حساب التشابه");
+            _logger.LogError(ex, "Benzerlik hesaplanırken hata");
             throw;
         }
     }
@@ -122,7 +123,7 @@ public class PlagiarismService : IPlagiarismService
             {
                 var similarity = CalculateCosineSimilarity(content, article.Content);
 
-                if (similarity > 0.2) // أكثر من 20% تشابه
+                if (similarity > 0.2) // %20'den fazla benzerlik
                 {
                     similarArticles.Add(new SimilarArticleDto
                     {
@@ -142,7 +143,7 @@ public class PlagiarismService : IPlagiarismService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في البحث عن مقالات مشابهة");
+            _logger.LogError(ex, "Benzer makaleler aranırken hata");
             throw;
         }
     }
@@ -156,31 +157,31 @@ public class PlagiarismService : IPlagiarismService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في التحقق من أصالة المحتوى");
+            _logger.LogError(ex, "İçerik özgünlüğü doğrulanırken hata");
             throw;
         }
     }
 
-    // Helper Methods
+    // Yardımcı metotlar
     private double CalculateCosineSimilarity(string text1, string text2)
     {
         try
         {
-            // تحويل النصوص إلى كلمات
+            // Metinleri kelimelere ayır
             var words1 = TokenizeText(text1);
             var words2 = TokenizeText(text2);
 
             if (!words1.Any() || !words2.Any())
                 return 0;
 
-            // الحصول على جميع الكلمات الفريدة
+            // Tüm benzersiz kelimeleri al
             var allWords = words1.Union(words2).Distinct().ToList();
 
-            // إنشاء vectors
+            // Vektörleri oluştur
             var vector1 = allWords.Select(w => words1.Count(x => x == w)).ToArray();
             var vector2 = allWords.Select(w => words2.Count(x => x == w)).ToArray();
 
-            // حساب Cosine Similarity
+            // Kosinüs benzerliğini hesapla
             var dotProduct = vector1.Zip(vector2, (a, b) => a * b).Sum();
             var magnitude1 = Math.Sqrt(vector1.Sum(x => x * x));
             var magnitude2 = Math.Sqrt(vector2.Sum(x => x * x));
@@ -192,7 +193,7 @@ public class PlagiarismService : IPlagiarismService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في حساب Cosine Similarity");
+            _logger.LogError(ex, "Kosinüs benzerliği hesaplanırken hata");
             return 0;
         }
     }
@@ -208,25 +209,25 @@ public class PlagiarismService : IPlagiarismService
 
             foreach (var s1 in sentences1)
             {
-                if (s1.Length < 30) continue; // تجاهل الجمل القصيرة جداً
+                if (s1.Length < 30) continue; // Çok kısa cümleleri yok say
 
                 foreach (var s2 in sentences2)
                 {
                     var similarity = CalculateLevenshteinSimilarity(s1, s2);
                     
-                    if (similarity > 0.75) // تشابه أكثر من 75%
+                    if (similarity > 0.75) // %75'ten fazla benzerlik
                     {
                         matches.Add(s1.Trim());
                         break;
                     }
                 }
 
-                if (matches.Count >= 5) break; // حد أقصى 5 جمل
+                if (matches.Count >= 5) break; // En fazla 5 cümle
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في البحث عن الجمل المتطابقة");
+            _logger.LogError(ex, "Eşleşen cümleler aranırken hata");
         }
 
         return matches;
@@ -249,7 +250,7 @@ public class PlagiarismService : IPlagiarismService
             .ToLower()
             .Split(new[] { ' ', '\n', '\r', '\t', '.', ',', '!', '?', ';', ':', '-', '(', ')', '[', ']', '"', '\'', '<', '>' },
                    StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => w.Length > 2) // تجاهل الكلمات القصيرة جداً
+            .Where(w => w.Length > 2) // Çok kısa kelimeleri yok say
             .Where(w => !IsStopWord(w))
             .ToList();
     }
@@ -311,11 +312,13 @@ public class PlagiarismService : IPlagiarismService
     {
         var stopWords = new HashSet<string>
         {
-            // كلمات عربية شائعة
+            // Yaygın Arapça kelimeler
             "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
             "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
             "كما", "لكن", "أو", "بل", "حتى", "لأن", "إذا", "لو", "ما", "لا", "نعم",
-            // كلمات إنجليزية شائعة
+            // Yaygın Türkçe kelimeler
+            "ve", "bir", "bu", "şu", "için", "ile", "gibi", "daha", "çok", "olarak", "olan", "ama", "veya", "ancak", "kadar", "sonra", "önce", "her", "hem", "de", "da", "mi", "ne", "en", "o", "ki", "değil", "var", "yok",
+            // Yaygın İngilizce kelimeler
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new",
             "now", "old", "see", "two", "way", "who", "boy", "did", "its", "let", "put"

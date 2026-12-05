@@ -1,0 +1,13 @@
+{
+  "title": "مقالاتي",
+  "newArticle": "مقال جديد",
+  "colTitle": "العنوان",
+  "colStatus": "الحالة",
+  "colViews": "المشاهدات",
+  "colDate": "التاريخ",
+  "colActions": "إجراءات",
+  "empty": "لا توجد مقالات",
+  "confirmDelete": "هل أنت متأكد من حذف هذا المقال؟",
+  "deleted": "تم حذف المقال",
+  "deleteFailed": "فشل حذف المقال"
+}

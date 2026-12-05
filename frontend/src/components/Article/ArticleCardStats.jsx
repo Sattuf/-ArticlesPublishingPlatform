@@ -1,37 +1,42 @@
 import { Eye, Heart, MessageCircle } from 'lucide-react'
 
+import { useTranslation } from 'react-i18next'
+import { localeOf } from '../../i18n'
+
 /**
- * عرض إحصائيات المقال في البطاقات
- * مصمم خصيصاً للصفحة الرئيسية وقوائم المقالات
+ * Makale kartlarında istatistikleri (görüntülenme, beğeni, yorum) gösterir.
+ * Ana sayfa ve makale listeleri için tasarlanmıştır.
  */
 function ArticleCardStats({ viewCount = 0, likeCount = 0, commentCount = 0 }) {
+  const { t, i18n } = useTranslation()
+  const fmt = (n) => n.toLocaleString(localeOf(i18n.language))
   return (
     <div className="flex items-center justify-between gap-3 mt-4 pt-4 border-t border-gray-100">
-      {/* Views */}
+      {/* Görüntülenme */}
       <div 
         className="flex items-center gap-2 text-gray-700 hover:text-primary-600 transition-colors cursor-help" 
-        title={`${viewCount.toLocaleString('en-US')} مشاهدة`}
+        title={`${fmt(viewCount)} ${t('card.views')}`}
       >
         <Eye size={18} className="flex-shrink-0" />
-        <span className="font-bold text-base">{viewCount.toLocaleString('en-US')}</span>
+        <span className="font-bold text-base">{fmt(viewCount)}</span>
       </div>
 
-      {/* Likes */}
+      {/* Beğeni */}
       <div 
         className="flex items-center gap-2 text-red-500 hover:text-red-600 transition-colors cursor-help" 
-        title={`${likeCount.toLocaleString('en-US')} إعجاب`}
+        title={`${fmt(likeCount)} ${t('card.likes')}`}
       >
         <Heart size={18} className="flex-shrink-0 fill-red-500" />
-        <span className="font-bold text-base">{likeCount.toLocaleString('en-US')}</span>
+        <span className="font-bold text-base">{fmt(likeCount)}</span>
       </div>
 
-      {/* Comments */}
+      {/* Yorum */}
       <div 
         className="flex items-center gap-2 text-gray-700 hover:text-primary-600 transition-colors cursor-help" 
-        title={`${commentCount.toLocaleString('en-US')} تعليق`}
+        title={`${fmt(commentCount)} ${t('card.comments')}`}
       >
         <MessageCircle size={18} className="flex-shrink-0" />
-        <span className="font-bold text-base">{commentCount.toLocaleString('en-US')}</span>
+        <span className="font-bold text-base">{fmt(commentCount)}</span>
       </div>
     </div>
   )

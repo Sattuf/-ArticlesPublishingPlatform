@@ -20,7 +20,7 @@ public class Comment
     public bool IsHidden { get; set; } = false;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    // Navigation properties
+    // Gezinme özellikleri
     public virtual Article Article { get; set; } = null!;
     public virtual ApplicationUser User { get; set; } = null!;
     public virtual Comment? Parent { get; set; }

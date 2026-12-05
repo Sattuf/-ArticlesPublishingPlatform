@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Services;
 using ArticlesApp.API.Services.AI;
@@ -26,7 +27,7 @@ public class AnalyticsController : ControllerBase
     }
 
     /// <summary>
-    /// تحليل سلوك المستخدم
+    /// Kullanıcı davranışını analiz eder
     /// </summary>
     [HttpGet("user-behavior")]
     [Authorize]
@@ -43,13 +44,13 @@ public class AnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في تحليل سلوك المستخدم");
-            return StatusCode(500, "حدث خطأ أثناء التحليل");
+            _logger.LogError(ex, "Kullanıcı davranışı analiz edilirken hata");
+            return StatusCode(500, L.T("Analiz sırasında bir hata oluştu", "حدث خطأ أثناء التحليل"));
         }
     }
 
     /// <summary>
-    /// التنبؤ بالاتجاهات
+    /// Eğilimleri tahmin eder
     /// </summary>
     [HttpGet("trends")]
     public async Task<ActionResult<List<TrendDto>>> GetTrends([FromQuery] int days = 7)
@@ -61,13 +62,13 @@ public class AnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في التنبؤ بالاتجاهات");
-            return StatusCode(500, "حدث خطأ أثناء التنبؤ");
+            _logger.LogError(ex, "Eğilimler tahmin edilirken hata");
+            return StatusCode(500, L.T("Tahmin sırasında bir hata oluştu", "حدث خطأ أثناء التنبؤ"));
         }
     }
 
     /// <summary>
-    /// التنبؤ بأداء مقال
+    /// Bir makalenin performansını tahmin eder
     /// </summary>
     [HttpGet("article-performance/{articleId}")]
     [Authorize(Roles = "Author,Admin")]
@@ -78,7 +79,7 @@ public class AnalyticsController : ControllerBase
             var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!await _articleService.CanViewArticleAsync(articleId, viewerId, User.IsInRole("Admin")))
             {
-                return NotFound("Article not found");
+                return NotFound(L.T("Makale bulunamadı", "المقال غير موجود"));
             }
 
             var performance = await _analyticsService.PredictArticlePerformanceAsync(articleId);
@@ -90,13 +91,13 @@ public class AnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في التنبؤ بأداء المقال");
-            return StatusCode(500, "حدث خطأ أثناء التنبؤ");
+            _logger.LogError(ex, "Makale performansı tahmin edilirken hata");
+            return StatusCode(500, L.T("Tahmin sırasında bir hata oluştu", "حدث خطأ أثناء التنبؤ"));
         }
     }
 
     /// <summary>
-    /// الحصول على رؤى المحتوى
+    /// İçerik önerilerini getirir
     /// </summary>
     [HttpGet("insights")]
     [Authorize(Roles = "Admin")]
@@ -109,13 +110,13 @@ public class AnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على الرؤى");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الرؤى");
+            _logger.LogError(ex, "Öneriler alınırken hata");
+            return StatusCode(500, L.T("Öneriler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على الرؤى"));
         }
     }
 
     /// <summary>
-    /// أهم الكلمات المفتاحية
+    /// En önemli anahtar kelimeler
     /// </summary>
     [HttpGet("top-keywords")]
     public async Task<ActionResult<Dictionary<string, int>>> GetTopKeywords([FromQuery] int days = 30)
@@ -127,8 +128,8 @@ public class AnalyticsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على الكلمات المفتاحية");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الكلمات");
+            _logger.LogError(ex, "Anahtar kelimeler alınırken hata");
+            return StatusCode(500, L.T("Kelimeler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على الكلمات"));
         }
     }
 }

@@ -1,0 +1,10 @@
+{
+  "placeholder": "ابحث في المقالات...",
+  "resultsFor": "نتائج البحث عن:",
+  "resultCount": "{{count}} نتيجة في {{ms}}ms",
+  "match": "{{percent}}% مطابقة",
+  "noResults": "لا توجد نتائج",
+  "noResultsHint": "لم نتمكن من العثور على أي مقالات تطابق بحثك. جرب كلمات مفتاحية مختلفة.",
+  "showAll": "عرض جميع النتائج ({{query}})",
+  "noSuggestions": "لا توجد اقتراحات"
+}

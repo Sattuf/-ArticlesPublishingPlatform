@@ -1,5 +1,8 @@
+// Uygulamanın giriş noktası: dil, durum yönetimi (Redux), yönlendirme ve Google girişi burada bağlanır.
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+// Çeviriler, diğer modüller metin kullanmadan önce yüklenmelidir
+import './i18n'
 import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'

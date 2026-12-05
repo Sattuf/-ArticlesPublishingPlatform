@@ -3,42 +3,42 @@ using ArticlesApp.API.DTOs;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// مساعد الكتابة الذكي
+/// Akıllı yazma yardımcısı
 /// </summary>
 public interface IAIWritingAssistantService
 {
     /// <summary>
-    /// تحسين النص المكتوب
+    /// Yazılan metni iyileştirir
     /// </summary>
     Task<string> ImproveTextAsync(string text);
     
     /// <summary>
-    /// توليد عناوين جذابة للمقال
+    /// Makale için ilgi çekici başlıklar üretir
     /// </summary>
     Task<List<string>> GenerateTitlesAsync(string content, int count = 5);
     
     /// <summary>
-    /// اقتراح tags ذكية للمقال
+    /// Makale için akıllı etiketler önerir
     /// </summary>
     Task<List<string>> SuggestTagsAsync(string content, int count = 10);
     
     /// <summary>
-    /// تحليل قابلية القراءة
+    /// Okunabilirliği analiz eder
     /// </summary>
     Task<ReadabilityScoreDto> AnalyzeReadabilityAsync(string content);
     
     /// <summary>
-    /// توليد ملخص للمقال
+    /// Makale için özet oluşturur
     /// </summary>
     Task<string> GenerateSummaryAsync(string content, int maxLength = 200);
     
     /// <summary>
-    /// تصحيح نحوي وإملائي
+    /// Dil bilgisi ve yazım düzeltmesi
     /// </summary>
     Task<GrammarCheckDto> CheckGrammarAsync(string text);
     
     /// <summary>
-    /// إعادة صياغة النص
+    /// Metni yeniden ifade eder
     /// </summary>
     Task<string> ParaphraseTextAsync(string text);
 }

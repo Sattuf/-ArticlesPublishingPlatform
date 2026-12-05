@@ -21,6 +21,6 @@ public class ContentQualityDto
     public bool HasLinks { get; set; }
     public double ReadabilityScore { get; set; }
     public double OverallScore { get; set; }
-    public string QualityLevel { get; set; } = string.Empty; // ممتاز، جيد، متوسط، ضعيف
+    public string QualityLevel { get; set; } = string.Empty; // Mükemmel, iyi, orta, zayıf
     public List<string> Suggestions { get; set; } = new();
 }

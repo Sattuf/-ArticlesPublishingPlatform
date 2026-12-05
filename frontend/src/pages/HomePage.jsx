@@ -6,8 +6,14 @@ import { MessageCircle, Calendar, TrendingUp, ArrowLeft } from 'lucide-react'
 import ArticleCardStats from '../components/Article/ArticleCardStats'
 import SmartSearchBar from '../components/AI/SmartSearchBar'
 import api from '../services/api'
+import { useTranslation } from 'react-i18next'
+import { localeOf } from '../i18n'
+
+// Ana sayfa: tanıtım, akıllı arama, platform istatistikleri ve en yeni makaleler
 
 function HomePage() {
+  const { t, i18n } = useTranslation()
+  const fmt = (n) => n.toLocaleString(localeOf(i18n.language))
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { articles, loading } = useSelector((state) => state.articles)
@@ -20,7 +26,7 @@ function HomePage() {
   })
 
   useEffect(() => {
-    dispatch(fetchArticles({ status: 2, pageSize: 100 })) // Published only - limit to 100 articles
+    dispatch(fetchArticles({ status: 2, pageSize: 100 })) // Yalnızca yayınlanmış makaleler, en fazla 100
     fetchPlatformStats()
   }, [dispatch])
 
@@ -38,7 +44,7 @@ function HomePage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary-200 border-t-primary-600"></div>
-          <p className="mt-4 text-gray-600">جاري تحميل المقالات...</p>
+          <p className="mt-4 text-gray-600">{t('home.loading')}</p>
         </div>
       </div>
     )
@@ -46,20 +52,22 @@ function HomePage() {
 
   return (
     <div className="space-y-16">
-      {/* Hero Section */}
+      {/* Tanıtım bölümü */}
       <section className="bg-primary-50 -mt-8 pt-16 pb-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            مرحباً بك في{' '}
+            {/* Türkçe ve Arapça'da kelime sırası farklıdır: metin üç parçaya bölünmüştür */}
+            {t('home.welcomeBefore')}
             <span className="text-primary-700">
-              منصة المقالات
+              {t('home.welcomeBrand')}
             </span>
+            {t('home.welcomeAfter')}
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            اقرأ أحدث المقالات والمحتوى المميز من كتّاب متميزين. انضم إلى مجتمعنا وابدأ رحلتك في عالم الكتابة
+            {t('home.heroText')}
           </p>
 
-          {/* Smart Search Bar */}
+          {/* Akıllı arama çubuğu */}
           <div className="mb-8 max-w-2xl mx-auto">
             <SmartSearchBar />
           </div>
@@ -69,54 +77,54 @@ function HomePage() {
               to="/login"
               className="group flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-8 py-4 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
             >
-              <span>ابدأ الآن</span>
-              <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
+              <span>{t('home.getStarted')}</span>
+              <ArrowLeft size={20} className="ltr:rotate-180 transition-transform" />
             </Link>
             <a
               href="#articles"
               className="flex items-center gap-2 bg-white hover:bg-gray-50 text-primary-600 font-semibold px-8 py-4 rounded-xl border-2 border-primary-600 transition-all duration-200"
             >
-              تصفح المقالات
+              {t('home.browse')}
             </a>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
+      {/* İstatistikler bölümü */}
       <section className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-primary-600 mb-2">
-              {stats.totalArticles.toLocaleString('en-US')}
+              {fmt(stats.totalArticles)}
             </div>
-            <div className="text-gray-600 font-medium">مقال منشور</div>
+            <div className="text-gray-600 font-medium">{t('home.statArticles')}</div>
           </div>
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-success-600 mb-2">
-              {stats.totalAuthors.toLocaleString('en-US')}
+              {fmt(stats.totalAuthors)}
             </div>
-            <div className="text-gray-600 font-medium">كاتب نشط</div>
+            <div className="text-gray-600 font-medium">{t('home.statAuthors')}</div>
           </div>
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-accent-600 mb-2">
-              {stats.totalReaders.toLocaleString('en-US')}
+              {fmt(stats.totalReaders)}
             </div>
-            <div className="text-gray-600 font-medium">مستخدم</div>
+            <div className="text-gray-600 font-medium">{t('home.statUsers')}</div>
           </div>
           <div className="bg-white rounded-2xl p-6 shadow-soft hover:shadow-medium transition-shadow duration-300 text-center">
             <div className="text-3xl md:text-4xl font-bold text-warning-600 mb-2">
-              {stats.totalComments.toLocaleString('en-US')}
+              {fmt(stats.totalComments)}
             </div>
-            <div className="text-gray-600 font-medium">تعليق</div>
+            <div className="text-gray-600 font-medium">{t('home.statComments')}</div>
           </div>
         </div>
       </section>
 
-      {/* Articles Section */}
+      {/* Makaleler bölümü */}
       <section className="max-w-7xl mx-auto px-4" id="articles">
         <div className="flex items-center gap-3 mb-8">
           <TrendingUp className="text-primary-600" size={32} />
-          <h2 className="text-3xl font-bold text-gray-900">أحدث المقالات</h2>
+          <h2 className="text-3xl font-bold text-gray-900">{t('home.latest')}</h2>
         </div>
 
         {articles.length === 0 ? (
@@ -124,8 +132,8 @@ function HomePage() {
             <div className="text-gray-400 mb-4">
               <MessageCircle size={64} className="mx-auto" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">لا توجد مقالات بعد</h3>
-            <p className="text-gray-500">كن أول من ينشر مقالاً على المنصة!</p>
+            <h3 className="text-xl font-semibold text-gray-700 mb-2">{t('home.noArticles')}</h3>
+            <p className="text-gray-500">{t('home.beFirst')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
@@ -141,7 +149,7 @@ function HomePage() {
                 }}
                 className="group bg-white rounded-2xl shadow-soft hover:shadow-large transition-all duration-300 overflow-hidden transform hover:-translate-y-1"
               >
-                {/* Article Image */}
+                {/* Makale görseli */}
                 {article.imageUrl && (
                   <div className="aspect-video overflow-hidden bg-gray-100">
                     <img
@@ -153,28 +161,28 @@ function HomePage() {
                   </div>
                 )}
 
-                {/* Article Content */}
+                {/* Makale içeriği */}
                 <div className="p-6">
-                  {/* Category Badge */}
+                  {/* Kategori rozeti */}
                   {article.category && (
                     <span className="inline-block px-3 py-1 bg-primary-100 text-primary-700 text-xs font-semibold rounded-full mb-3">
                       {article.category.name}
                     </span>
                   )}
 
-                  {/* Title */}
+                  {/* Başlık */}
                   <h3 className="text-xl font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-primary-600 transition-colors">
                     {article.title}
                   </h3>
 
-                  {/* Excerpt */}
+                  {/* Kısa özet */}
                   {article.excerpt && (
                     <p className="text-gray-600 text-sm mb-4 line-clamp-3">
                       {article.excerpt}
                     </p>
                   )}
 
-                  {/* Author Info */}
+                  {/* Yazar bilgisi */}
                   <div className="pt-4 border-t border-gray-100">
                     <div className="flex items-center gap-2 mb-2">
                       {article.author?.profilePictureUrl ? (
@@ -185,20 +193,20 @@ function HomePage() {
                         />
                       ) : (
                         <div className="w-8 h-8 bg-gradient-to-br from-primary-600 to-accent-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                          {article.author?.displayName?.charAt(0) || 'ك'}
+                          {article.author?.displayName?.charAt(0) || '?'}
                         </div>
                       )}
                         <div className="flex-1 min-w-0">
                           <button
                               type="button"
                               onClick={(e) => {
-                                // The whole card is already a link, and links cannot be nested
+                                // Kartın tamamı zaten bir bağlantı; bağlantılar iç içe olamaz
                                 e.preventDefault()
                                 navigate(`/author/${article.author?.id}`)
                               }}
                               className="text-sm font-medium text-gray-700 block hover:text-primary-600 transition-colors"
                             >
-                              {article.author?.displayName || 'كاتب'}
+                              {article.author?.displayName || t('common.anonymousAuthor')}
                             </button>
                         {article.author?.bio && (
                           <p className="text-xs text-gray-500 truncate" title={article.author.bio}>
@@ -208,15 +216,15 @@ function HomePage() {
                           </p>
                         )}
                       </div>
-                      {/* Date */}
+                      {/* Tarih */}
                       <div className="flex items-center gap-1 text-gray-500 text-xs flex-shrink-0">
                         <Calendar size={12} />
-                        <span>{new Date(article.createdAt).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' })}</span>
+                        <span>{new Date(article.createdAt).toLocaleDateString(localeOf(i18n.language), { month: 'short', day: 'numeric' })}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Stats */}
+                  {/* İstatistikler */}
                   <ArticleCardStats 
                     viewCount={article.viewCount || 0}
                     likeCount={article.reactionsCount || 0}
@@ -228,42 +236,43 @@ function HomePage() {
           </div>
         )}
 
-        {/* Search Hint */}
+        {/* Arama ipucu */}
         {articles.length > 0 && (
           <div className="text-center py-8 bg-primary-50 rounded-2xl border border-primary-100">
             <p className="text-gray-700 text-lg mb-2">
-              تبحث عن المزيد من المقالات؟
+              {t('home.moreTitle')}
             </p>
             <p className="text-gray-600">
-              استخدم <span className="font-semibold text-primary-600">البحث الذكي</span> أعلى الصفحة أو تصفح المقالات حسب <span className="font-semibold text-primary-600">التصنيفات والتاغات</span>
+              {t('home.moreText')}
             </p>
           </div>
         )}
       </section>
 
-      {/* CTA Section - Only for non-logged-in users and Readers */}
+      {/* Yazarlığa davet bölümü: yalnızca giriş yapmamış kullanıcılar ve okuyucular için */}
       {(!user || user.role === 'Reader') && (
         <section className="bg-primary-600 py-8 px-4 rounded-2xl mx-4 mt-12">
           <div className="max-w-3xl mx-auto text-center text-white">
             <h2 className="text-xl md:text-2xl font-bold mb-2">
-              هل أنت مهتم بالكتابة؟
+              {t('home.ctaTitle')}
             </h2>
             <p className="text-sm md:text-base text-white/90 mb-2">
-              انضم إلى فريق الكتّاب لدينا وشارك معرفتك مع الآلاف من القراء
+              {t('home.ctaText')}
             </p>
             <p className="text-xs md:text-sm text-white/80 mb-6">
-              قدّم طلبك للإدارة وسنقوم بمراجعته في أقرب وقت
+              {t('home.ctaNote')}
             </p>
             <Link
               to={user ? "#" : "/login"}
               onClick={user ? (e) => {
                 e.preventDefault();
-                window.location.href = "mailto:sattufmuhammedhayr@gmail.com?subject=طلب الترقية إلى كاتب&body=مرحباً،%0D%0A%0D%0Aأرغب في التقدم بطلب للترقية من قارئ إلى كاتب.%0D%0A%0D%0Aالاسم: [اسمك]%0D%0Aالبريد الإلكتروني: [بريدك]%0D%0A%0D%0Aنبذة عني:%0D%0A[اكتب نبذة مختصرة عنك وعن اهتماماتك في الكتابة]%0D%0A%0D%0Aالمواضيع التي أرغب في الكتابة عنها:%0D%0A[اذكر المواضيع]%0D%0A%0D%0Aشكراً لكم";
+                // Yazar olma talebi için hazır doldurulmuş bir e-posta açar
+                window.location.href = `mailto:sattufmuhammedhayr@gmail.com?subject=${encodeURIComponent(t('home.upgradeSubject'))}&body=${encodeURIComponent(t('home.upgradeBody'))}`;
               } : undefined}
               className="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-gray-50 font-semibold px-6 py-2.5 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 text-sm"
             >
-              <span>{user ? 'تقديم طلب الترقية' : 'ابدأ الكتابة الآن'}</span>
-              <ArrowLeft size={16} />
+              <span>{user ? t('home.ctaRequest') : t('home.ctaStart')}</span>
+              <ArrowLeft size={16} className="ltr:rotate-180" />
             </Link>
           </div>
         </section>

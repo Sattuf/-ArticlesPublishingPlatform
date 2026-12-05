@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
@@ -7,7 +8,7 @@ using System.Diagnostics;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// تطبيق محرك البحث الذكي
+/// Akıllı arama motorunun uygulaması
 /// </summary>
 public class AISearchService : IAISearchService
 {
@@ -27,17 +28,17 @@ public class AISearchService : IAISearchService
         
         try
         {
-            // تنظيف وتحليل الاستعلام
+            // Sorguyu temizle ve çözümle
             var cleanQuery = query.Trim().ToLower();
             var keywords = ExtractKeywordsFromQuery(cleanQuery);
 
-            // البحث في قاعدة البيانات
+            // Veritabanında ara
             var articlesQuery = _context.Articles
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
                 .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public);
 
-            // البحث في العنوان والمحتوى
+            // Başlıkta ve içerikte ara
             if (!string.IsNullOrEmpty(cleanQuery))
             {
                 articlesQuery = articlesQuery.Where(a =>
@@ -47,10 +48,10 @@ public class AISearchService : IAISearchService
                 );
             }
 
-            // حساب العدد الكلي
+            // Toplam sayıyı hesapla
             var totalCount = await articlesQuery.CountAsync();
 
-            // جلب النتائج مع الترقيم
+            // Sonuçları sayfalama ile getir
             var articlesData = await articlesQuery
                 .OrderByDescending(a => a.PublishedAt)
                 .Skip((page - 1) * pageSize)
@@ -62,14 +63,14 @@ public class AISearchService : IAISearchService
                     a.Slug,
                     a.Excerpt,
                     a.Content,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? L.T("Yazar", "كاتب"),
                     a.PublishedAt,
                     a.ViewCount,
                     LikeCount = a.Reactions.Count(r => r.Type == ReactionType.Like)
                 })
                 .ToListAsync();
 
-            // معالجة النتائج في الذاكرة
+            // Sonuçları bellekte işle
             var articles = articlesData.Select(a => new ArticleSearchResultDto
             {
                 Id = a.Id,
@@ -99,7 +100,7 @@ public class AISearchService : IAISearchService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في البحث الدلالي");
+            _logger.LogError(ex, "Anlamsal aramada hata");
             throw;
         }
     }
@@ -113,7 +114,7 @@ public class AISearchService : IAISearchService
 
             var cleanQuery = partialQuery.Trim().ToLower();
 
-            // البحث في العناوين
+            // Başlıklarda ara
             var titleSuggestions = await _context.Articles
                 .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public &&
                            EF.Functions.Like(a.Title.ToLower(), $"%{cleanQuery}%"))
@@ -122,14 +123,14 @@ public class AISearchService : IAISearchService
                 .Take(5)
                 .ToListAsync();
 
-            // إضافة اقتراحات شائعة (يمكن تطويرها لاحقاً)
+            // Yaygın önerileri ekle (ileride geliştirilebilir)
             var suggestions = titleSuggestions.ToList();
 
             return suggestions;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على الاقتراحات");
+            _logger.LogError(ex, "Öneriler alınırken hata");
             return new List<string>();
         }
     }
@@ -138,14 +139,14 @@ public class AISearchService : IAISearchService
     {
         try
         {
-            // خوارزمية بسيطة لاستخراج الكلمات المفتاحية
-            // يمكن تحسينها باستخدام NLP libraries
+            // Anahtar kelime çıkarmak için basit algoritma
+            // Doğal dil işleme kütüphaneleriyle geliştirilebilir
             
             var words = content
                 .ToLower()
                 .Split(new[] { ' ', '\n', '\r', '.', ',', '!', '?', ';', ':', '-' }, 
                        StringSplitOptions.RemoveEmptyEntries)
-                .Where(w => w.Length > 3) // تجاهل الكلمات القصيرة
+                .Where(w => w.Length > 3) // Kısa kelimeleri yok say
                 .GroupBy(w => w)
                 .OrderByDescending(g => g.Count())
                 .Take(10)
@@ -156,7 +157,7 @@ public class AISearchService : IAISearchService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في استخراج الكلمات المفتاحية");
+            _logger.LogError(ex, "Anahtar kelimeler çıkarılırken hata");
             return new List<string>();
         }
     }
@@ -173,7 +174,7 @@ public class AISearchService : IAISearchService
                 .Include(a => a.Reactions)
                 .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public);
 
-            // تطبيق الفلاتر
+            // Filtreleri uygula
             if (!string.IsNullOrEmpty(searchParams.Query))
             {
                 var cleanQuery = searchParams.Query.ToLower();
@@ -208,7 +209,7 @@ public class AISearchService : IAISearchService
                 query = query.Where(a => a.Reactions.Count(r => r.Type == ReactionType.Like) >= searchParams.MinLikeCount.Value);
             }
 
-            // الترتيب
+            // Sıralama
             query = searchParams.SortBy switch
             {
                 SearchSortBy.PublishedDate => query.OrderByDescending(a => a.PublishedAt),
@@ -229,7 +230,7 @@ public class AISearchService : IAISearchService
                     Title = a.Title,
                     Slug = a.Slug,
                     Summary = a.Excerpt ?? string.Empty,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? L.T("Yazar", "كاتب"),
                     PublishedAt = a.PublishedAt ?? DateTime.UtcNow,
                     ViewCount = a.ViewCount,
                     LikeCount = a.Reactions.Count(r => r.Type == ReactionType.Like),
@@ -252,12 +253,12 @@ public class AISearchService : IAISearchService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في البحث المتقدم");
+            _logger.LogError(ex, "Gelişmiş aramada hata");
             throw;
         }
     }
 
-    // Helper Methods
+    // Yardımcı metotlar
     private List<string> ExtractKeywordsFromQuery(string query)
     {
         return query
@@ -276,16 +277,16 @@ public class AISearchService : IAISearchService
 
         foreach (var keyword in keywords)
         {
-            // وزن أعلى للعنوان
+            // Başlığa daha yüksek ağırlık
             if (titleLower.Contains(keyword))
                 score += 3.0;
 
-            // وزن أقل للمحتوى
+            // İçeriğe daha düşük ağırlık
             var contentMatches = CountOccurrences(contentLower, keyword);
             score += contentMatches * 0.5;
         }
 
-        // تطبيع النتيجة بين 0 و 1
+        // Sonucu 0 ile 1 arasına normalleştir
         return Math.Min(score / (keywords.Count * 5), 1.0);
     }
 

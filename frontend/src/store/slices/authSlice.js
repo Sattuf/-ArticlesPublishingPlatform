@@ -1,11 +1,29 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+// Kimlik doğrulama durumu (Redux): giriş, kayıt, Google ve deneme girişi, çıkış.
+// Oturum anahtarı (JWT) ve kullanıcı bilgisi tarayıcıda saklanır.
+import { createSlice, createAsyncThunk, isAnyOf } from '@reduxjs/toolkit'
 import api from '../../services/api'
+import i18n from '../../i18n'
 
-// Load user from localStorage
+// JWT'nin geçerliliğinin bittiği an (Unix saniyesi); okunamazsa 0
+const tokenExpiry = (token) => {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return payload.exp || 0
+  } catch {
+    return 0
+  }
+}
+
+// Kullanıcıyı tarayıcı deposundan yükler; süresi dolmuş oturumu siler
 const loadUserFromStorage = () => {
   try {
     const token = localStorage.getItem('token')
     const user = localStorage.getItem('user')
+    if (token && user && tokenExpiry(token) * 1000 <= Date.now()) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      return { token: null, user: null }
+    }
     if (token && user) {
       api.defaults.headers.common['Authorization'] = `Bearer ${token}`
       return { token, user: JSON.parse(user) }
@@ -22,7 +40,30 @@ const initialState = {
   error: null,
 }
 
-// Google Login - الطريقة الوحيدة لتسجيل الدخول
+export const emailLogin = createAsyncThunk(
+  'auth/emailLogin',
+  async ({ email, password }, { rejectWithValue }) => {
+    try {
+      const response = await api.post('/auth/login', { email, password })
+      return response.data
+    } catch (error) {
+      return rejectWithValue(error.message || i18n.t('errors.loginFailed'))
+    }
+  }
+)
+
+export const register = createAsyncThunk(
+  'auth/register',
+  async ({ displayName, email, password }, { rejectWithValue }) => {
+    try {
+      const response = await api.post('/auth/register', { displayName, email, password })
+      return response.data
+    } catch (error) {
+      return rejectWithValue(error.message || i18n.t('auth.registerFailed'))
+    }
+  }
+)
+
 export const googleLogin = createAsyncThunk(
   'auth/googleLogin',
   async (idToken, { rejectWithValue }) => {
@@ -30,7 +71,7 @@ export const googleLogin = createAsyncThunk(
       const response = await api.post('/auth/google-login', { idToken })
       return response.data
     } catch (error) {
-      return rejectWithValue(error.message || 'فشل تسجيل الدخول عبر Google')
+      return rejectWithValue(error.message || i18n.t('auth.googleFailed'))
     }
   }
 )
@@ -42,7 +83,7 @@ export const devLogin = createAsyncThunk(
       const response = await api.post('/dev-auth/login', { role })
       return response.data
     } catch (error) {
-      return rejectWithValue(error.message || 'فشل الدخول التجريبي')
+      return rejectWithValue(error.message || i18n.t('auth.devLoginFailed'))
     }
   }
 )
@@ -83,15 +124,14 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
+    const signIns = [emailLogin, register, googleLogin, devLogin]
     builder
-      // Google Login
-      .addCase(googleLogin.pending, (state) => {
+      .addMatcher(isAnyOf(...signIns.map((t) => t.pending)), (state) => {
         state.loading = true
         state.error = null
       })
-      .addCase(googleLogin.fulfilled, applyLogin)
-      .addCase(devLogin.fulfilled, applyLogin)
-      .addCase(googleLogin.rejected, (state, action) => {
+      .addMatcher(isAnyOf(...signIns.map((t) => t.fulfilled)), applyLogin)
+      .addMatcher(isAnyOf(...signIns.map((t) => t.rejected)), (state, action) => {
         state.loading = false
         state.error = action.payload
       })

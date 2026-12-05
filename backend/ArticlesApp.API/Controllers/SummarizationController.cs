@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Services.AI;
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +24,7 @@ public class SummarizationController : ControllerBase
     }
 
     /// <summary>
-    /// توليد ملخص
+    /// Özet oluşturur
     /// </summary>
     [HttpPost("generate")]
     [Authorize(Roles = "Reader,Author,Admin")]
@@ -35,20 +36,20 @@ public class SummarizationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var summary = await _summarizationService.GenerateSummaryAsync(request.Content, maxSentences, provider);
             return Ok(summary);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد الملخص");
-            return StatusCode(500, "حدث خطأ أثناء توليد الملخص");
+            _logger.LogError(ex, "Özet oluşturulurken hata");
+            return StatusCode(500, L.T("Özet oluşturulurken bir hata oluştu", "حدث خطأ أثناء توليد الملخص"));
         }
     }
 
     /// <summary>
-    /// استخراج النقاط الرئيسية
+    /// Ana noktaları çıkarır
     /// </summary>
     [HttpPost("key-points")]
     [Authorize(Roles = "Reader,Author,Admin")]
@@ -60,20 +61,20 @@ public class SummarizationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var keyPoints = await _summarizationService.ExtractKeyPointsAsync(request.Content, maxPoints, provider);
             return Ok(keyPoints);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في استخراج النقاط الرئيسية");
-            return StatusCode(500, "حدث خطأ أثناء الاستخراج");
+            _logger.LogError(ex, "Ana noktalar çıkarılırken hata");
+            return StatusCode(500, L.T("Çıkarma sırasında bir hata oluştu", "حدث خطأ أثناء الاستخراج"));
         }
     }
 
     /// <summary>
-    /// توليد ملخص قصير
+    /// Kısa özet oluşturur
     /// </summary>
     [HttpPost("short-summary")]
     [Authorize(Roles = "Reader,Author,Admin")]
@@ -85,15 +86,15 @@ public class SummarizationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var summary = await _summarizationService.GenerateShortSummaryAsync(request.Content, maxWords, provider);
             return Ok(new { summary });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد الملخص القصير");
-            return StatusCode(500, "حدث خطأ أثناء التوليد");
+            _logger.LogError(ex, "Kısa özet oluşturulurken hata");
+            return StatusCode(500, L.T("Oluşturma sırasında bir hata oluştu", "حدث خطأ أثناء التوليد"));
         }
     }
 }

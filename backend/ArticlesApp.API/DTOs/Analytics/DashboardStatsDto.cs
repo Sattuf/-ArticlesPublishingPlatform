@@ -2,46 +2,46 @@ namespace ArticlesApp.API.DTOs.Analytics;
 
 public class DashboardStatsDto
 {
-    // User Statistics
+    // Kullanıcı istatistikleri
     public int TotalUsers { get; set; }
     public int ActiveUsers { get; set; }
     public int NewUsersThisMonth { get; set; }
     public int NewUsersToday { get; set; }
     
-    // Article Statistics
+    // Makale istatistikleri
     public int TotalArticles { get; set; }
     public int PublishedArticles { get; set; }
     public int PendingReview { get; set; }
     public int DraftArticles { get; set; }
     public int PublishedToday { get; set; }
     
-    // Engagement Statistics
+    // Etkileşim istatistikleri
     public long TotalViews { get; set; }
     public int TotalLikes { get; set; }
     public int TotalComments { get; set; }
     public int ViewsToday { get; set; }
     
-    // Calculated Metrics
+    // Hesaplanan ölçütler
     public double EngagementRate { get; set; }
     public double AverageViewsPerArticle { get; set; }
     public double AverageLikesPerArticle { get; set; }
     public double AverageCommentsPerArticle { get; set; }
     
-    // Charts Data
+    // Grafik verileri
     public List<TrendChartDto> UserGrowthChart { get; set; } = new();
     public List<TrendChartDto> ArticleGrowthChart { get; set; } = new();
     public List<TrendChartDto> EngagementChart { get; set; } = new();
     public List<CategoryDistributionDto> ArticleStatusDistribution { get; set; } = new();
     
-    // Top Lists
+    // En iyiler listeleri
     public List<TopAuthorDto> TopAuthors { get; set; } = new();
     public List<TopArticleDto> TopArticles { get; set; } = new();
     public List<TopArticleDto> RecentArticles { get; set; } = new();
     
-    // AI Insights
+    // Akıllı öneriler
     public List<InsightDto> Insights { get; set; } = new();
     
-    // Period Info
+    // Dönem bilgisi
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public int DaysRange { get; set; }
@@ -94,7 +94,7 @@ public class InsightDto
 {
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public string Type { get; set; } = string.Empty; // trend, warning, opportunity, success
+    public string Type { get; set; } = string.Empty; // trend, uyarı, fırsat, başarı
     public string Category { get; set; } = string.Empty;
     public double Impact { get; set; }
     public List<string> ActionItems { get; set; } = new();

@@ -1,0 +1,11 @@
+{
+  "unknown": "Bilinmeyen yazar",
+  "noPublished": "Bu yazarın yayınlanmış makalesi yok.",
+  "fetchFailed": "Yazar veya makale bilgileri getirilemedi.",
+  "fetchFailedShort": "Yazar bilgileri getirilemedi.",
+  "notFound": "Yazar bulunamadı.",
+  "member": "Üye",
+  "noBio": "Yazar henüz kendini tanıtan bir metin eklemedi.",
+  "articles": "Yazarın makaleleri ({{count}})",
+  "noArticles": "Bu yazar henüz makale yayınlamadı."
+}

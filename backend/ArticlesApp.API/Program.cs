@@ -1,6 +1,7 @@
 using ArticlesApp.API.Configuration;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.HealthChecks;
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Models;
 using ArticlesApp.API.Middleware;
 using ArticlesApp.API.Services;
@@ -29,15 +30,15 @@ using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container
+// Servisleri bağımlılık kabına ekle
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// Load .env from repo root to populate environment variables (e.g., GEMINI_API_KEY)
+// Ortam değişkenlerini (ör. GEMINI_API_KEY) doldurmak için depo kökündeki .env dosyasını yükle
 try
 {
     var currentDir = Directory.GetCurrentDirectory();
-    // Try project dir, solution root, and its parent
+    // Proje klasörünü, çözüm kökünü ve onun üst klasörünü dene
     var candidates = new[]
     {
         Path.Combine(currentDir, ".env"),
@@ -64,7 +65,7 @@ try
 }
 catch { /* ignore .env loading errors */ }
 
-// Swagger configuration with JWT support
+// JWT destekli Swagger yapılandırması
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -89,7 +90,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Database configuration
+// Veritabanı yapılandırması
 var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION")
     ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -102,7 +103,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
             "or ConnectionStrings__DefaultConnection in the environment.");
     }
 
-    // Lets the app run locally without installing PostgreSQL.
+    // Uygulamanın PostgreSQL kurmadan yerelde çalışmasını sağlar.
     var localDatabase = Path.Combine(builder.Environment.ContentRootPath, "articles-local.db");
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
         options.UseSqlite($"Data Source={localDatabase}"));
@@ -113,17 +114,27 @@ else
         options.UseNpgsql(connectionString));
 }
 
-// Identity configuration
+// Kimlik (Identity) yapılandırması
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.User.RequireUniqueEmail = true;
+
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.AllowedForNewUsers = true;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
 
 
-// JWT Authentication
+// JWT kimlik doğrulaması
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? jwtSettings["SecretKey"];
 var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? jwtSettings["Issuer"];
@@ -139,7 +150,7 @@ if (Encoding.UTF8.GetByteCount(secretKey) < 32)
     throw new InvalidOperationException("JWT secret key must be at least 32 bytes long.");
 }
 
-// AuthService signs tokens from configuration, so it must use the same values validated here.
+// AuthService belirteçleri yapılandırmadan imzalar; bu yüzden burada doğrulanan değerlerin aynısını kullanmalıdır.
 builder.Configuration["JwtSettings:SecretKey"] = secretKey;
 builder.Configuration["JwtSettings:Issuer"] = issuer;
 builder.Configuration["JwtSettings:Audience"] = audience;
@@ -163,7 +174,7 @@ builder.Services.AddAuthentication(options =>
         ClockSkew = TimeSpan.Zero
     };
 
-    // A JWT outlives account changes, so check the current account state on every request.
+    // Bir JWT hesap değişikliklerinden daha uzun yaşar; bu yüzden hesabın güncel durumu her istekte denetlenir.
     options.Events = new JwtBearerEvents
     {
         OnTokenValidated = async context =>
@@ -174,7 +185,7 @@ builder.Services.AddAuthentication(options =>
 
             if (user is null || !user.IsActive)
             {
-                context.Fail("The account no longer exists or has been deactivated.");
+                context.Fail(L.T("Hesap artık mevcut değil veya devre dışı bırakıldı.", "الحساب لم يعد موجوداً أو تم تعطيله."));
                 return;
             }
 
@@ -194,18 +205,18 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// Authorization policies
+// Yetkilendirme ilkeleri
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
     options.AddPolicy("AuthorOrAdmin", policy => policy.RequireRole("Author", "Admin"));
 });
 
-// Configuration Settings
+// Yapılandırma ayarları
 builder.Services.Configure<AISettings>(builder.Configuration.GetSection("AISettings"));
 builder.Services.PostConfigure<AISettings>(settings =>
 {
-    // Allow using plain GEMINI_API_KEY from environment if AISettings:GeminiApiKey is not set
+    // AISettings:GeminiApiKey tanımlı değilse ortamdaki GEMINI_API_KEY kullanılabilir
     var envKey = string.IsNullOrWhiteSpace(settings.GeminiApiKey)
         ? Environment.GetEnvironmentVariable("GEMINI_API_KEY")
         : settings.GeminiApiKey;
@@ -216,7 +227,7 @@ builder.Services.PostConfigure<AISettings>(settings =>
     }
 });
 
-// Google sign-in
+// Google ile giriş
 builder.Services.Configure<GoogleAuthSettings>(builder.Configuration.GetSection("GoogleAuth"));
 builder.Services.PostConfigure<GoogleAuthSettings>(settings =>
 {
@@ -225,7 +236,7 @@ builder.Services.PostConfigure<GoogleAuthSettings>(settings =>
 });
 builder.Services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>();
 
-// Rate limiting (per client IP)
+// İstek sınırlama (istemci IP'si başına)
 static string ClientKey(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 static FixedWindowRateLimiterOptions PerMinute(int permitLimit) => new()
 {
@@ -245,7 +256,7 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(60)));
 });
 
-// The API is only reachable through the Caddy proxy, which sets X-Forwarded-For.
+// API'ye yalnızca X-Forwarded-For başlığını ayarlayan Caddy vekil sunucusu üzerinden erişilir.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -254,16 +265,16 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 
-// HTML Sanitizer
+// HTML temizleyici
 builder.Services.AddSingleton<IHtmlSanitizer>(_ => ArticleHtmlSanitizer.Create());
 
-// Health Checks
+// Sağlık kontrolleri
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "db", "sql" });
 
 
 
-// Application services
+// Uygulama servisleri
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
@@ -271,28 +282,28 @@ builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IUploadService, UploadService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 
-// AI Provider Factory and Providers
+// Yapay zekâ sağlayıcı fabrikası ve sağlayıcılar
 builder.Services.AddScoped<AIProviderFactory>();
 builder.Services.AddScoped<LocalSummarizationProvider>();
 builder.Services.AddScoped<GeminiSummarizationProvider>();
 
-// AI Services - Existing
+// Yapay zekâ servisleri - mevcut
 builder.Services.AddScoped<IAISearchService, AISearchService>();
 builder.Services.AddScoped<IAIWritingAssistantService, AIWritingAssistantService>();
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 
-// AI Services - New (Free)
+// Yapay zekâ servisleri - yeni (ücretsiz)
 builder.Services.AddScoped<IContentModerationService, ContentModerationService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<IPlagiarismService, PlagiarismService>();
 builder.Services.AddScoped<ISummarizationService, SummarizationService>();
 
-// Admin Services
+// Yönetici servisleri
 builder.Services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
 
 builder.Services.AddHttpClient();
 
-// CORS
+// CORS (çapraz kaynak paylaşımı)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
 {
@@ -300,7 +311,7 @@ builder.Services.AddCors(options =>
     {
         if (allowedOrigins.Length == 0)
         {
-            // WARNING: AllowAnyOrigin should only be used in development
+            // UYARI: AllowAnyOrigin yalnızca geliştirme ortamında kullanılmalıdır
             if (builder.Environment.IsProduction())
             {
                 throw new InvalidOperationException(
@@ -324,8 +335,10 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
+// HTTP istek hattını yapılandır
 app.UseForwardedHeaders();
+// Her isteğin dili (Türkçe varsayılan, Arapça isteğe bağlı) hata mesajlarından önce belirlenir
+app.UseMiddleware<RequestLanguageMiddleware>();
 app.Use(async (context, next) =>
 {
     var headers = context.Response.Headers;
@@ -350,9 +363,9 @@ app.UseCors("ConfiguredCors");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseStaticFiles(); // For serving uploaded files
+app.UseStaticFiles(); // Yüklenen dosyaları sunmak için
 
-// Health Check Endpoints
+// Sağlık kontrolü uç noktaları
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = async (context, report) =>
@@ -383,7 +396,7 @@ app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy" }));
 
 app.MapControllers();
 
-// Apply migrations and seed roles. A failure here must stop startup: the app cannot run without its schema.
+// Geçişleri uygula ve rolleri oluştur. Buradaki bir hata başlatmayı durdurmalıdır: uygulama şeması olmadan çalışamaz.
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -394,7 +407,7 @@ using (var scope = app.Services.CreateScope())
     }
     else
     {
-        // The migrations are PostgreSQL-specific; the local SQLite file is built from the model.
+        // Geçişler PostgreSQL'e özgüdür; yerel SQLite dosyası modelden oluşturulur.
         await context.Database.EnsureCreatedAsync();
     }
 

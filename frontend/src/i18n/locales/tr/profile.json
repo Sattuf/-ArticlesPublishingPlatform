@@ -1,0 +1,18 @@
+{
+  "updated": "Profil başarıyla güncellendi",
+  "updateFailed": "Profil güncellenirken bir hata oluştu",
+  "loggedOut": "Başarıyla çıkış yapıldı",
+  "imageOnly": "Lütfen yalnızca bir görsel seçin",
+  "imageTooLarge": "Görsel boyutu 2MB'ı geçmemelidir",
+  "photoUpdated": "Profil fotoğrafı başarıyla güncellendi",
+  "changePhoto": "Profil fotoğrafını değiştir",
+  "congratsTitle": "Tebrikler! Artık bir yazarsınız",
+  "congratsText": "Yazma ve yayıncılık dünyasında keyifli bir yolculuk dileriz. Bilginizi binlerce okuyucuyla paylaşmaya başlayın!",
+  "becomeTitle": "Yazar olmak ister misiniz?",
+  "becomeText": "Talebinizi yönetime iletin ve bilginizi binlerce okuyucuyla paylaşmaya başlayın",
+  "sendRequest": "Talep Gönder",
+  "bio": "Hakkınızda",
+  "bioPlaceholder": "Kendinizi kısaca tanıtın... (en fazla 500 karakter)",
+  "bioHint": "Bu tanıtım makale sayfalarınızda görünecektir",
+  "saveChanges": "Değişiklikleri Kaydet"
+}

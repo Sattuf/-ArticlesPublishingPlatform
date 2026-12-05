@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// نظام التوصيات الذكي
+/// Akıllı öneri sistemi
 /// </summary>
 public class RecommendationService : IRecommendationService
 {
@@ -23,21 +24,21 @@ public class RecommendationService : IRecommendationService
     {
         try
         {
-            // الحصول على اهتمامات المستخدم
+            // Kullanıcının ilgi alanlarını getirir
             var userInterests = await GetUserInterestsAsync(userId);
 
-            // جلب المقالات المنشورة
+            // Yayınlanmış makaleleri getir
             var query = _context.Articles
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
                 .Include(a => a.Comments)
                 .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
-                .Where(a => a.AuthorId != userId); // استبعاد مقالات المستخدم نفسه
+                .Where(a => a.AuthorId != userId); // Kullanıcının kendi makalelerini hariç tut
 
-            // إذا كان لدينا اهتمامات، نبحث عن مقالات مشابهة
+            // İlgi alanları varsa benzer makaleleri ara
             if (userInterests.Any())
             {
-                // استخدم ILike (غير حساس لحالة الأحرف) والمدعوم من Npgsql بدل ToLower+Like
+                // ToLower+Like yerine Npgsql'in desteklediği büyük/küçük harf duyarsız ILike kullan
                 query = query.Where(a =>
                     userInterests.Any(interest =>
                         EF.Functions.ILike(a.Title ?? string.Empty, $"%{interest}%") ||
@@ -70,7 +71,7 @@ public class RecommendationService : IRecommendationService
                 UpdatedAt = a.UpdatedAt
             }).ToList();
 
-            // إذا لم نجد كفاية، نضيف مقالات رائجة
+            // Yeterli sonuç yoksa popüler makaleler ekle
             if (articleDtos.Count < count)
             {
                 var remaining = count - articleDtos.Count;
@@ -82,7 +83,7 @@ public class RecommendationService : IRecommendationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على التوصيات المخصصة");
+            _logger.LogError(ex, "Kişisel öneriler alınırken hata");
             return new List<ArticleDto>();
         }
     }
@@ -91,17 +92,17 @@ public class RecommendationService : IRecommendationService
     {
         try
         {
-            // جلب المقال الأصلي
+            // Asıl makaleyi getir
             var article = await _context.Articles
                 .FirstOrDefaultAsync(a => a.Id == articleId);
 
             if (article == null)
                 return new List<ArticleDto>();
 
-            // استخراج كلمات مفتاحية من العنوان والمحتوى
+            // Başlık ve içerikten anahtar kelimeleri çıkar
             var keywords = ExtractKeywords(article.Title + " " + article.Content);
 
-            // البحث عن مقالات مشابهة
+            // Benzer makaleleri arar
             var similarArticles = await _context.Articles
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
@@ -122,7 +123,7 @@ public class RecommendationService : IRecommendationService
                     Content = a.Content,
                     FeaturedImage = null,
                     AuthorId = a.AuthorId,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? L.T("Yazar", "كاتب"),
                     Status = a.Status.ToString(),
                     PublishedAt = a.PublishedAt,
                     ViewCount = a.ViewCount,
@@ -137,7 +138,7 @@ public class RecommendationService : IRecommendationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على المقالات المشابهة");
+            _logger.LogError(ex, "Benzer makaleler alınırken hata");
             return new List<ArticleDto>();
         }
     }
@@ -146,13 +147,13 @@ public class RecommendationService : IRecommendationService
     {
         try
         {
-            // حساب النقاط بناءً على المشاهدات والإعجابات والتعليقات
+            // Puanı görüntülenme, beğeni ve yorumlara göre hesapla
             var trendingArticles = await _context.Articles
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
                 .Include(a => a.Comments)
                 .Where(a => a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
-                .Where(a => a.PublishedAt >= DateTime.UtcNow.AddDays(-30)) // آخر 30 يوم
+                .Where(a => a.PublishedAt >= DateTime.UtcNow.AddDays(-30)) // Son 30 gün
                 .OrderByDescending(a => 
                     (a.ViewCount * 1) + 
                     (a.Reactions.Count(r => r.Type == ReactionType.Like) * 3) + 
@@ -168,7 +169,7 @@ public class RecommendationService : IRecommendationService
                     Content = a.Content,
                     FeaturedImage = null,
                     AuthorId = a.AuthorId,
-                    AuthorName = a.Author.DisplayName ?? "كاتب",
+                    AuthorName = a.Author.DisplayName ?? L.T("Yazar", "كاتب"),
                     Status = a.Status.ToString(),
                     PublishedAt = a.PublishedAt,
                     ViewCount = a.ViewCount,
@@ -183,7 +184,7 @@ public class RecommendationService : IRecommendationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على المقالات الرائجة");
+            _logger.LogError(ex, "Popüler makaleler alınırken hata");
             return new List<ArticleDto>();
         }
     }
@@ -192,7 +193,7 @@ public class RecommendationService : IRecommendationService
     {
         try
         {
-            // تحليل المقالات التي قرأها أو تفاعل معها المستخدم
+            // Kullanıcının okuduğu veya etkileşimde bulunduğu makaleleri analiz et
             var userArticles = await _context.Articles
                 .Where(a => a.AuthorId == userId)
                 .Select(a => a.Title + " " + a.Content)
@@ -210,22 +211,22 @@ public class RecommendationService : IRecommendationService
                 .Select(c => c.Article.Title + " " + c.Article.Content)
                 .ToListAsync();
 
-            // دمج كل المحتوى
+            // Tüm içeriği birleştir
             var allContent = string.Join(" ", userArticles.Concat(userReactions).Concat(userComments));
 
-            // استخراج الكلمات المفتاحية
+            // Anahtar kelimeleri çıkarır
             var interests = ExtractKeywords(allContent);
 
             return interests.Take(10).ToList();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على اهتمامات المستخدم");
+            _logger.LogError(ex, "Kullanıcı ilgi alanları alınırken hata");
             return new List<string>();
         }
     }
 
-    // Helper Methods
+    // Yardımcı metotlar
     private List<string> ExtractKeywords(string content)
     {
         if (string.IsNullOrWhiteSpace(content))
@@ -252,6 +253,8 @@ public class RecommendationService : IRecommendationService
         {
             "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
             "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض",
+            // Yaygın Türkçe kelimeler
+            "ve", "bir", "bu", "şu", "için", "ile", "gibi", "daha", "çok", "olarak", "olan", "ama", "veya", "ancak", "kadar", "sonra", "önce", "her", "hem", "de", "da", "mi", "ne", "en", "o", "ki", "değil", "var", "yok",
             "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
             "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new"
         };

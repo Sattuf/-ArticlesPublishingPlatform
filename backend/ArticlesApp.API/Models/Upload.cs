@@ -25,6 +25,6 @@ public class Upload
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    // Navigation properties
+    // Gezinme özellikleri
     public virtual ApplicationUser Uploader { get; set; } = null!;
 }

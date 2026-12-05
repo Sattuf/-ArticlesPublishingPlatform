@@ -7,17 +7,17 @@ public class SummaryDto
     public int OriginalWordCount { get; set; }
     public int SummaryWordCount { get; set; }
     public double CompressionRatio { get; set; }
-    public string SummaryType { get; set; } = string.Empty; // قصير، متوسط، طويل
+    public string SummaryType { get; set; } = string.Empty; // Kısa, orta, uzun
 }
 
 public class SummarizationOptions
 {
-    public string Audience { get; set; } = "عام"; // الجمهور المستهدف
-    public string Tone { get; set; } = "رسمي"; // النبرة: رسمي/تعليمي/إخباري...
-    public int? TargetLength { get; set; } // عدد الكلمات المستهدفة
-    public string OutputFormat { get; set; } = "mixed"; // paragraph | bullets | mixed
-    public string Language { get; set; } = "ar"; // لغة الإخراج
-    public bool IncludeKeyPoints { get; set; } = true; // تضمين النقاط الرئيسية
+    public string Audience { get; set; } = "genel"; // Hedef kitle
+    public string Tone { get; set; } = "resmî"; // Üslup: resmî/öğretici/haber...
+    public int? TargetLength { get; set; } // Hedeflenen kelime sayısı
+    public string OutputFormat { get; set; } = "mixed"; // paragraf | maddeler | karışık
+    public string Language { get; set; } = "tr"; // Çıktı dili
+    public bool IncludeKeyPoints { get; set; } = true; // Ana noktaları dahil et
 }
 
 public class SummarizationRequest

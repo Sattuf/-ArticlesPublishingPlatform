@@ -4,3 +4,7 @@ obj/
 .env.*
 wwwroot/uploads/*
 *.ps1
+# Yerel SQLite veritabanı ve kullanıcı verileri imaja girmemeli
+*.db
+*.db-shm
+*.db-wal

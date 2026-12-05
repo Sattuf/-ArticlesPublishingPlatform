@@ -1,0 +1,10 @@
+{
+  "placeholder": "Makalelerde ara...",
+  "resultsFor": "Arama sonuçları:",
+  "resultCount": "{{count}} sonuç, {{ms}} ms",
+  "match": "%{{percent}} eşleşme",
+  "noResults": "Sonuç bulunamadı",
+  "noResultsHint": "Aramanızla eşleşen makale bulunamadı. Farklı anahtar kelimeler deneyin.",
+  "showAll": "Tüm sonuçları göster ({{query}})",
+  "noSuggestions": "Öneri yok"
+}
