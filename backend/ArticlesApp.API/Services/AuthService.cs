@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Configuration;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
@@ -13,7 +14,7 @@ namespace ArticlesApp.API.Services;
 
 public class AuthService : IAuthService
 {
-    private const string LoginFailedMessage = "فشل تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.";
+    private static string LoginFailedMessage => L.T("Google ile giriş başarısız oldu. Lütfen tekrar deneyin.", "فشل تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.");
 
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IConfiguration _configuration;
@@ -43,7 +44,7 @@ public class AuthService : IAuthService
 
             if (!google.EmailVerified)
             {
-                return (false, "يجب توثيق البريد الإلكتروني في حساب Google أولاً.", null);
+                return (false, L.T("Önce Google hesabınızdaki e-posta adresini doğrulamanız gerekir.", "يجب توثيق البريد الإلكتروني في حساب Google أولاً."), null);
             }
 
             var user = await _userManager.FindByEmailAsync(google.Email);
@@ -57,7 +58,7 @@ public class AuthService : IAuthService
                     DisplayName = google.Name ?? google.Email.Split('@')[0],
                     ProfilePictureUrl = google.Picture,
                     IsActive = true,
-                    EmailConfirmed = true, // Google verified this address
+                    EmailConfirmed = true, // Bu adresi Google doğruladı
                     OAuthProvider = "Google",
                     OAuthProviderId = google.Subject,
                     IsOAuthUser = true,
@@ -76,10 +77,10 @@ public class AuthService : IAuthService
             {
                 if (!user.IsActive)
                 {
-                    return (false, "Your account has been deactivated. Please contact support.", null);
+                    return (false, L.T("Bu hesap devre dışı bırakıldı. Lütfen yönetimle iletişime geçin.", "تم تعطيل هذا الحساب. يرجى التواصل مع الإدارة."), null);
                 }
 
-                // Google can reassign an address, but the subject identifies one account forever.
+                // Google bir adresi yeniden atayabilir, ancak subject değeri bir hesabı kalıcı olarak tanımlar.
                 if (!string.IsNullOrEmpty(user.OAuthProviderId) && user.OAuthProviderId != google.Subject)
                 {
                     _logger.LogWarning("Google subject mismatch for user {UserId}", user.Id);
@@ -114,6 +115,90 @@ public class AuthService : IAuthService
             return (false, LoginFailedMessage, null);
         }
     }
+
+    private static string InvalidCredentialsMessage => L.T("E-posta adresi veya şifre hatalı.", "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+
+    public async Task<(bool Success, string? Error, LoginResponse? Response)> RegisterAsync(RegisterRequest request)
+    {
+        var email = request.Email.Trim();
+
+        if (await _userManager.FindByEmailAsync(email) != null)
+        {
+            return (false, L.T("Bu e-posta adresi zaten kayıtlı. Bunun yerine giriş yapın.", "هذا البريد الإلكتروني مسجل مسبقاً. سجّل الدخول بدلاً من ذلك."), null);
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            DisplayName = request.DisplayName.Trim(),
+            IsActive = true,
+            HasPassword = true,
+            IsOAuthUser = false
+        };
+
+        var result = await _userManager.CreateAsync(user, request.Password);
+        if (!result.Succeeded)
+        {
+            return (false, string.Join(" ", result.Errors.Select(TranslateIdentityError)), null);
+        }
+
+        await _userManager.AddToRoleAsync(user, "Reader");
+        await PromoteBootstrapAdminAsync(user);
+
+        user.LastLoginAt = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+
+        return (true, null, await GenerateJwtToken(user));
+    }
+
+    public async Task<(bool Success, string? Error, LoginResponse? Response)> LoginAsync(EmailLoginRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+
+        // Google ile açılan hesapların şifresi yoktur: yanlış şifreyle aynı yanıt verilir,
+        // böylece form hangi adreslerin kayıtlı olduğunu açığa vurmaz.
+        if (user == null || !await _userManager.HasPasswordAsync(user))
+        {
+            return (false, InvalidCredentialsMessage, null);
+        }
+
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return (false, L.T("Çok sayıda hatalı deneme nedeniyle giriş geçici olarak durduruldu. 15 dakika sonra tekrar deneyin.", "تم إيقاف الدخول مؤقتاً بسبب محاولات خاطئة متكررة. حاول بعد 15 دقيقة."), null);
+        }
+
+        if (!await _userManager.CheckPasswordAsync(user, request.Password))
+        {
+            await _userManager.AccessFailedAsync(user);
+            return (false, InvalidCredentialsMessage, null);
+        }
+
+        if (!user.IsActive)
+        {
+            return (false, L.T("Bu hesap devre dışı bırakıldı. Lütfen yönetimle iletişime geçin.", "تم تعطيل هذا الحساب. يرجى التواصل مع الإدارة."), null);
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
+        await PromoteBootstrapAdminAsync(user);
+
+        user.LastLoginAt = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+
+        return (true, null, await GenerateJwtToken(user));
+    }
+
+    private static string TranslateIdentityError(IdentityError error) => error.Code switch
+    {
+        "PasswordTooShort" => L.T("Şifre çok kısa (en az 8 karakter).", "كلمة المرور قصيرة جداً (8 أحرف على الأقل)."),
+        "PasswordRequiresDigit" => L.T("Şifre en az bir rakam içermelidir.", "كلمة المرور يجب أن تحتوي على رقم واحد على الأقل."),
+        "PasswordRequiresLower" => L.T("Şifre en az bir küçük harf içermelidir.", "كلمة المرور يجب أن تحتوي على حرف إنجليزي صغير."),
+        "PasswordRequiresUpper" => L.T("Şifre en az bir büyük harf içermelidir.", "كلمة المرور يجب أن تحتوي على حرف إنجليزي كبير."),
+        "PasswordRequiresNonAlphanumeric" => L.T("Şifre en az bir sembol içermelidir.", "كلمة المرور يجب أن تحتوي على رمز."),
+        "DuplicateEmail" or "DuplicateUserName" => L.T("Bu e-posta adresi zaten kayıtlı.", "هذا البريد الإلكتروني مسجل مسبقاً."),
+        "InvalidEmail" or "InvalidUserName" => L.T("Geçersiz e-posta adresi.", "البريد الإلكتروني غير صالح."),
+        _ => error.Description
+    };
 
     public async Task<LoginResponse> DevLoginAsync(string role)
     {

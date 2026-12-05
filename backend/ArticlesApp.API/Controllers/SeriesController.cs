@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
@@ -9,7 +10,7 @@ using System.Security.Claims;
 namespace ArticlesApp.API.Controllers;
 
 /// <summary>
-/// Controller لإدارة سلاسل المقالات
+/// Makale serilerini yöneten denetleyici
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
@@ -28,7 +29,7 @@ public class SeriesController : ControllerBase
     private bool IsAdmin => User.IsInRole("Admin");
 
     /// <summary>
-    /// الحصول على جميع السلاسل
+    /// Tüm serileri getirir
     /// </summary>
     [HttpGet]
     public async Task<ActionResult<List<SeriesResponse>>> GetAllSeries()
@@ -42,7 +43,7 @@ public class SeriesController : ControllerBase
     }
 
     /// <summary>
-    /// الحصول على سلسلة محددة
+    /// Belirli bir seriyi getirir
     /// </summary>
     [HttpGet("{id}")]
     public async Task<ActionResult<SeriesResponse>> GetSeries(int id)
@@ -50,13 +51,13 @@ public class SeriesController : ControllerBase
         var series = await SeriesWithItems().FirstOrDefaultAsync(s => s.Id == id);
 
         if (series == null)
-            return NotFound(new { message = "السلسلة غير موجودة" });
+            return NotFound(new { message = L.T("Seri bulunamadı", "السلسلة غير موجودة") });
 
         return ToResponse(series);
     }
 
     /// <summary>
-    /// الحصول على سلاسل مؤلف محدد
+    /// Belirli bir yazarın serilerini getirir
     /// </summary>
     [HttpGet("author/{authorId}")]
     public async Task<ActionResult<List<SeriesResponse>>> GetSeriesByAuthor(string authorId)
@@ -71,7 +72,7 @@ public class SeriesController : ControllerBase
     }
 
     /// <summary>
-    /// إنشاء سلسلة جديدة
+    /// Yeni seri oluşturur
     /// </summary>
     [HttpPost]
     [Authorize(Roles = "Author,Admin")]
@@ -91,7 +92,7 @@ public class SeriesController : ControllerBase
     }
 
     /// <summary>
-    /// تحديث سلسلة
+    /// Seriyi günceller
     /// </summary>
     [HttpPut("{id}")]
     [Authorize(Roles = "Author,Admin")]
@@ -99,7 +100,7 @@ public class SeriesController : ControllerBase
     {
         var series = await _context.ArticleSeries.FindAsync(id);
         if (series == null)
-            return NotFound(new { message = "السلسلة غير موجودة" });
+            return NotFound(new { message = L.T("Seri bulunamadı", "السلسلة غير موجودة") });
 
         if (series.AuthorId != ViewerId && !IsAdmin)
             return Forbid();
@@ -112,7 +113,7 @@ public class SeriesController : ControllerBase
     }
 
     /// <summary>
-    /// حذف سلسلة
+    /// Seriyi siler
     /// </summary>
     [HttpDelete("{id}")]
     [Authorize(Roles = "Author,Admin")]
@@ -120,7 +121,7 @@ public class SeriesController : ControllerBase
     {
         var series = await _context.ArticleSeries.FindAsync(id);
         if (series == null)
-            return NotFound(new { message = "السلسلة غير موجودة" });
+            return NotFound(new { message = L.T("Seri bulunamadı", "السلسلة غير موجودة") });
 
         if (series.AuthorId != ViewerId && !IsAdmin)
             return Forbid();

@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Services.AI;
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +24,7 @@ public class PlagiarismController : ControllerBase
     }
 
     /// <summary>
-    /// فحص الانتحال
+    /// İntihal denetimi yapar
     /// </summary>
     [HttpPost("check")]
     [Authorize(Roles = "Author,Admin")]
@@ -32,20 +33,20 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var report = await _plagiarismService.CheckPlagiarismAsync(request.Content);
             return Ok(report);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في فحص الانتحال");
-            return StatusCode(500, "حدث خطأ أثناء الفحص");
+            _logger.LogError(ex, "İntihal denetiminde hata");
+            return StatusCode(500, L.T("Denetim sırasında bir hata oluştu", "حدث خطأ أثناء الفحص"));
         }
     }
 
     /// <summary>
-    /// حساب التشابه بين نصين
+    /// İki metin arasındaki benzerliği hesaplar
     /// </summary>
     [HttpPost("similarity")]
     [Authorize(Roles = "Author,Admin")]
@@ -54,20 +55,20 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content1) || string.IsNullOrWhiteSpace(request.Content2))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var similarity = await _plagiarismService.GetSimilarityScoreAsync(request.Content1, request.Content2);
             return Ok(new { similarity = similarity * 100 });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في حساب التشابه");
-            return StatusCode(500, "حدث خطأ أثناء الحساب");
+            _logger.LogError(ex, "Benzerlik hesaplanırken hata");
+            return StatusCode(500, L.T("Hesaplama sırasında bir hata oluştu", "حدث خطأ أثناء الحساب"));
         }
     }
 
     /// <summary>
-    /// البحث عن مقالات مشابهة
+    /// Benzer makaleleri arar
     /// </summary>
     [HttpPost("find-similar")]
     [Authorize(Roles = "Author,Admin")]
@@ -78,20 +79,20 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var similar = await _plagiarismService.FindSimilarArticlesAsync(request.Content, maxResults);
             return Ok(similar);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في البحث عن مقالات مشابهة");
-            return StatusCode(500, "حدث خطأ أثناء البحث");
+            _logger.LogError(ex, "Benzer makaleler aranırken hata");
+            return StatusCode(500, L.T("Arama sırasında bir hata oluştu", "حدث خطأ أثناء البحث"));
         }
     }
 
     /// <summary>
-    /// التحقق من أصالة المحتوى
+    /// İçeriğin özgünlüğünü doğrular
     /// </summary>
     [HttpPost("is-original")]
     [Authorize(Roles = "Author,Admin")]
@@ -102,15 +103,15 @@ public class PlagiarismController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var isOriginal = await _plagiarismService.IsOriginalContentAsync(request.Content, threshold);
             return Ok(new { isOriginal });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في التحقق من الأصالة");
-            return StatusCode(500, "حدث خطأ أثناء التحقق");
+            _logger.LogError(ex, "Özgünlük doğrulanırken hata");
+            return StatusCode(500, L.T("Doğrulama sırasında bir hata oluştu", "حدث خطأ أثناء التحقق"));
         }
     }
 }

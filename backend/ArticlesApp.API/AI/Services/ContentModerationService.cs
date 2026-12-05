@@ -1,10 +1,11 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using System.Text.RegularExpressions;
 
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// خدمة مراقبة المحتوى الذكية - نسخة مجانية
+/// Akıllı içerik denetim servisi - ücretsiz sürüm
 /// </summary>
 public class ContentModerationService : IContentModerationService
 {
@@ -30,58 +31,58 @@ public class ContentModerationService : IContentModerationService
                 Issues = new List<string>()
             };
 
-            // فحص الكلمات المحظورة
+            // Yasaklı kelimeleri denetle
             var badWordsFound = await DetectBadWordsAsync(content);
             if (badWordsFound.Any())
             {
                 result.IsApproved = false;
                 result.DetectedBadWords = badWordsFound;
-                result.Issues.Add($"تم العثور على {badWordsFound.Count} كلمة محظورة");
+                result.Issues.Add(L.T($"{badWordsFound.Count} yasaklı kelime bulundu", $"تم العثور على {badWordsFound.Count} كلمة محظورة"));
                 result.Confidence -= 0.3;
             }
 
-            // فحص الروابط المشبوهة
+            // Şüpheli bağlantıları denetle
             var suspiciousLinks = DetectSuspiciousLinks(content);
             if (suspiciousLinks.Any())
             {
                 result.SuspiciousLinks = suspiciousLinks;
-                result.Issues.Add($"تم العثور على {suspiciousLinks.Count} رابط مشبوه");
+                result.Issues.Add(L.T($"{suspiciousLinks.Count} şüpheli bağlantı bulundu", $"تم العثور على {suspiciousLinks.Count} رابط مشبوه"));
                 result.Confidence -= 0.2;
             }
 
-            // فحص التكرار المفرط (Spam)
+            // Aşırı tekrarı denetle (spam)
             if (HasExcessiveRepetition(content))
             {
                 result.HasSpam = true;
-                result.Issues.Add("محتوى متكرر بشكل مفرط (spam)");
+                result.Issues.Add(L.T("Aşırı tekrar eden içerik (spam)", "محتوى متكرر بشكل مفرط (spam)"));
                 result.Confidence -= 0.2;
             }
 
-            // فحص المحتوى القصير جداً
+            // Çok kısa içeriği denetle
             if (content.Split(' ').Length < 50)
             {
-                result.Issues.Add("المحتوى قصير جداً");
+                result.Issues.Add(L.T("İçerik çok kısa", "المحتوى قصير جداً"));
                 result.Confidence -= 0.1;
             }
 
-            // فحص الأحرف الكبيرة المفرطة
+            // Aşırı büyük harf kullanımını denetle
             if (HasExcessiveCapitalization(content))
             {
-                result.Issues.Add("استخدام مفرط للأحرف الكبيرة");
+                result.Issues.Add(L.T("Aşırı büyük harf kullanımı", "استخدام مفرط للأحرف الكبيرة"));
                 result.Confidence -= 0.1;
             }
 
-            // تحديد التوصية
+            // Öneriyi belirle
             result.Confidence = Math.Max(0, result.Confidence);
             result.Recommendation = result.IsApproved 
-                ? "المحتوى مقبول للنشر" 
-                : "يحتاج المحتوى إلى مراجعة يدوية";
+                ? L.T("İçerik yayına uygun", "المحتوى مقبول للنشر") 
+                : L.T("İçeriğin elle incelenmesi gerekiyor", "يحتاج المحتوى إلى مراجعة يدوية");
 
             return result;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في مراقبة المقال");
+            _logger.LogError(ex, "Makale denetlenirken hata");
             throw;
         }
     }
@@ -97,41 +98,41 @@ public class ContentModerationService : IContentModerationService
                 Issues = new List<string>()
             };
 
-            // فحص الكلمات المحظورة
+            // Yasaklı kelimeleri denetle
             var badWordsFound = await DetectBadWordsAsync(comment);
             if (badWordsFound.Any())
             {
                 result.IsApproved = false;
                 result.DetectedBadWords = badWordsFound;
-                result.Issues.Add("تعليق يحتوي على كلمات غير لائقة");
+                result.Issues.Add(L.T("Yorum uygunsuz kelimeler içeriyor", "تعليق يحتوي على كلمات غير لائقة"));
                 result.Confidence = 0;
             }
 
-            // فحص الروابط في التعليقات
+            // Yorumlardaki bağlantıları denetle
             if (Regex.IsMatch(comment, @"https?://"))
             {
-                result.Issues.Add("التعليق يحتوي على روابط");
+                result.Issues.Add(L.T("Yorum bağlantı içeriyor", "التعليق يحتوي على روابط"));
                 result.Confidence -= 0.3;
             }
 
-            // فحص التكرار
+            // Tekrarı denetle
             if (HasExcessiveRepetition(comment))
             {
                 result.IsApproved = false;
                 result.HasSpam = true;
-                result.Issues.Add("تعليق spam");
+                result.Issues.Add(L.T("Spam yorum", "تعليق spam"));
                 result.Confidence -= 0.5;
             }
 
             result.Recommendation = result.IsApproved 
-                ? "التعليق مقبول" 
-                : "التعليق مرفوض";
+                ? L.T("Yorum kabul edildi", "التعليق مقبول") 
+                : L.T("Yorum reddedildi", "التعليق مرفوض");
 
             return result;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في مراقبة التعليق");
+            _logger.LogError(ex, "Yorum denetlenirken hata");
             throw;
         }
     }
@@ -148,39 +149,39 @@ public class ContentModerationService : IContentModerationService
         {
             var quality = new ContentQualityDto();
 
-            // تحليل أساسي
+            // Temel analiz
             quality.WordCount = CountWords(content);
             quality.CharacterCount = content.Length;
             quality.SentenceCount = CountSentences(content);
             quality.ParagraphCount = CountParagraphs(content);
 
-            // فحص الوسائط
+            // Medyayı denetle
             quality.HasImages = content.Contains("<img") || content.Contains("![");
             quality.HasLinks = content.Contains("http");
 
-            // حساب قابلية القراءة
+            // Okunabilirliği hesapla
             quality.ReadabilityScore = CalculateReadability(content);
 
-            // حساب الدرجة الإجمالية
+            // Toplam puanı hesapla
             quality.OverallScore = CalculateQualityScore(quality);
 
-            // تحديد مستوى الجودة
+            // Kalite düzeyini belirle
             quality.QualityLevel = quality.OverallScore switch
             {
-                >= 80 => "ممتاز",
-                >= 60 => "جيد",
-                >= 40 => "متوسط",
-                _ => "ضعيف"
+                >= 80 => L.T("Mükemmel", "ممتاز"),
+                >= 60 => L.T("İyi", "جيد"),
+                >= 40 => L.T("Orta", "متوسط"),
+                _ => L.T("Zayıf", "ضعيف")
             };
 
-            // إضافة اقتراحات
+            // Öneriler ekle
             quality.Suggestions = GenerateQualitySuggestions(quality);
 
             return await Task.FromResult(quality);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في تقييم جودة المحتوى");
+            _logger.LogError(ex, "İçerik kalitesi değerlendirilirken hata");
             throw;
         }
     }
@@ -195,15 +196,17 @@ public class ContentModerationService : IContentModerationService
         return await Task.FromResult(found);
     }
 
-    // Helper Methods
+    // Yardımcı metotlar
     private HashSet<string> LoadBadWordsList()
     {
-        // قائمة أساسية - يمكن تحميلها من ملف أو قاعدة بيانات
+        // Temel liste - bir dosyadan veya veritabanından yüklenebilir
         return new HashSet<string>
         {
-            // كلمات عربية
+            // Arapça kelimeler
             "غبي", "أحمق", "سيء", "قبيح",
-            // كلمات إنجليزية
+            // Türkçe kelimeler
+            "aptal", "salak", "gerizekalı", "ahmak",
+            // İngilizce kelimeler
             "stupid", "idiot", "bad", "ugly", "hate", "kill"
         };
     }
@@ -242,7 +245,7 @@ public class ContentModerationService : IContentModerationService
         var wordFrequency = words.GroupBy(w => w.ToLower())
             .ToDictionary(g => g.Key, g => g.Count());
 
-        // إذا كانت أي كلمة تتكرر أكثر من 20% من المحتوى
+        // Herhangi bir kelime içeriğin %20'sinden fazla tekrar ediyorsa
         var maxFrequency = wordFrequency.Values.Max();
         return (double)maxFrequency / words.Length > 0.2;
     }
@@ -256,7 +259,7 @@ public class ContentModerationService : IContentModerationService
 
         if (letterCount == 0) return false;
 
-        // إذا كان أكثر من 50% من الأحرف كبيرة
+        // Harflerin %50'sinden fazlası büyükse
         return (double)upperCount / letterCount > 0.5;
     }
 
@@ -285,7 +288,7 @@ public class ContentModerationService : IContentModerationService
         var avgSentenceLength = (double)wordCount / sentenceCount;
         var avgWordLength = content.Split(' ').Average(w => w.Length);
 
-        // صيغة مبسطة
+        // Basitleştirilmiş formül
         var score = 100 - (avgSentenceLength * 1.5) - (avgWordLength * 5);
         return Math.Max(0, Math.Min(100, score));
     }
@@ -294,7 +297,7 @@ public class ContentModerationService : IContentModerationService
     {
         double score = 0;
 
-        // عدد الكلمات (30 نقطة)
+        // Kelime sayısı (30 puan)
         if (quality.WordCount >= 500 && quality.WordCount <= 2000)
             score += 30;
         else if (quality.WordCount >= 300)
@@ -302,14 +305,14 @@ public class ContentModerationService : IContentModerationService
         else if (quality.WordCount >= 100)
             score += 10;
 
-        // قابلية القراءة (25 نقطة)
+        // Okunabilirlik (25 puan)
         score += (quality.ReadabilityScore / 100) * 25;
 
-        // الوسائط (20 نقطة)
+        // Medya (20 puan)
         if (quality.HasImages) score += 10;
         if (quality.HasLinks) score += 10;
 
-        // البنية (25 نقطة)
+        // Yapı (25 puan)
         if (quality.ParagraphCount >= 3) score += 15;
         if (quality.SentenceCount >= 10) score += 10;
 
@@ -321,19 +324,19 @@ public class ContentModerationService : IContentModerationService
         var suggestions = new List<string>();
 
         if (quality.WordCount < 300)
-            suggestions.Add("المحتوى قصير، حاول إضافة المزيد من التفاصيل");
+            suggestions.Add(L.T("İçerik kısa, daha fazla ayrıntı eklemeyi deneyin", "المحتوى قصير، حاول إضافة المزيد من التفاصيل"));
 
         if (quality.WordCount > 2000)
-            suggestions.Add("المحتوى طويل جداً، حاول تقسيمه إلى أجزاء");
+            suggestions.Add(L.T("İçerik çok uzun, bölümlere ayırmayı deneyin", "المحتوى طويل جداً، حاول تقسيمه إلى أجزاء"));
 
         if (!quality.HasImages)
-            suggestions.Add("أضف صوراً لجعل المحتوى أكثر جاذبية");
+            suggestions.Add(L.T("İçeriği daha ilgi çekici yapmak için görseller ekleyin", "أضف صوراً لجعل المحتوى أكثر جاذبية"));
 
         if (quality.ParagraphCount < 3)
-            suggestions.Add("قسّم المحتوى إلى فقرات أكثر لتحسين القراءة");
+            suggestions.Add(L.T("Okunabilirliği artırmak için içeriği daha fazla paragrafa bölün", "قسّم المحتوى إلى فقرات أكثر لتحسين القراءة"));
 
         if (quality.ReadabilityScore < 50)
-            suggestions.Add("حاول تبسيط اللغة وتقصير الجمل");
+            suggestions.Add(L.T("Dili sadeleştirip cümleleri kısaltmayı deneyin", "حاول تبسيط اللغة وتقصير الجمل"));
 
         return suggestions;
     }

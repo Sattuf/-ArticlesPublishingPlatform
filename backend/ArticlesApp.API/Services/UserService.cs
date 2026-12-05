@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
@@ -23,7 +24,7 @@ public class UserService : IUserService
 
         if (user == null)
         {
-            return (false, "المستخدم غير موجود", null);
+            return (false, L.T("Kullanıcı bulunamadı", "المستخدم غير موجود"), null);
         }
 
         var roles = await _userManager.GetRolesAsync(user);
@@ -49,10 +50,10 @@ public class UserService : IUserService
 
         if (user == null)
         {
-            return (false, "المستخدم غير موجود", null);
+            return (false, L.T("Kullanıcı bulunamadı", "المستخدم غير موجود"), null);
         }
 
-        // Update user info
+        // Kullanıcı bilgilerini güncelle
         user.DisplayName = request.DisplayName;
         user.Bio = request.Bio;
 

@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Middleware;
@@ -21,7 +22,7 @@ public class CommentService : ICommentService
         var content = request.Content.Trim();
         if (content.Length == 0)
         {
-            return (false, "التعليق فارغ", null);
+            return (false, L.T("Yorum boş olamaz", "التعليق فارغ"), null);
         }
 
         if (request.ParentId.HasValue)
@@ -29,7 +30,7 @@ public class CommentService : ICommentService
             var parentComment = await _context.Comments.FindAsync(request.ParentId.Value);
             if (parentComment == null || parentComment.ArticleId != articleId)
             {
-                return (false, "Parent comment not found", null);
+                return (false, L.T("Yanıtlanan yorum bulunamadı", "التعليق الأصلي غير موجود"), null);
             }
         }
 
@@ -53,14 +54,14 @@ public class CommentService : ICommentService
         var comment = await _context.Comments
             .Include(c => c.Article)
             .FirstOrDefaultAsync(c => c.Id == commentId)
-            ?? throw new KeyNotFoundException("Comment not found");
+            ?? throw new KeyNotFoundException(L.T("Yorum bulunamadı", "التعليق غير موجود"));
 
         if (comment.UserId != userId && comment.Article.AuthorId != userId && !isAdmin)
         {
-            throw new ForbiddenException("You don't have permission to delete this comment");
+            throw new ForbiddenException(L.T("Bu yorumu silme yetkiniz yok", "ليس لديك صلاحية لحذف هذا التعليق"));
         }
 
-        // Replies are restricted by a foreign key, so the whole thread is removed together.
+        // Yanıtlar yabancı anahtarla kısıtlıdır; bu yüzden tüm yorum dizisi birlikte silinir.
         var threads = await _context.Comments
             .Where(c => c.ArticleId == comment.ArticleId)
             .Select(c => new { c.Id, c.ParentId })
@@ -115,7 +116,7 @@ public class CommentService : ICommentService
             User = new CommentUserInfo
             {
                 Id = comment.User.Id,
-                DisplayName = comment.User.DisplayName ?? "مستخدم"
+                DisplayName = comment.User.DisplayName ?? L.T("Kullanıcı", "مستخدم")
             },
             Replies = comment.Replies
                 .Where(r => !r.IsHidden)

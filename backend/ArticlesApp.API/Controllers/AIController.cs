@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
 using ArticlesApp.API.Services.AI;
@@ -33,7 +34,7 @@ public class AIController : ControllerBase
     #region Search APIs
 
     /// <summary>
-    /// بحث دلالي ذكي
+    /// Akıllı anlamsal arama
     /// </summary>
     [HttpGet("search")]
     public async Task<ActionResult<SearchResultsDto>> SemanticSearch(
@@ -44,20 +45,20 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(query))
-                return BadRequest("يجب إدخال نص البحث");
+                return BadRequest(L.T("Arama metni girilmelidir", "يجب إدخال نص البحث"));
 
             var results = await _searchService.SemanticSearchAsync(query, page, pageSize);
             return Ok(results);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في البحث الدلالي");
-            return StatusCode(500, "حدث خطأ أثناء البحث");
+            _logger.LogError(ex, "Anlamsal aramada hata");
+            return StatusCode(500, L.T("Arama sırasında bir hata oluştu", "حدث خطأ أثناء البحث"));
         }
     }
 
     /// <summary>
-    /// اقتراحات بحث ذكية
+    /// Akıllı arama önerileri
     /// </summary>
     [HttpGet("search/suggestions")]
     public async Task<ActionResult<List<string>>> GetSearchSuggestions([FromQuery] string query)
@@ -72,13 +73,13 @@ public class AIController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على اقتراحات البحث");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على الاقتراحات");
+            _logger.LogError(ex, "Arama önerileri alınırken hata");
+            return StatusCode(500, L.T("Öneriler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على الاقتراحات"));
         }
     }
 
     /// <summary>
-    /// بحث متقدم مع فلاتر
+    /// Filtreli gelişmiş arama
     /// </summary>
     [HttpPost("search/advanced")]
     public async Task<ActionResult<SearchResultsDto>> AdvancedSearch([FromBody] AdvancedSearchDto searchParams)
@@ -90,13 +91,13 @@ public class AIController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في البحث المتقدم");
-            return StatusCode(500, "حدث خطأ أثناء البحث المتقدم");
+            _logger.LogError(ex, "Gelişmiş aramada hata");
+            return StatusCode(500, L.T("Gelişmiş arama sırasında bir hata oluştu", "حدث خطأ أثناء البحث المتقدم"));
         }
     }
 
     /// <summary>
-    /// استخراج الكلمات المفتاحية
+    /// Anahtar kelimeleri çıkarır
     /// </summary>
     [HttpPost("extract-keywords")]
     [Authorize(Roles = "Author,Admin")]
@@ -105,15 +106,15 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var keywords = await _searchService.ExtractKeywordsAsync(request.Content);
             return Ok(keywords);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في استخراج الكلمات المفتاحية");
-            return StatusCode(500, "حدث خطأ أثناء استخراج الكلمات المفتاحية");
+            _logger.LogError(ex, "Anahtar kelimeler çıkarılırken hata");
+            return StatusCode(500, L.T("Anahtar kelimeler çıkarılırken bir hata oluştu", "حدث خطأ أثناء استخراج الكلمات المفتاحية"));
         }
     }
 
@@ -122,7 +123,7 @@ public class AIController : ControllerBase
     #region Writing Assistant APIs
 
     /// <summary>
-    /// تحسين النص
+    /// Metni iyileştirir
     /// </summary>
     [HttpPost("writing/improve")]
     [Authorize(Roles = "Author,Admin")]
@@ -131,20 +132,20 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("النص فارغ");
+                return BadRequest(L.T("Metin boş", "النص فارغ"));
 
             var improved = await _writingAssistant.ImproveTextAsync(request.Content);
             return Ok(new { improvedText = improved });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في تحسين النص");
-            return StatusCode(500, "حدث خطأ أثناء تحسين النص");
+            _logger.LogError(ex, "Metin iyileştirilirken hata");
+            return StatusCode(500, L.T("Metin iyileştirilirken bir hata oluştu", "حدث خطأ أثناء تحسين النص"));
         }
     }
 
     /// <summary>
-    /// توليد عناوين مقترحة
+    /// Önerilen başlıklar üretir
     /// </summary>
     [HttpPost("writing/generate-titles")]
     [Authorize(Roles = "Author,Admin")]
@@ -155,20 +156,20 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var titles = await _writingAssistant.GenerateTitlesAsync(request.Content, count);
             return Ok(titles);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد العناوين");
-            return StatusCode(500, "حدث خطأ أثناء توليد العناوين");
+            _logger.LogError(ex, "Başlıklar üretilirken hata");
+            return StatusCode(500, L.T("Başlıklar üretilirken bir hata oluştu", "حدث خطأ أثناء توليد العناوين"));
         }
     }
 
     /// <summary>
-    /// اقتراح tags للمقال
+    /// Makale için etiket önerir
     /// </summary>
     [HttpPost("writing/suggest-tags")]
     [Authorize(Roles = "Author,Admin")]
@@ -179,20 +180,20 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var tags = await _writingAssistant.SuggestTagsAsync(request.Content, count);
             return Ok(tags);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في اقتراح التاجات");
-            return StatusCode(500, "حدث خطأ أثناء اقتراح التاجات");
+            _logger.LogError(ex, "Etiket önerilirken hata");
+            return StatusCode(500, L.T("Etiketler önerilirken bir hata oluştu", "حدث خطأ أثناء اقتراح التاجات"));
         }
     }
 
     /// <summary>
-    /// تحليل قابلية القراءة
+    /// Okunabilirliği analiz eder
     /// </summary>
     [HttpPost("writing/analyze-readability")]
     [Authorize(Roles = "Author,Admin")]
@@ -201,20 +202,20 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var analysis = await _writingAssistant.AnalyzeReadabilityAsync(request.Content);
             return Ok(analysis);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في تحليل قابلية القراءة");
-            return StatusCode(500, "حدث خطأ أثناء التحليل");
+            _logger.LogError(ex, "Okunabilirlik analizinde hata");
+            return StatusCode(500, L.T("Analiz sırasında bir hata oluştu", "حدث خطأ أثناء التحليل"));
         }
     }
 
     /// <summary>
-    /// توليد ملخص للمقال
+    /// Makale için özet oluşturur
     /// </summary>
     [HttpPost("writing/generate-summary")]
     [Authorize(Roles = "Reader,Author,Admin")]
@@ -225,20 +226,20 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var summary = await _writingAssistant.GenerateSummaryAsync(request.Content, maxLength);
             return Ok(new { summary });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد الملخص");
-            return StatusCode(500, "حدث خطأ أثناء توليد الملخص");
+            _logger.LogError(ex, "Özet oluşturulurken hata");
+            return StatusCode(500, L.T("Özet oluşturulurken bir hata oluştu", "حدث خطأ أثناء توليد الملخص"));
         }
     }
 
     /// <summary>
-    /// فحص القواعد والإملاء
+    /// Dil bilgisi ve yazım denetimi yapar
     /// </summary>
     [HttpPost("writing/check-grammar")]
     [Authorize(Roles = "Author,Admin")]
@@ -247,15 +248,15 @@ public class AIController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("النص فارغ");
+                return BadRequest(L.T("Metin boş", "النص فارغ"));
 
             var result = await _writingAssistant.CheckGrammarAsync(request.Content);
             return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في فحص القواعد");
-            return StatusCode(500, "حدث خطأ أثناء فحص القواعد");
+            _logger.LogError(ex, "Dil bilgisi denetiminde hata");
+            return StatusCode(500, L.T("Dil bilgisi denetimi sırasında bir hata oluştu", "حدث خطأ أثناء فحص القواعد"));
         }
     }
 
@@ -264,7 +265,7 @@ public class AIController : ControllerBase
     #region Recommendation APIs
 
     /// <summary>
-    /// توصيات مخصصة للمستخدم
+    /// Kullanıcıya özel öneriler
     /// </summary>
     [HttpGet("recommendations/personalized")]
     [Authorize]
@@ -281,13 +282,13 @@ public class AIController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على التوصيات المخصصة");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على التوصيات");
+            _logger.LogError(ex, "Kişisel öneriler alınırken hata");
+            return StatusCode(500, L.T("Öneriler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على التوصيات"));
         }
     }
 
     /// <summary>
-    /// مقالات مشابهة
+    /// Benzer makaleler
     /// </summary>
     [HttpGet("recommendations/similar/{articleId}")]
     public async Task<ActionResult<List<ArticleDto>>> GetSimilarArticles(int articleId, [FromQuery] int count = 5)
@@ -299,13 +300,13 @@ public class AIController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على المقالات المشابهة");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المقالات المشابهة");
+            _logger.LogError(ex, "Benzer makaleler alınırken hata");
+            return StatusCode(500, L.T("Benzer makaleler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على المقالات المشابهة"));
         }
     }
 
     /// <summary>
-    /// المقالات الرائجة
+    /// Popüler makaleler
     /// </summary>
     [HttpGet("recommendations/trending")]
     public async Task<ActionResult<List<ArticleDto>>> GetTrendingArticles([FromQuery] int count = 10)
@@ -317,8 +318,8 @@ public class AIController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على المقالات الرائجة");
-            return StatusCode(500, "حدث خطأ أثناء الحصول على المقالات الرائجة");
+            _logger.LogError(ex, "Popüler makaleler alınırken hata");
+            return StatusCode(500, L.T("Popüler makaleler alınırken bir hata oluştu", "حدث خطأ أثناء الحصول على المقالات الرائجة"));
         }
     }
 
@@ -326,7 +327,7 @@ public class AIController : ControllerBase
     #endregion
 }
 
-// Request DTOs
+// İstek DTO'ları
 public class ContentRequest
 {
     public string Content { get; set; } = string.Empty;

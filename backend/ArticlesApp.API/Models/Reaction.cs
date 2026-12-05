@@ -8,7 +8,7 @@ public class Reaction
     public ReactionType Type { get; set; } = ReactionType.Like;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    // Navigation properties
+    // Gezinme özellikleri
     public virtual Article Article { get; set; } = null!;
     public virtual ApplicationUser User { get; set; } = null!;
 }

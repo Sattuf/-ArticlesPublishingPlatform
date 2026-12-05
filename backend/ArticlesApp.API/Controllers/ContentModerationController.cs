@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Services.AI;
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +24,7 @@ public class ContentModerationController : ControllerBase
     }
 
     /// <summary>
-    /// مراقبة مقال
+    /// Makaleyi denetler
     /// </summary>
     [HttpPost("moderate-article")]
     [Authorize(Roles = "Author,Admin")]
@@ -32,20 +33,20 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var result = await _moderationService.ModerateArticleAsync(request.Content);
             return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في مراقبة المقال");
-            return StatusCode(500, "حدث خطأ أثناء مراقبة المحتوى");
+            _logger.LogError(ex, "Makale denetlenirken hata");
+            return StatusCode(500, L.T("İçerik denetlenirken bir hata oluştu", "حدث خطأ أثناء مراقبة المحتوى"));
         }
     }
 
     /// <summary>
-    /// مراقبة تعليق
+    /// Yorumu denetler
     /// </summary>
     [HttpPost("moderate-comment")]
     [Authorize]
@@ -54,20 +55,20 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("التعليق فارغ");
+                return BadRequest(L.T("Yorum boş olamaz", "التعليق فارغ"));
 
             var result = await _moderationService.ModerateCommentAsync(request.Content);
             return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في مراقبة التعليق");
-            return StatusCode(500, "حدث خطأ أثناء مراقبة التعليق");
+            _logger.LogError(ex, "Yorum denetlenirken hata");
+            return StatusCode(500, L.T("Yorum denetlenirken bir hata oluştu", "حدث خطأ أثناء مراقبة التعليق"));
         }
     }
 
     /// <summary>
-    /// فحص أمان المحتوى
+    /// İçerik güvenliğini denetler
     /// </summary>
     [HttpPost("check-safety")]
     [Authorize(Roles = "Author,Admin")]
@@ -76,20 +77,20 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var isSafe = await _moderationService.IsContentSafeAsync(request.Content);
             return Ok(new { isSafe });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في فحص أمان المحتوى");
-            return StatusCode(500, "حدث خطأ أثناء الفحص");
+            _logger.LogError(ex, "İçerik güvenliği denetlenirken hata");
+            return StatusCode(500, L.T("Denetim sırasında bir hata oluştu", "حدث خطأ أثناء الفحص"));
         }
     }
 
     /// <summary>
-    /// تقييم جودة المحتوى
+    /// İçerik kalitesini değerlendirir
     /// </summary>
     [HttpPost("assess-quality")]
     [Authorize(Roles = "Author,Admin")]
@@ -98,20 +99,20 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var quality = await _moderationService.AssessContentQualityAsync(request.Content);
             return Ok(quality);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في تقييم جودة المحتوى");
-            return StatusCode(500, "حدث خطأ أثناء التقييم");
+            _logger.LogError(ex, "İçerik kalitesi değerlendirilirken hata");
+            return StatusCode(500, L.T("Değerlendirme sırasında bir hata oluştu", "حدث خطأ أثناء التقييم"));
         }
     }
 
     /// <summary>
-    /// كشف الكلمات المحظورة
+    /// Yasaklı kelimeleri tespit eder
     /// </summary>
     [HttpPost("detect-bad-words")]
     [Authorize(Roles = "Admin")]
@@ -120,15 +121,15 @@ public class ContentModerationController : ControllerBase
         try
         {
             if (string.IsNullOrWhiteSpace(request.Content))
-                return BadRequest("المحتوى فارغ");
+                return BadRequest(L.T("İçerik boş", "المحتوى فارغ"));
 
             var badWords = await _moderationService.DetectBadWordsAsync(request.Content);
             return Ok(badWords);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في كشف الكلمات المحظورة");
-            return StatusCode(500, "حدث خطأ أثناء الكشف");
+            _logger.LogError(ex, "Yasaklı kelimeler tespit edilirken hata");
+            return StatusCode(500, L.T("Tespit sırasında bir hata oluştu", "حدث خطأ أثناء الكشف"));
         }
     }
 }

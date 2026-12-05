@@ -3,8 +3,13 @@ import { useSelector } from 'react-redux'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
 import { Plus, Edit, Trash2, BookOpen, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { localeOf } from '../../i18n'
+
+// Makale serileri yönetimi: seri oluşturma, düzenleme ve silme
 
 function SeriesManagementPage() {
+  const { t, i18n } = useTranslation()
   const { user } = useSelector((state) => state.auth)
   const [series, setSeries] = useState([])
   const [loading, setLoading] = useState(true)
@@ -23,11 +28,11 @@ function SeriesManagementPage() {
       setSeries(response.data)
     } catch (error) {
       console.error('Error fetching series:', error)
-      toast.error('فشل في جلب السلاسل')
+      toast.error(t('series.fetchFailed'))
     } finally {
       setLoading(false)
     }
-  }, [user.userId])
+  }, [user.userId, t])
 
   useEffect(() => {
     fetchSeries()
@@ -37,12 +42,12 @@ function SeriesManagementPage() {
     e.preventDefault()
     try {
       await api.post('/series', formData)
-      toast.success('تم إنشاء السلسلة بنجاح')
+      toast.success(t('series.created'))
       setShowCreateModal(false)
       setFormData({ title: '', description: '' })
       fetchSeries()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل في إنشاء السلسلة')
+      toast.error(error.response?.data?.message || error.message || t('series.createFailed'))
     }
   }
 
@@ -50,27 +55,27 @@ function SeriesManagementPage() {
     e.preventDefault()
     try {
       await api.put(`/series/${selectedSeries.id}`, formData)
-      toast.success('تم تحديث السلسلة بنجاح')
+      toast.success(t('series.updated'))
       setShowEditModal(false)
       setSelectedSeries(null)
       setFormData({ title: '', description: '' })
       fetchSeries()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل في تحديث السلسلة')
+      toast.error(error.response?.data?.message || error.message || t('series.updateFailed'))
     }
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm('هل أنت متأكد من حذف هذه السلسلة؟ سيتم إزالة جميع المقالات المرتبطة بها.')) {
+    if (!window.confirm(t('series.confirmDelete'))) {
       return
     }
 
     try {
       await api.delete(`/series/${id}`)
-      toast.success('تم حذف السلسلة بنجاح')
+      toast.success(t('series.deleted'))
       fetchSeries()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'فشل في حذف السلسلة')
+      toast.error(error.response?.data?.message || error.message || t('series.deleteFailed'))
     }
   }
 
@@ -101,26 +106,26 @@ function SeriesManagementPage() {
   return (
     <div>
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">إدارة سلاسل المقالات</h1>
+        <h1 className="text-3xl font-bold text-gray-800">{t('series.pageTitle')}</h1>
         <button
           onClick={() => setShowCreateModal(true)}
           className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 flex items-center gap-2"
         >
           <Plus className="w-5 h-5" />
-          سلسلة جديدة
+          {t('series.new')}
         </button>
       </div>
 
       {series.length === 0 ? (
         <div className="bg-white rounded-lg shadow-md p-12 text-center">
           <BookOpen className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-          <p className="text-gray-600 text-lg mb-4">لا توجد سلاسل مقالات بعد</p>
-          <p className="text-gray-500 mb-6">أنشئ سلسلة جديدة لتنظيم مقالاتك</p>
+          <p className="text-gray-600 text-lg mb-4">{t('series.empty')}</p>
+          <p className="text-gray-500 mb-6">{t('series.emptyHint')}</p>
           <button
             onClick={() => setShowCreateModal(true)}
             className="bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700"
           >
-            إنشاء سلسلة جديدة
+            {t('series.createTitle')}
           </button>
         </div>
       ) : (
@@ -136,14 +141,14 @@ function SeriesManagementPage() {
                   <button
                     onClick={() => openEditModal(seriesItem)}
                     className="p-2 text-blue-600 hover:bg-blue-50 rounded"
-                    title="تعديل"
+                    title={t('common.edit')}
                   >
                     <Edit className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleDelete(seriesItem.id)}
                     className="p-2 text-red-600 hover:bg-red-50 rounded"
-                    title="حذف"
+                    title={t('common.delete')}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -153,39 +158,39 @@ function SeriesManagementPage() {
                 <p className="text-gray-600 mb-4 line-clamp-3">{seriesItem.description}</p>
               )}
               <div className="text-sm text-gray-500">
-                <p>عدد المقالات: {seriesItem.items?.length || 0}</p>
-                <p>تاريخ الإنشاء: {new Date(seriesItem.createdAt).toLocaleDateString('ar-EG')}</p>
+                <p>{t('series.articleCount', { count: seriesItem.items?.length || 0 })}</p>
+                <p>{t('series.createdAt', { date: new Date(seriesItem.createdAt).toLocaleDateString(localeOf(i18n.language)) })}</p>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Create Modal */}
+      {/* Oluşturma penceresi */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">إنشاء سلسلة جديدة</h2>
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">{t('series.createTitle')}</h2>
             <form onSubmit={handleCreate}>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">عنوان السلسلة</label>
+                <label className="block text-gray-700 mb-2 font-medium">{t('series.titleLabel')}</label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="مثال: سلسلة تعلم React"
+                  placeholder={t('series.titlePlaceholder')}
                   required
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">الوصف (اختياري)</label>
+                <label className="block text-gray-700 mb-2 font-medium">{t('series.descLabel')}</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   rows="4"
-                  placeholder="وصف مختصر عن السلسلة..."
+                  placeholder={t('series.descPlaceholder')}
                 />
               </div>
               <div className="flex gap-2 justify-end">
@@ -194,13 +199,13 @@ function SeriesManagementPage() {
                   onClick={closeModals}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  إلغاء
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                 >
-                  إنشاء
+                  {t('series.create')}
                 </button>
               </div>
             </form>
@@ -208,14 +213,14 @@ function SeriesManagementPage() {
         </div>
       )}
 
-      {/* Edit Modal */}
+      {/* Düzenleme penceresi */}
       {showEditModal && selectedSeries && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">تعديل السلسلة</h2>
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">{t('series.editTitle')}</h2>
             <form onSubmit={handleEdit}>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">عنوان السلسلة</label>
+                <label className="block text-gray-700 mb-2 font-medium">{t('series.titleLabel')}</label>
                 <input
                   type="text"
                   value={formData.title}
@@ -225,7 +230,7 @@ function SeriesManagementPage() {
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-gray-700 mb-2 font-medium">الوصف (اختياري)</label>
+                <label className="block text-gray-700 mb-2 font-medium">{t('series.descLabel')}</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -239,13 +244,13 @@ function SeriesManagementPage() {
                   onClick={closeModals}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  إلغاء
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                 >
-                  حفظ التغييرات
+                  {t('profile.saveChanges')}
                 </button>
               </div>
             </form>

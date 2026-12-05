@@ -1,5 +1,7 @@
+// Makale listesi ve okunan makalenin durumu (Redux).
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import api from '../../services/api'
+import i18n from '../../i18n'
 
 const initialState = {
   articles: [],
@@ -11,7 +13,7 @@ const initialState = {
   error: null,
 }
 
-// Async thunks
+// Sunucuyla konuşan asenkron işlemler
 export const fetchArticles = createAsyncThunk(
   'articles/fetchArticles',
   async ({ page = 1, pageSize = 10, status, authorId, search } = {}, { rejectWithValue }) => {
@@ -26,7 +28,7 @@ export const fetchArticles = createAsyncThunk(
       const response = await api.get(`/articles?${params}`)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل جلب المقالات')
+      return rejectWithValue(error.response?.data?.message || error.message || i18n.t('articles.fetchFailed'))
     }
   }
 )
@@ -38,7 +40,7 @@ export const fetchArticleBySlug = createAsyncThunk(
       const response = await api.get(`/articles/slug/${slug}`)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'المقال غير موجود')
+      return rejectWithValue(error.response?.data?.message || error.message || i18n.t('articles.notFound'))
     }
   }
 )
@@ -50,7 +52,7 @@ export const deleteArticle = createAsyncThunk(
       await api.delete(`/articles/${id}`)
       return id
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل حذف المقال')
+      return rejectWithValue(error.response?.data?.message || error.message || i18n.t('myArticles.deleteFailed'))
     }
   }
 )
@@ -68,7 +70,7 @@ const articlesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Fetch articles
+      // Makale listesini getirme
       .addCase(fetchArticles.pending, (state) => {
         state.loading = true
         state.error = null
@@ -84,7 +86,7 @@ const articlesSlice = createSlice({
         state.loading = false
         state.error = action.payload
       })
-      // Fetch article by slug
+      // Adresine (slug) göre tek makale getirme
       .addCase(fetchArticleBySlug.pending, (state) => {
         state.loading = true
         state.error = null
@@ -97,9 +99,10 @@ const articlesSlice = createSlice({
         state.loading = false
         state.error = action.payload
       })
-      // Delete article
+      // Makale silme
       .addCase(deleteArticle.fulfilled, (state, action) => {
         state.articles = state.articles.filter(article => article.id !== action.payload)
+        state.totalCount = Math.max(0, state.totalCount - 1)
       })
   },
 })

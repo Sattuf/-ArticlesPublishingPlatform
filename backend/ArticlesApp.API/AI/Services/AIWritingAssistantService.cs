@@ -1,11 +1,12 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.DTOs;
 using System.Text.RegularExpressions;
 
 namespace ArticlesApp.API.Services.AI;
 
 /// <summary>
-/// مساعد الكتابة الذكي - النسخة الأساسية
-/// يمكن تحسينها لاحقاً بدمج OpenAI API
+/// Akıllı yazma yardımcısı - temel sürüm
+/// İleride bir dil modeli API'si eklenerek geliştirilebilir
 /// </summary>
 public class AIWritingAssistantService : IAIWritingAssistantService
 {
@@ -24,17 +25,17 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         try
         {
-            // نسخة بسيطة - يمكن دمج OpenAI API لاحقاً
+            // Basit sürüm - ileride bir dil modeli API'si eklenebilir
             var improved = text;
 
-            // إصلاحات أساسية
+            // Temel düzeltmeler
             improved = FixCommonIssues(improved);
             
             return await Task.FromResult(improved);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في تحسين النص");
+            _logger.LogError(ex, "Metin iyileştirilirken hata");
             return text;
         }
     }
@@ -45,32 +46,32 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         {
             var titles = new List<string>();
             
-            // استخراج الجمل الأولى كعناوين محتملة
+            // İlk cümleleri olası başlıklar olarak al
             var sentences = content.Split(new[] { '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => s.Trim())
                 .Where(s => s.Length > 10 && s.Length < 100)
                 .Take(count)
                 .ToList();
 
-            // إضافة أنماط مختلفة
+            // Farklı kalıplar ekle
             foreach (var sentence in sentences)
             {
                 titles.Add(sentence);
                 if (titles.Count >= count) break;
             }
 
-            // إضافة عناوين افتراضية إذا لم نجد كفاية
+            // Yeterli başlık bulunamazsa varsayılan başlıklar ekle
             while (titles.Count < count)
             {
-                titles.Add($"عنوان مقترح {titles.Count + 1}");
+                titles.Add(L.T($"Önerilen başlık {titles.Count + 1}", $"عنوان مقترح {titles.Count + 1}"));
             }
 
             return await Task.FromResult(titles);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد العناوين");
-            return new List<string> { "عنوان افتراضي" };
+            _logger.LogError(ex, "Başlıklar üretilirken hata");
+            return new List<string> { L.T("Varsayılan başlık", "عنوان افتراضي") };
         }
     }
 
@@ -78,13 +79,13 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         try
         {
-            // استخراج الكلمات المفتاحية
+            // Anahtar kelimeleri çıkarır
             var words = content
                 .ToLower()
                 .Split(new[] { ' ', '\n', '\r', '.', ',', '!', '?', ';', ':', '-', '(', ')', '[', ']' },
                        StringSplitOptions.RemoveEmptyEntries)
-                .Where(w => w.Length > 4) // كلمات أطول من 4 أحرف
-                .Where(w => !IsCommonWord(w)) // تجاهل الكلمات الشائعة
+                .Where(w => w.Length > 4) // 4 karakterden uzun kelimeler
+                .Where(w => !IsCommonWord(w)) // Yaygın kelimeleri yok say
                 .GroupBy(w => w)
                 .OrderByDescending(g => g.Count())
                 .Take(count)
@@ -95,7 +96,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في اقتراح التاجات");
+            _logger.LogError(ex, "Etiket önerilirken hata");
             return new List<string>();
         }
     }
@@ -111,7 +112,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
             var avgSentenceLength = sentenceCount > 0 ? (double)wordCount / sentenceCount : 0;
             var avgWordLength = CalculateAverageWordLength(content);
 
-            // حساب درجة القراءة (Flesch Reading Ease مبسطة)
+            // Okunabilirlik puanını hesapla (basitleştirilmiş Flesch Reading Ease)
             var score = CalculateReadabilityScore(avgSentenceLength, avgWordLength);
             var level = GetReadabilityLevel(score);
 
@@ -131,7 +132,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في تحليل قابلية القراءة");
+            _logger.LogError(ex, "Okunabilirlik analizinde hata");
             throw;
         }
     }
@@ -140,7 +141,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         try
         {
-            // استخراج أول فقرات
+            // İlk paragrafları al
             var paragraphs = content.Split(new[] { "\n\n", "\r\n\r\n" }, StringSplitOptions.RemoveEmptyEntries);
             
             var summary = string.Empty;
@@ -171,7 +172,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد الملخص");
+            _logger.LogError(ex, "Özet oluşturulurken hata");
             return string.Empty;
         }
     }
@@ -182,7 +183,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         {
             var issues = new List<GrammarIssue>();
 
-            // فحوصات أساسية
+            // Temel denetimler
             CheckDoubleSpaces(text, issues);
             CheckCapitalization(text, issues);
             CheckPunctuation(text, issues);
@@ -198,7 +199,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في فحص القواعد");
+            _logger.LogError(ex, "Dil bilgisi denetiminde hata");
             throw;
         }
     }
@@ -207,27 +208,27 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         try
         {
-            // نسخة بسيطة - يمكن تحسينها بـ OpenAI API
-            // حالياً نعيد النص كما هو
+            // Basit sürüm - bir dil modeli API'siyle geliştirilebilir
+            // Şimdilik metni olduğu gibi döndürüyoruz
             return await Task.FromResult(text);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في إعادة الصياغة");
+            _logger.LogError(ex, "Yeniden ifade ederken hata");
             return text;
         }
     }
 
-    // Helper Methods
+    // Yardımcı metotlar
     private string FixCommonIssues(string text)
     {
-        // إزالة المسافات المتعددة
+        // Birden fazla boşluğu kaldır
         text = Regex.Replace(text, @"\s+", " ");
         
-        // إصلاح المسافات قبل علامات الترقيم
+        // Noktalama işaretlerinden önceki boşlukları düzelt
         text = Regex.Replace(text, @"\s+([.,!?;:])", "$1");
         
-        // إضافة مسافة بعد علامات الترقيم
+        // Noktalama işaretlerinden sonra boşluk ekle
         text = Regex.Replace(text, @"([.,!?;:])(\S)", "$1 $2");
         
         return text.Trim();
@@ -238,7 +239,9 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         var commonWords = new HashSet<string>
         {
             "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
-            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض"
+            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض",
+            // Yaygın Türkçe kelimeler
+            "ve", "bir", "bu", "şu", "için", "ile", "gibi", "daha", "çok", "olarak", "olan", "ama", "veya", "ancak", "kadar", "sonra", "önce", "her", "hem", "de", "da", "mi", "ne", "en", "o", "ki", "değil", "var", "yok",
         };
         return commonWords.Contains(word);
     }
@@ -266,7 +269,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
 
     private double CalculateReadabilityScore(double avgSentenceLength, double avgWordLength)
     {
-        // صيغة مبسطة
+        // Basitleştirilmiş formül
         var score = 100 - (avgSentenceLength * 1.5) - (avgWordLength * 5);
         return Math.Max(0, Math.Min(100, score));
     }
@@ -275,9 +278,9 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         return score switch
         {
-            >= 70 => "سهل",
-            >= 50 => "متوسط",
-            _ => "صعب"
+            >= 70 => L.T("Kolay", "سهل"),
+            >= 50 => L.T("Orta", "متوسط"),
+            _ => L.T("Zor", "صعب")
         };
     }
 
@@ -286,13 +289,13 @@ public class AIWritingAssistantService : IAIWritingAssistantService
         var suggestions = new List<string>();
 
         if (avgSentenceLength > 25)
-            suggestions.Add("حاول تقصير الجمل لتحسين القراءة");
+            suggestions.Add(L.T("Okunabilirliği artırmak için cümleleri kısaltmayı deneyin", "حاول تقصير الجمل لتحسين القراءة"));
 
         if (avgWordLength > 7)
-            suggestions.Add("استخدم كلمات أبسط وأقصر");
+            suggestions.Add(L.T("Daha basit ve kısa kelimeler kullanın", "استخدم كلمات أبسط وأقصر"));
 
         if (paragraphCount < 3)
-            suggestions.Add("قسّم المحتوى إلى فقرات أكثر");
+            suggestions.Add(L.T("İçeriği daha fazla paragrafa bölün", "قسّم المحتوى إلى فقرات أكثر"));
 
         return suggestions;
     }
@@ -305,7 +308,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
             issues.Add(new GrammarIssue
             {
                 Type = "spacing",
-                Message = "مسافات متعددة",
+                Message = L.T("Birden fazla boşluk", "مسافات متعددة"),
                 StartIndex = match.Index,
                 Length = match.Length,
                 Suggestions = new List<string> { " " },
@@ -316,7 +319,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
 
     private void CheckCapitalization(string text, List<GrammarIssue> issues)
     {
-        // فحص بسيط للأحرف الكبيرة في بداية الجمل
+        // Cümle başlarındaki büyük harfler için basit denetim
         var sentences = Regex.Split(text, @"[.!?]\s+");
         int currentIndex = 0;
 
@@ -327,7 +330,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
                 issues.Add(new GrammarIssue
                 {
                     Type = "capitalization",
-                    Message = "يجب أن تبدأ الجملة بحرف كبير",
+                    Message = L.T("Cümle büyük harfle başlamalıdır", "يجب أن تبدأ الجملة بحرف كبير"),
                     StartIndex = currentIndex,
                     Length = 1,
                     Suggestions = new List<string> { sentence[0].ToString().ToUpper() },
@@ -340,14 +343,14 @@ public class AIWritingAssistantService : IAIWritingAssistantService
 
     private void CheckPunctuation(string text, List<GrammarIssue> issues)
     {
-        // فحص المسافات قبل علامات الترقيم
+        // Noktalama işaretlerinden önceki boşlukları denetle
         var matches = Regex.Matches(text, @"\s+([.,!?;:])");
         foreach (Match match in matches)
         {
             issues.Add(new GrammarIssue
             {
                 Type = "punctuation",
-                Message = "لا حاجة لمسافة قبل علامة الترقيم",
+                Message = L.T("Noktalama işaretinden önce boşluk gerekmez", "لا حاجة لمسافة قبل علامة الترقيم"),
                 StartIndex = match.Index,
                 Length = match.Length,
                 Suggestions = new List<string> { match.Groups[1].Value },
@@ -360,7 +363,7 @@ public class AIWritingAssistantService : IAIWritingAssistantService
     {
         var corrected = text;
         
-        // تطبيق التصحيحات من الأخير للأول لتجنب تغيير الفهارس
+        // Konumlar kaymasın diye düzeltmeleri sondan başa doğru uygula
         foreach (var issue in issues.OrderByDescending(i => i.StartIndex))
         {
             if (issue.Suggestions.Any())

@@ -19,8 +19,8 @@ using Microsoft.IdentityModel.Tokens;
 namespace ArticlesApp.API.Tests;
 
 /// <summary>
-/// Runs the real HTTP pipeline against SQLite, which enforces unique indexes and
-/// foreign keys. It does not run the PostgreSQL migrations.
+/// Gerçek HTTP hattını, benzersiz dizinleri ve yabancı anahtarları uygulayan
+/// SQLite üzerinde çalıştırır. PostgreSQL geçişlerini çalıştırmaz.
 /// </summary>
 public class TestAppFactory : WebApplicationFactory<ApplicationDbContext>
 {
@@ -71,7 +71,7 @@ public class TestAppFactory : WebApplicationFactory<ApplicationDbContext>
 
     public async Task<ApplicationUser> CreateUserAsync(string email, string role)
     {
-        _ = Services; // starts the app, which seeds the roles
+        _ = Services; // uygulamayı başlatır; roller bu sırada oluşturulur
         using var scope = Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true, DisplayName = email.Split('@')[0] };

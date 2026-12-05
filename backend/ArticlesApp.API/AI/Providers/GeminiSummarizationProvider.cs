@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -66,7 +67,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
                 OriginalWordCount = CountWords(content),
                 SummaryWordCount = CountWords(summaryText),
                 CompressionRatio = SafeRatio(CountWords(summaryText), CountWords(content)),
-                SummaryType = maxSentences <= 2 ? "قصير" : (maxSentences <= 5 ? "متوسط" : "طويل"),
+                SummaryType = maxSentences <= 2 ? L.T("Kısa", "قصير") : (maxSentences <= 5 ? L.T("Orta", "متوسط") : L.T("Uzun", "طويل")),
                 KeyPoints = await ExtractKeyPointsAsync(content, Math.Min(5, Math.Max(3, maxSentences)), cancellationToken)
             };
 
@@ -74,12 +75,12 @@ public class GeminiSummarizationProvider : ISummarizationProvider
         }
         catch (TaskCanceledException ex)
         {
-            _logger.LogError(ex, "انتهت المهلة أثناء استدعاء Gemini");
+            _logger.LogError(ex, "Gemini çağrısı sırasında zaman aşımı");
             throw;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "فشل توليد الملخص باستخدام Gemini");
+            _logger.LogError(ex, "Gemini ile özet oluşturulamadı");
             throw;
         }
     }
@@ -124,7 +125,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "فشل استخراج النقاط الرئيسية باستخدام Gemini");
+            _logger.LogError(ex, "Gemini ile ana noktalar çıkarılamadı");
             throw;
         }
     }
@@ -162,7 +163,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "فشل توليد الملخص القصير باستخدام Gemini");
+            _logger.LogError(ex, "Gemini ile kısa özet oluşturulamadı");
             throw;
         }
     }
@@ -176,7 +177,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
             Content = new StringContent(json, Encoding.UTF8, "application/json")
         };
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        // Send the key in a header rather than the URL so it never appears in request logs.
+        // Anahtar, istek günlüklerinde görünmesin diye URL yerine başlıkta gönderilir.
         request.Headers.Add("x-goog-api-key", _settings.GeminiApiKey);
 
         using var response = await _httpClient.SendAsync(request, ct);
@@ -190,14 +191,14 @@ public class GeminiSummarizationProvider : ISummarizationProvider
         {
             using var doc = JsonDocument.Parse(responseText);
             var root = doc.RootElement;
-            // path: candidates[0].content.parts[0].text
+            // yol: candidates[0].content.parts[0].text
             if (!root.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
                 throw new InvalidOperationException($"Gemini returned no candidates: {responseText}");
 
             var candidate = candidates[0];
             var finishReason = candidate.TryGetProperty("finishReason", out var fr) ? fr.GetString() : null;
 
-            // The answer can be split across several parts; skip internal "thought" parts.
+            // Yanıt birkaç parçaya bölünebilir; modelin iç "düşünce" parçaları atlanır.
             var sb = new StringBuilder();
             if (candidate.TryGetProperty("content", out var contentEl) && contentEl.TryGetProperty("parts", out var parts))
             {
@@ -219,15 +220,15 @@ public class GeminiSummarizationProvider : ISummarizationProvider
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException)
         {
-            _logger.LogError(ex, "تعذر تحليل استجابة Gemini: {Response}", responseText);
+            _logger.LogError(ex, "Gemini yanıtı ayrıştırılamadı: {Response}", responseText);
             throw new InvalidOperationException("Unexpected Gemini response format", ex);
         }
     }
 
     private object BuildGenerationConfig(int maxOutputTokens)
     {
-        // Gemini 2.5 Flash models "think" by default and those tokens count against
-        // maxOutputTokens, which truncates short summaries. Disable thinking for them.
+        // Gemini 2.5 Flash modelleri varsayılan olarak "düşünür" ve bu belirteçler
+        // maxOutputTokens sınırından düşer, kısa özetler kesilir. Bu modellerde düşünme kapatılır.
         var model = _settings.GeminiModel.ToLowerInvariant();
         if (model.StartsWith("gemini-2.5-flash"))
         {
@@ -240,7 +241,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
             };
         }
 
-        // Other (thinking) models: leave generous headroom so thoughts do not eat the answer.
+        // Diğer (düşünen) modeller: düşünceler yanıtı tüketmesin diye geniş pay bırakılır.
         return new
         {
             temperature = 0.2,
@@ -249,25 +250,31 @@ public class GeminiSummarizationProvider : ISummarizationProvider
         };
     }
 
+    // Yanıt dili: makale hangi dilde yazıldıysa (Türkçe makale → Türkçe, Arapça makale → Arapça)
+    private const string LanguageRule =
+        "Yanıtı, metnin yazıldığı dilde ver (Türkçe metin için Türkçe, Arapça metin için Fasih Arapça).";
+
     private static string BuildPrompt(int maxSentences)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("المهمة: لخّص النص التالي بالعربية الفصحى فقط.");
-        sb.AppendLine("القيود: لا تضف معلومات غير موجودة. لا تخلط اللغات. كن واضحًا ومباشرًا.");
-        sb.AppendLine($"الطول: نحو {maxSentences} جمل.");
-        sb.AppendLine("الإخراج: فقرة واحدة واضحة فقط بدون نقاط تعداد.");
-        sb.AppendLine("النص:");
+        // İstem Türkçedir; model, özeti metnin kendi dilinde (Türkçe, Arapça...) yazar
+        sb.AppendLine("Görev: Aşağıdaki metni özetle.");
+        sb.AppendLine(LanguageRule);
+        sb.AppendLine("Kısıtlar: Metinde olmayan bilgi ekleme. Dilleri karıştırma. Açık ve doğrudan ol.");
+        sb.AppendLine($"Uzunluk: yaklaşık {maxSentences} cümle.");
+        sb.AppendLine("Çıktı: madde işareti olmadan tek ve açık bir paragraf.");
+        sb.AppendLine("Metin:");
         return sb.ToString();
     }
 
     private static string BuildKeyPointsPrompt(int maxPoints)
     {
-        return $"استخرج {maxPoints} نقاط رئيسية موجزة من النص التالي بالعربية الفصحى فقط. لا تضف معلومات خارج النص. أعد النتيجة كبنود تبدأ بالرمز • بدون أي نص إضافي.";
+        return $"Aşağıdaki metinden {maxPoints} kısa ana nokta çıkar. {LanguageRule} Metin dışında bilgi ekleme. Sonucu, her biri • simgesiyle başlayan maddeler olarak, başka hiçbir metin eklemeden döndür.";
     }
 
     private static string BuildShortPrompt(int maxWords)
     {
-        return $"لخّص النص التالي في ما لا يزيد عن {maxWords} كلمة بالعربية الفصحى فقط، وبدون معلومات خارج النص.";
+        return $"Aşağıdaki metni en fazla {maxWords} kelimeyle özetle. {LanguageRule} Metin dışında bilgi ekleme.";
     }
 
     private static int CountWords(string text)

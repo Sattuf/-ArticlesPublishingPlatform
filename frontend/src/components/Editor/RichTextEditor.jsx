@@ -1,3 +1,7 @@
+// Zengin metin düzenleyici (TipTap): kalın/italik, başlıklar, listeler, alıntı, kod,
+// görsel yükleme, bağlantı ve YouTube videosu ekleme.
+import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
@@ -21,6 +25,7 @@ import {
 } from 'lucide-react'
 
 function RichTextEditor({ content, onChange }) {
+  const { t } = useTranslation()
   const dispatch = useDispatch()
 
   const editor = useEditor({
@@ -45,6 +50,16 @@ function RichTextEditor({ content, onChange }) {
     },
   })
 
+  // useEditor içeriği yalnızca oluşturulurken bir kez okur. İçerik dışarıdan değiştiğinde
+  // (temizlenen taslak veya yüklenmesi biten makale) düzenleyiciyi eşitle.
+  useEffect(() => {
+    if (!editor) return
+    const next = content || ''
+    if (next !== editor.getHTML()) {
+      editor.commands.setContent(next, { emitUpdate: false })
+    }
+  }, [content, editor])
+
   const handleImageUpload = async () => {
     const input = document.createElement('input')
     input.type = 'file'
@@ -56,12 +71,12 @@ function RichTextEditor({ content, onChange }) {
           const result = await dispatch(uploadImage(file))
           if (uploadImage.fulfilled.match(result)) {
             editor.chain().focus().setImage({ src: result.payload }).run()
-            toast.success('تم رفع الصورة بنجاح')
+            toast.success(t('editor.uploadSuccess'))
           } else {
-            toast.error('فشل رفع الصورة')
+            toast.error(t('editor.uploadFailed'))
           }
         } catch (error) {
-          toast.error('فشل رفع الصورة')
+          toast.error(t('editor.uploadFailed'))
         }
       }
     }
@@ -69,21 +84,21 @@ function RichTextEditor({ content, onChange }) {
   }
 
   const addLink = () => {
-    const url = prompt('أدخل رابط URL:')
+    const url = prompt(t('editor.enterUrl'))
     if (url) {
       editor.chain().focus().setLink({ href: url }).run()
     }
   }
 
   const addVideo = () => {
-    const url = prompt('أدخل رابط فيديو YouTube:')
+    const url = prompt(t('editor.enterYoutube'))
     if (!url) return
 
     const added = editor.chain().focus().setYoutubeVideo({ src: url.trim() }).run()
     if (added) {
-      toast.success('تم إضافة الفيديو بنجاح')
+      toast.success(t('editor.videoAdded'))
     } else {
-      toast.error('الرابط ليس فيديو YouTube صالحًا')
+      toast.error(t('editor.invalidYoutube'))
     }
   }
 
@@ -93,7 +108,7 @@ function RichTextEditor({ content, onChange }) {
 
   return (
     <div className="border border-gray-300 rounded-lg overflow-hidden">
-      {/* Toolbar */}
+      {/* Araç çubuğu */}
       <div className="bg-gray-100 border-b border-gray-300 p-2 flex flex-wrap gap-2">
         <button
           type="button"
@@ -101,7 +116,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('bold') ? 'bg-gray-300' : ''
           }`}
-          title="غامق"
+          title={t('editor.tb.bold')}
         >
           <Bold className="w-5 h-5" />
         </button>
@@ -111,7 +126,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('italic') ? 'bg-gray-300' : ''
           }`}
-          title="مائل"
+          title={t('editor.tb.italic')}
         >
           <Italic className="w-5 h-5" />
         </button>
@@ -121,7 +136,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('heading', { level: 1 }) ? 'bg-gray-300' : ''
           }`}
-          title="عنوان 1"
+          title={t('editor.tb.h1')}
         >
           <Heading1 className="w-5 h-5" />
         </button>
@@ -131,7 +146,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('heading', { level: 2 }) ? 'bg-gray-300' : ''
           }`}
-          title="عنوان 2"
+          title={t('editor.tb.h2')}
         >
           <Heading2 className="w-5 h-5" />
         </button>
@@ -141,7 +156,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('bulletList') ? 'bg-gray-300' : ''
           }`}
-          title="قائمة نقطية"
+          title={t('editor.tb.bullet')}
         >
           <List className="w-5 h-5" />
         </button>
@@ -151,7 +166,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('orderedList') ? 'bg-gray-300' : ''
           }`}
-          title="قائمة مرقمة"
+          title={t('editor.tb.ordered')}
         >
           <ListOrdered className="w-5 h-5" />
         </button>
@@ -161,7 +176,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('blockquote') ? 'bg-gray-300' : ''
           }`}
-          title="اقتباس"
+          title={t('editor.tb.quote')}
         >
           <Quote className="w-5 h-5" />
         </button>
@@ -171,7 +186,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('codeBlock') ? 'bg-gray-300' : ''
           }`}
-          title="كود"
+          title={t('editor.tb.code')}
         >
           <Code className="w-5 h-5" />
         </button>
@@ -179,7 +194,7 @@ function RichTextEditor({ content, onChange }) {
           type="button"
           onClick={handleImageUpload}
           className="p-2 rounded hover:bg-gray-200"
-          title="إضافة صورة"
+          title={t('editor.tb.image')}
         >
           <ImageIcon className="w-5 h-5" />
         </button>
@@ -189,7 +204,7 @@ function RichTextEditor({ content, onChange }) {
           className={`p-2 rounded hover:bg-gray-200 ${
             editor.isActive('link') ? 'bg-gray-300' : ''
           }`}
-          title="إضافة رابط"
+          title={t('editor.tb.link')}
         >
           <LinkIcon className="w-5 h-5" />
         </button>
@@ -197,13 +212,13 @@ function RichTextEditor({ content, onChange }) {
           type="button"
           onClick={addVideo}
           className="p-2 rounded hover:bg-gray-200 bg-red-50 hover:bg-red-100"
-          title="إضافة فيديو YouTube"
+          title={t('editor.tb.video')}
         >
           <Video className="w-5 h-5 text-red-600" />
         </button>
       </div>
 
-      {/* Editor */}
+      {/* Düzenleme alanı */}
       <EditorContent editor={editor} className="prose max-w-none p-4" />
     </div>
   )

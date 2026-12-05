@@ -1,9 +1,10 @@
+// Uygulamanın yönlendirme (route) tanımları ve rol tabanlı erişim kuralları.
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import Layout from './components/Layout/Layout'
 import ProtectedRoute from './components/Auth/ProtectedRoute'
 
-// Pages
+// Sayfalar
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/Auth/LoginPage'
 import ProfilePage from './pages/ProfilePage'
@@ -26,19 +27,20 @@ function App() {
 
   return (
     <Routes>
-      {/* Auth Routes - Without Layout */}
-      <Route path="login" element={user ? <Navigate to="/dashboard" /> : <LoginPage />} />
+      {/* Giriş sayfaları - ortak düzen olmadan */}
+      <Route path="login" element={user ? <Navigate to={user.role === 'Reader' ? '/' : '/dashboard'} replace /> : <LoginPage />} />
+      <Route path="register" element={user ? <Navigate to={user.role === 'Reader' ? '/' : '/dashboard'} replace /> : <LoginPage initialMode="register" />} />
 
-      {/* Routes with Layout */}
+      {/* Ortak düzeni (üst menü) kullanan sayfalar */}
       <Route path="/" element={<Layout />}>
-        {/* Public Routes */}
+        {/* Herkese açık sayfalar */}
         <Route index element={<HomePage />} />
         <Route path="article/:slug" element={<ArticlePage />} />
         <Route path="author/:authorId" element={<AuthorPage />} />
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
 
-        {/* Protected Routes - All authenticated users */}
+        {/* Korumalı sayfalar - giriş yapmış tüm kullanıcılar */}
         <Route
           path="profile"
           element={
@@ -48,7 +50,7 @@ function App() {
           }
         />
 
-        {/* Protected Routes - Author/Admin */}
+        {/* Korumalı sayfalar - yazar/yönetici */}
         <Route
           path="dashboard"
           element={
@@ -105,7 +107,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        {/* Admin Only Routes */}
+        {/* Yalnızca yönetici sayfaları */}
         <Route
           path="admin/users"
           element={
@@ -123,7 +125,7 @@ function App() {
           }
         />
 
-        {/* 404 */}
+        {/* 404 - sayfa bulunamadı */}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

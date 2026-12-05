@@ -9,13 +9,23 @@
 ### 1. التسجيل والدخول
 ### ========================================
 
+### إنشاء حساب (يبدأ بصلاحية قارئ)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "displayName": "كاتب تجريبي",
+  "email": "author@test.com",
+  "password": "Test1234"
+}
+
 ### تسجيل دخول
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
   "email": "author@test.com",
-  "password": "Test@123"
+  "password": "Test1234"
 }
 
 ### ========================================

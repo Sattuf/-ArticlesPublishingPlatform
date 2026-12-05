@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Models;
 using System.ComponentModel.DataAnnotations;
 
@@ -5,16 +6,16 @@ namespace ArticlesApp.API.DTOs;
 
 public class CreateArticleRequest
 {
-    [Required]
-    [MaxLength(200)]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.TitleRequired))]
+    [MaxLength(200, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.TitleMax))]
     public string Title { get; set; } = string.Empty;
 
     public string? Slug { get; set; }
 
-    [Required]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ContentRequired))]
     public string Content { get; set; } = string.Empty;
 
-    [MaxLength(500)]
+    [MaxLength(500, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.SummaryMax))]
     public string? Excerpt { get; set; }
 
     public int? CategoryId { get; set; }
@@ -30,14 +31,14 @@ public class CreateArticleRequest
 
 public class UpdateArticleRequest
 {
-    [Required]
-    [MaxLength(200)]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.TitleRequired))]
+    [MaxLength(200, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.TitleMax))]
     public string Title { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.ContentRequired))]
     public string Content { get; set; } = string.Empty;
 
-    [MaxLength(500)]
+    [MaxLength(500, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.SummaryMax))]
     public string? Excerpt { get; set; }
 
     public int? CategoryId { get; set; }
@@ -127,7 +128,7 @@ public class CategoryInfo
     public string Slug { get; set; } = string.Empty;
 }
 
-// DTO for AI Services
+// Yapay zekâ servisleri için DTO
 public class ArticleDto
 {
     public int Id { get; set; }

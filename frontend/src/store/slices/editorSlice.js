@@ -1,5 +1,7 @@
+// Makale düzenleyicisinin durumu (Redux): taslak alanları, kaydetme ve görsel yükleme.
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import api from '../../services/api'
+import i18n from '../../i18n'
 import { ArticleVisibility } from '../../constants/articleStatus'
 
 const initialState = {
@@ -21,7 +23,7 @@ const initialState = {
   lastSaved: null,
 }
 
-// Async thunks
+// Sunucuyla konuşan asenkron işlemler
 export const createArticle = createAsyncThunk(
   'editor/createArticle',
   async (articleData, { rejectWithValue }) => {
@@ -29,7 +31,7 @@ export const createArticle = createAsyncThunk(
       const response = await api.post('/articles', articleData)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل إنشاء المقال')
+      return rejectWithValue(error.response?.data?.message || error.message || i18n.t('editor.createFailed'))
     }
   }
 )
@@ -41,7 +43,7 @@ export const updateArticle = createAsyncThunk(
       const response = await api.put(`/articles/${id}`, articleData)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل تحديث المقال')
+      return rejectWithValue(error.response?.data?.message || error.message || i18n.t('editor.updateFailed'))
     }
   }
 )
@@ -53,7 +55,7 @@ export const fetchArticleForEdit = createAsyncThunk(
       const response = await api.get(`/articles/${id}`)
       return response.data
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل جلب المقال')
+      return rejectWithValue(error.response?.data?.message || error.message || i18n.t('editor.fetchFailed'))
     }
   }
 )
@@ -69,7 +71,7 @@ export const uploadImage = createAsyncThunk(
       })
       return response.data.url
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'فشل رفع الصورة')
+      return rejectWithValue(error.response?.data?.message || error.message || i18n.t('editor.uploadFailed'))
     }
   }
 )
@@ -116,7 +118,7 @@ const editorSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Create article
+      // Makale oluşturma
       .addCase(createArticle.pending, (state) => {
         state.saving = true
         state.error = null
@@ -130,7 +132,7 @@ const editorSlice = createSlice({
         state.saving = false
         state.error = action.payload
       })
-      // Update article
+      // Makale güncelleme
       .addCase(updateArticle.pending, (state) => {
         state.saving = true
         state.error = null
@@ -144,7 +146,7 @@ const editorSlice = createSlice({
         state.saving = false
         state.error = action.payload
       })
-      // Fetch article for edit
+      // Düzenlenecek makaleyi getirme
       .addCase(fetchArticleForEdit.pending, (state) => {
         state.loading = true
         state.error = null

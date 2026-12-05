@@ -1,10 +1,16 @@
+// Basit SVG çizgi grafik: veri noktaları, ipuçları ve en yüksek/en düşük/ortalama özet.
+import { useTranslation } from 'react-i18next';
+import { localeOf } from '../../i18n';
 import './LineChart.css';
 
 const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
+  const { t, i18n } = useTranslation();
+  const fmt = (n) => n.toLocaleString(localeOf(i18n.language));
+
   if (!data || data.length === 0) {
     return (
       <div className="chart-empty">
-        <p>لا توجد بيانات لعرضها</p>
+        <p>{t('chart.noData')}</p>
       </div>
     );
   }
@@ -24,12 +30,12 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
       <h3 className="chart-title">{title}</h3>
       <div className="chart-container" style={{ height: `${height}px` }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="chart-svg">
-          {/* Grid lines */}
+          {/* Izgara çizgileri */}
           <line x1="0" y1="25" x2="100" y2="25" stroke="#e5e7eb" strokeWidth="0.2" />
           <line x1="0" y1="50" x2="100" y2="50" stroke="#e5e7eb" strokeWidth="0.2" />
           <line x1="0" y1="75" x2="100" y2="75" stroke="#e5e7eb" strokeWidth="0.2" />
 
-          {/* Area under line */}
+          {/* Çizginin altındaki alan */}
           <polygon
             points={`0,100 ${points} 100,100`}
             fill={color}
@@ -37,7 +43,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
             className="chart-area"
           />
 
-          {/* Line */}
+          {/* Çizgi */}
           <polyline
             points={points}
             fill="none"
@@ -48,7 +54,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
             className="chart-line"
           />
 
-          {/* Data points */}
+          {/* Veri noktaları */}
           {data.map((item, index) => {
             const x = (index / (data.length - 1)) * 100;
             const y = 100 - ((item.value - minValue) / range) * 100;
@@ -65,7 +71,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
           })}
         </svg>
 
-        {/* Tooltip overlay */}
+        {/* İpucu katmanı */}
         <div className="chart-overlay">
           {data.map((item, index) => (
             <div
@@ -76,7 +82,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
               <div className="chart-tooltip">
                 <div className="tooltip-label">{item.label}</div>
                 <div className="tooltip-value" style={{ color }}>
-                  {item.value.toLocaleString('en-US')}
+                  {fmt(item.value)}
                 </div>
               </div>
             </div>
@@ -84,7 +90,7 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
         </div>
       </div>
 
-      {/* X-axis labels */}
+      {/* X ekseni etiketleri */}
       <div className="chart-labels">
         {data.filter((_, i) => i % Math.ceil(data.length / 6) === 0).map((item, index) => (
           <span key={index} className="chart-label">
@@ -93,24 +99,24 @@ const LineChart = ({ data, title, color = '#3B82F6', height = 200 }) => {
         ))}
       </div>
 
-      {/* Stats */}
+      {/* Özet değerler */}
       <div className="chart-stats">
         <div className="chart-stat">
-          <span className="stat-label">الحد الأقصى</span>
+          <span className="stat-label">{t('chart.max')}</span>
           <span className="stat-value" style={{ color }}>
-            {maxValue.toLocaleString('en-US')}
+            {fmt(maxValue)}
           </span>
         </div>
         <div className="chart-stat">
-          <span className="stat-label">الحد الأدنى</span>
+          <span className="stat-label">{t('chart.min')}</span>
           <span className="stat-value" style={{ color }}>
-            {minValue.toLocaleString('en-US')}
+            {fmt(minValue)}
           </span>
         </div>
         <div className="chart-stat">
-          <span className="stat-label">المتوسط</span>
+          <span className="stat-label">{t('chart.avg')}</span>
           <span className="stat-value" style={{ color }}>
-            {Math.round(data.reduce((sum, d) => sum + d.value, 0) / data.length).toLocaleString('en-US')}
+            {fmt(Math.round(data.reduce((sum, d) => sum + d.value, 0) / data.length))}
           </span>
         </div>
       </div>

@@ -27,7 +27,7 @@ public class GoogleTokenValidator : IGoogleTokenValidator
             throw new InvalidOperationException("GOOGLE_CLIENT_ID is not configured.");
         }
 
-        // Without an audience, a token issued to any other Google app would be accepted.
+        // Hedef kitle (audience) olmadan, başka bir Google uygulamasına verilmiş belirteç de kabul edilirdi.
         var payload = await GoogleJsonWebSignature.ValidateAsync(idToken, new GoogleJsonWebSignature.ValidationSettings
         {
             Audience = new[] { _settings.ClientId }

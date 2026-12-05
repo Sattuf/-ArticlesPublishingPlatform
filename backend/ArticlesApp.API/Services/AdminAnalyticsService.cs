@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs.Analytics;
 using ArticlesApp.API.Models;
@@ -33,7 +34,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 DaysRange = days
             };
 
-            // User Statistics
+            // Kullanıcı istatistikleri
             stats.TotalUsers = await _context.Users.CountAsync();
             stats.ActiveUsers = await _context.Users
                 .Where(u => u.LastLoginAt >= startDate)
@@ -45,7 +46,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 .Where(u => u.CreatedAt >= today)
                 .CountAsync();
 
-            // Article Statistics
+            // Makale istatistikleri
             stats.TotalArticles = await _context.Articles.CountAsync();
             stats.PublishedArticles = await _context.Articles
                 .Where(a => a.Status == ArticleStatus.Published)
@@ -60,7 +61,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 .Where(a => a.PublishedAt >= today && a.Status == ArticleStatus.Published)
                 .CountAsync();
 
-            // Engagement Statistics
+            // Etkileşim istatistikleri
             stats.TotalViews = await _context.Articles.SumAsync(a => (long)a.ViewCount);
             stats.TotalLikes = await _context.Reactions
                 .Where(r => r.Type == ReactionType.Like)
@@ -72,7 +73,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 .SumAsync(a => a.ViewCount);
             stats.ViewsToday = todayViews;
 
-            // Calculate Metrics
+            // Ölçütleri hesapla
             if (stats.PublishedArticles > 0)
             {
                 stats.AverageViewsPerArticle = (double)stats.TotalViews / stats.PublishedArticles;
@@ -85,24 +86,24 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 stats.EngagementRate = ((double)(stats.TotalLikes + stats.TotalComments) / stats.TotalViews) * 100;
             }
 
-            // Charts
+            // Grafikler
             stats.UserGrowthChart = await GetUserGrowthChartAsync(days);
             stats.ArticleGrowthChart = await GetArticleGrowthChartAsync(days);
             stats.EngagementChart = await GetEngagementChartAsync(days);
             
-            // Article Status Distribution
+            // Makale durum dağılımı
             stats.ArticleStatusDistribution = new List<CategoryDistributionDto>
             {
-                new() { Name = "منشور", Value = stats.PublishedArticles, Color = "#10B981", Percentage = (double)stats.PublishedArticles / stats.TotalArticles * 100 },
-                new() { Name = "قيد المراجعة", Value = stats.PendingReview, Color = "#F59E0B", Percentage = (double)stats.PendingReview / stats.TotalArticles * 100 },
-                new() { Name = "مسودة", Value = stats.DraftArticles, Color = "#6B7280", Percentage = (double)stats.DraftArticles / stats.TotalArticles * 100 }
+                new() { Name = L.T("Yayınlandı", "منشور"), Value = stats.PublishedArticles, Color = "#10B981", Percentage = (double)stats.PublishedArticles / stats.TotalArticles * 100 },
+                new() { Name = L.T("İncelemede", "قيد المراجعة"), Value = stats.PendingReview, Color = "#F59E0B", Percentage = (double)stats.PendingReview / stats.TotalArticles * 100 },
+                new() { Name = L.T("Taslak", "مسودة"), Value = stats.DraftArticles, Color = "#6B7280", Percentage = (double)stats.DraftArticles / stats.TotalArticles * 100 }
             };
 
-            // Top Lists
+            // En iyiler listeleri
             stats.TopAuthors = await GetTopAuthorsAsync(10, days);
             stats.TopArticles = await GetTopArticlesAsync(10, days);
             
-            // Recent Articles
+            // Son makaleler
             stats.RecentArticles = await _context.Articles
                 .Include(a => a.Author)
                 .Include(a => a.Reactions)
@@ -124,14 +125,14 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 })
                 .ToListAsync();
 
-            // AI Insights
+            // Akıllı öneriler
             stats.Insights = await GetAdminInsightsAsync();
 
             return stats;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على إحصائيات Dashboard");
+            _logger.LogError(ex, "Panel istatistikleri alınırken hata");
             throw;
         }
     }
@@ -172,7 +173,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على مخطط نمو المستخدمين");
+            _logger.LogError(ex, "Kullanıcı artış grafiği alınırken hata");
             return new List<TrendChartDto>();
         }
     }
@@ -213,7 +214,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على مخطط نمو المقالات");
+            _logger.LogError(ex, "Makale artış grafiği alınırken hata");
             return new List<TrendChartDto>();
         }
     }
@@ -251,7 +252,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على مخطط التفاعل");
+            _logger.LogError(ex, "Etkileşim grafiği alınırken hata");
             return new List<TrendChartDto>();
         }
     }
@@ -296,7 +297,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على أفضل الكتّاب");
+            _logger.LogError(ex, "En iyi yazarlar alınırken hata");
             return new List<TopAuthorDto>();
         }
     }
@@ -333,7 +334,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على أفضل المقالات");
+            _logger.LogError(ex, "En iyi makaleler alınırken hata");
             return new List<TopArticleDto>();
         }
     }
@@ -344,7 +345,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
         {
             var insights = new List<InsightDto>();
 
-            // Pending Review Alert
+            // İnceleme bekleyenler uyarısı
             var pendingCount = await _context.Articles
                 .Where(a => a.Status == ArticleStatus.InReview)
                 .CountAsync();
@@ -353,19 +354,19 @@ public class AdminAnalyticsService : IAdminAnalyticsService
             {
                 insights.Add(new InsightDto
                 {
-                    Title = "مقالات تحتاج مراجعة",
-                    Description = $"يوجد {pendingCount} مقال قيد المراجعة",
+                    Title = L.T("İnceleme bekleyen makaleler", "مقالات تحتاج مراجعة"),
+                    Description = L.T($"İncelemede {pendingCount} makale var", $"يوجد {pendingCount} مقال قيد المراجعة"),
                     Type = "warning",
-                    Category = "محتوى",
+                    Category = L.T("İçerik", "محتوى"),
                     Impact = 0.8,
-                    ActionItems = new List<string> { "راجع المقالات المعلقة", "تواصل مع الكتّاب" },
+                    ActionItems = new List<string> { L.T("Bekleyen makaleleri inceleyin", "راجع المقالات المعلقة"), L.T("Yazarlarla iletişime geçin", "تواصل مع الكتّاب") },
                     GeneratedAt = DateTime.UtcNow,
                     Icon = "⚠️",
                     Color = "#F59E0B"
                 });
             }
 
-            // New Users Today
+            // Bugünün yeni kullanıcıları
             var newUsersToday = await _context.Users
                 .Where(u => u.CreatedAt >= DateTime.UtcNow.Date)
                 .CountAsync();
@@ -374,19 +375,19 @@ public class AdminAnalyticsService : IAdminAnalyticsService
             {
                 insights.Add(new InsightDto
                 {
-                    Title = "مستخدمون جدد اليوم",
-                    Description = $"انضم {newUsersToday} مستخدم جديد اليوم",
+                    Title = L.T("Bugün yeni kullanıcılar", "مستخدمون جدد اليوم"),
+                    Description = L.T($"Bugün {newUsersToday} yeni kullanıcı katıldı", $"انضم {newUsersToday} مستخدم جديد اليوم"),
                     Type = "success",
-                    Category = "مستخدمين",
+                    Category = L.T("Kullanıcılar", "مستخدمين"),
                     Impact = 0.6,
-                    ActionItems = new List<string> { "رحب بالمستخدمين الجدد" },
+                    ActionItems = new List<string> { L.T("Yeni kullanıcılara hoş geldiniz deyin", "رحب بالمستخدمين الجدد") },
                     GeneratedAt = DateTime.UtcNow,
                     Icon = "🎉",
                     Color = "#10B981"
                 });
             }
 
-            // Low Engagement Warning
+            // Düşük etkileşim uyarısı
             var recentArticles = await _context.Articles
                 .Where(a => a.PublishedAt >= DateTime.UtcNow.AddDays(-7) && a.Status == ArticleStatus.Published)
                 .ToListAsync();
@@ -398,15 +399,15 @@ public class AdminAnalyticsService : IAdminAnalyticsService
                 {
                     insights.Add(new InsightDto
                     {
-                        Title = "تفاعل منخفض",
-                        Description = $"متوسط المشاهدات للمقالات الأخيرة: {avgViews:F0}",
+                        Title = L.T("Düşük etkileşim", "تفاعل منخفض"),
+                        Description = L.T($"Son makalelerin ortalama görüntülenmesi: {avgViews:F0}", $"متوسط المشاهدات للمقالات الأخيرة: {avgViews:F0}"),
                         Type = "warning",
-                        Category = "أداء",
+                        Category = L.T("Performans", "أداء"),
                         Impact = 0.7,
                         ActionItems = new List<string> 
                         { 
-                            "حسّن استراتيجية التسويق",
-                            "شارك المقالات على وسائل التواصل"
+                            L.T("Tanıtım stratejinizi geliştirin", "حسّن استراتيجية التسويق"),
+                            L.T("Makaleleri sosyal medyada paylaşın", "شارك المقالات على وسائل التواصل")
                         },
                         GeneratedAt = DateTime.UtcNow,
                         Icon = "📉",
@@ -419,7 +420,7 @@ public class AdminAnalyticsService : IAdminAnalyticsService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في الحصول على الرؤى");
+            _logger.LogError(ex, "Öneriler alınırken hata");
             return new List<InsightDto>();
         }
     }

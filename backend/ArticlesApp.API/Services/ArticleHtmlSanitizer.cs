@@ -5,7 +5,7 @@ using Ganss.Xss;
 namespace ArticlesApp.API.Services;
 
 /// <summary>
-/// The default sanitizer plus YouTube embeds from the editor. Any other iframe is removed.
+/// Varsayılan temizleyici ve düzenleyiciden gelen YouTube gömmeleri. Diğer tüm iframe'ler kaldırılır.
 /// </summary>
 public static class ArticleHtmlSanitizer
 {

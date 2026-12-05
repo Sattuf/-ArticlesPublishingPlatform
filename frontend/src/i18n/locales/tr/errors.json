@@ -1,0 +1,10 @@
+{
+  "network": "Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edin.",
+  "loginFailed": "Giriş başarısız oldu.",
+  "sessionExpired": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
+  "forbidden": "Bu kaynağa erişim yetkiniz yok.",
+  "notFound": "İstenen kaynak bulunamadı.",
+  "server": "Sunucuda bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
+  "invalidData": "Geçersiz veri.",
+  "unexpected": "Beklenmeyen bir hata oluştu."
+}

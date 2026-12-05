@@ -36,7 +36,7 @@ public class Article
 
     public int? CategoryId { get; set; }
 
-    // Navigation properties
+    // Gezinme özellikleri
     public virtual ApplicationUser Author { get; set; } = null!;
     public virtual Category? Category { get; set; }
     public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();

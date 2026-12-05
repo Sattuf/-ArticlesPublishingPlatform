@@ -1,68 +1,51 @@
-# 📚 منصة نشر المقالات - Articles Publishing Platform
+# 📚 Makale Yayın Platformu
 
-> منصة حديثة لنشر وقراءة المقالات مع دعم الذكاء الاصطناعي وتسجيل الدخول عبر Google
+> Yapay zekâ destekli, e-posta veya Google hesabıyla giriş yapılabilen modern bir makale yazma ve okuma platformu.
+> Arayüz varsayılan olarak **Türkçe** açılır; üst menüdeki dil düğmesiyle **Arapça**ya (sağdan sola) geçilebilir.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
-[![React](https://img.shields.io/badge/React-18.2-blue.svg)](https://reactjs.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Latest-blue.svg)](https://www.postgresql.org/)
+[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
 
 ---
 
-## ✨ الميزات الرئيسية
+## ✨ Özellikler
 
-### 🔐 المصادقة والأمان
-- ✅ **تسجيل دخول بضغطة واحدة عبر Google OAuth** (جديد في v1.2.0)
-- ✅ JWT للمصادقة
-- ✅ نظام أدوار (Reader, Author, Admin)
+### 🔐 Kimlik doğrulama ve güvenlik
+- E-posta ve şifreyle **kayıt ve giriş** (şifreler özetlenerek saklanır; 5 hatalı denemeden sonra hesap 15 dakika kilitlenir)
+- **Google ile tek tıkla giriş** (`VITE_GOOGLE_CLIENT_ID` tanımlıysa görünür)
+- JWT tabanlı oturum; her istekte hesabın güncel durumu (aktif/pasif, rol) denetlenir
+- Rol sistemi: **Okuyucu (Reader)**, **Yazar (Author)**, **Yönetici (Admin)**
+- İstek sınırlama: giriş uç noktalarında dakikada 10, yapay zekâ uç noktalarında dakikada 60 istek
+- Makale HTML'i sunucuda temizlenir (XSS koruması); yalnızca YouTube gömmelerine izin verilir
 
-### 📝 إدارة المقالات
-- ✅ محرر نصوص غني مع TipTap
-- ✅ دعم الصور والروابط
-- ✅ نظام المسودات والنشر
-- ✅ التصنيفات والوسوم
-- ✅ السلاسل (Series) لتنظيم المقالات المترابطة
-- ✅ البحث المتقدم
+### 📝 Makale yönetimi
+- TipTap tabanlı zengin metin düzenleyici (başlıklar, listeler, bağlantılar, görseller, YouTube videoları)
+- Taslak → incelemede → yayınlandı → arşivlendi iş akışı
+- Kategoriler, etiketler ve makale serileri
+- Sayfalama ve arama
 
-### 🤖 الذكاء الاصطناعي
-- ✅ اقتراحات تحسين المحتوى
-- ✅ توليد عناوين جذابة
-- ✅ تحليل المشاعر
-- ✅ توصيات المقالات المشابهة
+### 🤖 Yapay zekâ
+- **Gemini** ile makale özeti ve ana noktalar (anahtar yoksa yerel TextRank algoritması)
+- Özet, makalenin yazıldığı dilde üretilir (Türkçe makale → Türkçe özet)
+- Başlık ve etiket önerileri, okunabilirlik analizi, intihal ve içerik denetimi
+- Kişiye özel öneriler, benzer makaleler, eğilim analizi
 
-### 💬 التفاعل الاجتماعي
-- ✅ نظام التعليقات
-- ✅ الإعجابات والمشاركات
-- ✅ متابعة الكتّاب
-- ✅ صفحات الكتّاب الشخصية
+### 💬 Etkileşim ve analiz
+- Yorumlar ve yanıtlar, beğeniler
+- Yazar sayfaları
+- Yazar için akıllı analiz paneli, yönetici için istatistik paneli
 
-### 📊 التحليلات
-- ✅ إحصائيات المقالات
-- ✅ تتبع المشاهدات
-- ✅ لوحة تحكم للمشرفين
+### 🌍 Çoklu dil
+- Arayüz metinleri `frontend/src/i18n/locales/{tr,ar}/*.json` dosyalarındadır
+- Dil seçimi tarayıcıda saklanır; Arapça seçildiğinde sayfa yönü otomatik olarak sağdan sola döner
+- Sunucu, hata mesajlarını isteğin `Accept-Language` başlığına göre Türkçe (varsayılan) veya Arapça döndürür
 
 ---
 
-## 🚀 البدء السريع
+## 🚀 Hızlı başlangıç (yerel deneme)
 
-### المتطلبات الأساسية
-
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
-- [Node.js 22+](https://nodejs.org/)
-- [PostgreSQL 14+](https://www.postgresql.org/) للنشر فقط
-
-### التثبيت
-
-#### 1. استنساخ المستودع
-
-```bash
-git clone https://github.com/Sattuf/-ArticlesPublishingPlatform.git
-cd -ArticlesPublishingPlatform
-```
-
-#### 2. التجربة المحلية السريعة
-
-لا تحتاج PostgreSQL ولا Docker ولا حساب Google، ويكفي .NET 10 SDK وNode.js:
+PostgreSQL, Docker veya Google hesabı gerekmez; yalnızca **.NET 10 SDK** ve **Node.js 22+** yeterlidir.
 
 ```powershell
 # Windows
@@ -74,45 +57,50 @@ cd -ArticlesPublishingPlatform
 ./run-local.sh
 ```
 
-عند أول تشغيل يطلب السكربت مفتاح Gemini (من https://aistudio.google.com/apikey) ويحفظه في الملف `gemini.env`.
-هذا الملف مستثنى من git ولا يُرفع أبدًا. احذفه إذا أردت تغيير المفتاح. وإذا ضغطت Enter دون مفتاح يعمل التلخيص بالمزود المحلي.
-النموذج الافتراضي `gemini-2.5-flash`، ويمكن تغييره عبر `AISettings__GeminiModel`.
+- İlk çalıştırmada betik bir **Gemini API anahtarı** ister (https://aistudio.google.com/apikey) ve onu `gemini.env` dosyasına kaydeder.
+  Bu dosya git'e dahil edilmez. Anahtarı değiştirmek için dosyayı silin. Anahtar girmeden Enter'a basarsanız özetleme yerel sağlayıcıyla çalışır.
+- Varsayılan model `gemini-3.5-flash-lite`'tır; `AISettings__GeminiModel` ortam değişkeniyle değiştirilebilir.
+- http://localhost:5173/login adresini açın. **Yeni hesap** sekmesinden kayıt olabilir veya deneme giriş panelinden yönetici, yazar ya da okuyucu hesabını seçebilirsiniz.
+- Yeni hesaplar **Okuyucu** rolüyle başlar. Yazar yapmak için deneme yönetici hesabıyla girip **Kullanıcı Yönetimi** sayfasından rolü değiştirin.
+- Şifre kuralı: en az 8 karakter ve en az bir rakam.
+- Veriler `backend/ArticlesApp.API/articles-local.db` (SQLite) dosyasında saklanır ve yeniden başlatmada korunur. Temiz bir veritabanı için bu dosyayı silin.
+- Deneme girişi ve örnek veriler yalnızca `Development` ortamında vardır; üretimde bulunmaz.
 
-افتح http://localhost:5173/login واختر حساب مدير أو كاتب أو قارئ من لوحة الدخول التجريبي.
-تُحفظ البيانات في `backend/ArticlesApp.API/articles-local.db`، واحذف هذا الملف لتبدأ من جديد.
-الدخول التجريبي والبيانات التجريبية يعملان في بيئة `Development` فقط، ولا وجود لهما في الإنتاج.
+---
 
-#### 3. إعداد المتغيرات للنشر
+## 🏭 Üretim kurulumu
+
+### 1. Ortam değişkenleri
 
 ```bash
 cp .env.example .env
 cp frontend/.env.example frontend/.env
 ```
 
-عبّئ في `.env` الرئيسي: `JWT_SECRET_KEY` (32 بايت على الأقل) و`GOOGLE_CLIENT_ID` و`ADMIN_EMAIL`.
-وللتشغيل دون Docker أضف `DB_CONNECTION`، وللتشغيل عبر Docker أضف `POSTGRES_PASSWORD`.
-وعبّئ `VITE_GOOGLE_CLIENT_ID` في `frontend/.env` بقيمة `GOOGLE_CLIENT_ID` نفسها.
+`.env` içinde doldurulacaklar: `JWT_SECRET_KEY` (en az 32 bayt), `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`.
+Docker olmadan çalıştırmak için `DB_CONNECTION`, Docker ile çalıştırmak için `POSTGRES_PASSWORD` ekleyin.
+`frontend/.env` içindeki `VITE_GOOGLE_CLIENT_ID` değeri `GOOGLE_CLIENT_ID` ile aynı olmalıdır.
 
-حساب Google المحدد في `ADMIN_EMAIL` يصبح مديرًا عند أول دخول، ومنه تُرقّى بقية الحسابات.
-لا توجد حسابات افتراضية ولا كلمات مرور مخزنة. لا تكتب أي سر في `appsettings.json`.
+`ADMIN_EMAIL` ile belirtilen hesap ilk girişte (e-posta veya Google ile) yönetici olur; diğer hesaplar oradan yükseltilir.
+Varsayılan hesap veya kayıtlı şifre yoktur. `appsettings.json` içine hiçbir gizli bilgi yazmayın.
 
-#### 4. التشغيل
+### 2. Çalıştırma
 
 ```bash
-# الخلفية: تطبّق الترحيلات تلقائيًا عند الإقلاع، وتحتاج DB_CONNECTION
+# Sunucu: veritabanı geçişlerini açılışta otomatik uygular (DB_CONNECTION gerekir)
 cd backend/ArticlesApp.API
 dotnet run
 
-# الواجهة
+# Arayüz
 cd frontend
 npm ci
 npm run dev
 
-# أو كل شيء عبر Docker
+# veya her şey Docker ile
 docker compose up -d --build
 ```
 
-#### 5. الاختبارات
+### 3. Testler
 
 ```bash
 cd backend/ArticlesApp.API.Tests
@@ -121,126 +109,57 @@ dotnet test
 
 ---
 
-## 📖 التوثيق
-
-- [إعداد Google OAuth](GOOGLE_OAUTH_SETUP.md)
-- [إعدادات الأمان](SECURITY_CONFIGURATION.md)
-
----
-
-## 🏗️ البنية المعمارية
+## 🏗️ Proje yapısı
 
 ```
 ArticlesPublishingPlatform/
 ├── backend/
-│   └── ArticlesApp.API/
-│       ├── Controllers/        # API Controllers
-│       ├── Services/           # Business Logic
-│       ├── Models/             # Data Models
-│       ├── DTOs/               # Data Transfer Objects
-│       ├── Data/               # Database Context
-│       ├── Migrations/         # EF Core Migrations
-│       ├── Middleware/         # Custom Middleware
-│       └── Configuration/      # App Configuration
+│   ├── ArticlesApp.API/
+│   │   ├── Controllers/        # API denetleyicileri (uç noktalar)
+│   │   ├── Services/           # İş mantığı
+│   │   ├── AI/                 # Yapay zekâ servisleri ve sağlayıcıları (Gemini, yerel)
+│   │   ├── Localization/       # Türkçe/Arapça sunucu mesajları
+│   │   ├── Models/             # Veri modelleri (EF Core varlıkları)
+│   │   ├── DTOs/               # Veri aktarım nesneleri
+│   │   ├── Data/               # Veritabanı bağlamı ve örnek veriler
+│   │   ├── Migrations/         # PostgreSQL geçişleri
+│   │   └── Middleware/         # Hata yakalama ara katmanı
+│   └── ArticlesApp.API.Tests/  # xUnit entegrasyon testleri
 ├── frontend/
 │   └── src/
-│       ├── components/         # React Components
-│       ├── pages/              # Page Components
-│       ├── services/           # API Services
-│       ├── store/              # Redux Store
-│       └── constants/          # Constants
-└── docs/                       # Documentation
+│       ├── components/         # React bileşenleri
+│       ├── pages/              # Sayfalar
+│       ├── i18n/               # Çeviri altyapısı ve dil dosyaları (tr, ar)
+│       ├── services/           # API istemcileri
+│       ├── store/              # Redux durum yönetimi
+│       └── constants/          # Sabitler
+└── docs/                       # Belgeler
 ```
 
 ---
 
-## 🛠️ التقنيات المستخدمة
+## 🛠️ Kullanılan teknolojiler
 
-### Backend:
-- **Framework**: ASP.NET Core 10.0
-- **ORM**: Entity Framework Core
-- **Database**: PostgreSQL
-- **Authentication**: ASP.NET Identity + JWT + Google OAuth
+**Sunucu:** ASP.NET Core 10, Entity Framework Core (yerelde SQLite, üretimde PostgreSQL), ASP.NET Identity + JWT + Google OAuth, xUnit
 
-### Frontend:
-- **Framework**: React 18.2
-- **State Management**: Redux Toolkit
-- **Routing**: React Router
-- **Styling**: Tailwind CSS
-- **Rich Text Editor**: TipTap
-- **HTTP Client**: Axios
-- **OAuth**: @react-oauth/google
+**Arayüz:** React 18, Vite, Redux Toolkit, React Router, Tailwind CSS, TipTap, Axios, i18next
 
-### DevOps:
-- **Containerization**: Docker
-- **Reverse Proxy**: Caddy / Nginx
-- **CI/CD**: GitHub Actions (قريباً)
+**Altyapı:** Docker, Caddy (ters vekil sunucu)
 
 ---
 
-## 🎯 خارطة الطريق
+## 📖 Belgeler
 
-### ✅ الإصدار 1.2.0 (الحالي)
-- [x] تسجيل الدخول عبر Google OAuth
-- [x] تعيين كلمة مرور لمستخدمي Google
-- [x] تحسينات على نظام المصادقة
-
-### 🚧 الإصدار 1.3.0 (قيد التطوير)
-- [ ] دعم Facebook OAuth
-- [ ] دعم Twitter OAuth
-- [ ] Rate Limiting
-- [ ] Two-Factor Authentication (2FA)
-
-### 📅 الإصدار 1.4.0 (مخطط)
-- [ ] Progressive Web App (PWA)
-- [ ] Offline Mode
-- [ ] Push Notifications
-- [ ] تحسينات الأداء
+- [Google ile giriş kurulumu](GOOGLE_OAUTH_SETUP.md)
+- [Güvenlik ve yapılandırma](SECURITY_CONFIGURATION.md)
+- [Belge dizini](docs/README.md)
 
 ---
 
-## 🤝 المساهمة
+## 📝 Lisans
 
-نرحب بمساهماتكم! يرجى اتباع الخطوات التالية:
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
 
-1. Fork المستودع
-2. أنشئ branch جديد (`git checkout -b feature/amazing-feature`)
-3. Commit التغييرات (`git commit -m 'Add amazing feature'`)
-4. Push إلى Branch (`git push origin feature/amazing-feature`)
-5. افتح Pull Request
+## 👤 Geliştirici
 
----
-
-## 📝 الترخيص
-
-هذا المشروع مرخص تحت [MIT License](LICENSE).
-
----
-
-## 👥 الفريق
-
-- **المطور الرئيسي**: [Sattuf](https://github.com/Sattuf)
-
----
-
-## 🙏 شكر وتقدير
-
-شكراً لجميع المساهمين والمستخدمين الذين ساعدوا في تحسين هذا المشروع!
-
----
-
-## 📞 التواصل
-
-- **GitHub Issues**: [افتح issue](https://github.com/Sattuf/-ArticlesPublishingPlatform/issues)
-- **GitHub Discussions**: [شارك في المناقشات](https://github.com/Sattuf/-ArticlesPublishingPlatform/discussions)
-
----
-
-## 🌟 ادعمنا
-
-إذا أعجبك المشروع، لا تنسَ إعطائه ⭐ على GitHub!
-
----
-
-**آخر تحديث:** 24 نوفمبر 2025  
-**الإصدار:** 1.2.0
+- [Sattuf](https://github.com/Sattuf)

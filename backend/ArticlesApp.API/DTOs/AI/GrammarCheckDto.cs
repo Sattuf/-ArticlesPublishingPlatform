@@ -10,10 +10,10 @@ public class GrammarCheckDto
 
 public class GrammarIssue
 {
-    public string Type { get; set; } = string.Empty; // spelling, grammar, punctuation
+    public string Type { get; set; } = string.Empty; // yazım, dil bilgisi, noktalama
     public string Message { get; set; } = string.Empty;
     public int StartIndex { get; set; }
     public int Length { get; set; }
     public List<string> Suggestions { get; set; } = new();
-    public string Severity { get; set; } = string.Empty; // error, warning, info
+    public string Severity { get; set; } = string.Empty; // hata, uyarı, bilgi
 }

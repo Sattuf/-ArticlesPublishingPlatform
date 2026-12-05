@@ -1,180 +1,67 @@
-# 🔒 إعدادات الأمان والتكوين
+# 🔒 Güvenlik ve Yapılandırma
 
-## ✅ تم حل مشكلة Swagger Schema Conflict
-
-تم حل التعارض في schema IDs بنجاح عن طريق إعادة تسمية:
-- `InsightDto` (في `DTOs.Analytics`) - للتحليلات الإدارية
-- `ContentInsightDto` (في `DTOs`) - لتحليلات المحتوى AI
+Bu belge, platformdaki güvenlik önlemlerini ve üretime geçmeden önce yapılması gerekenleri özetler.
 
 ---
 
-## ⚠️ التحذيرات الحالية وكيفية معالجتها
+## ✅ Uygulamada bulunan önlemler
 
-### 1. CORS Configuration ✅ (تم المعالجة)
+| Önlem | Ayrıntı |
+|---|---|
+| Şifre saklama | ASP.NET Identity ile özetlenerek (hash) saklanır; şifre en az 8 karakter ve bir rakam içermelidir. |
+| Hesap kilitleme | 5 hatalı denemeden sonra hesap 15 dakika kilitlenir. |
+| Hesap sızdırmama | Yanlış şifre ve kayıtsız e-posta için aynı yanıt verilir. |
+| JWT denetimi | Belirteç her istekte hesabın güncel durumuyla (aktif/pasif, rol) karşılaştırılır. |
+| İstek sınırlama | IP başına dakikada: genel 300, giriş 10, yapay zekâ 60 istek. |
+| XSS koruması | Makale HTML'i sunucuda temizlenir; yalnızca YouTube gömmelerine izin verilir. |
+| Güvenlik başlıkları | `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`. |
+| Gizli anahtarlar | Gemini anahtarı yalnızca git dışı `gemini.env` dosyasında tutulur ve URL yerine istek başlığında gönderilir. |
+| Hata mesajları | Sunucu iç ayrıntıları kullanıcıya göstermez; mesajlar Türkçe veya Arapça döner. |
 
-#### الوضع الحالي:
-- **Development**: تم تكوين CORS للسماح للنطاقات المحددة:
-  ```json
-  "Cors": {
-    "AllowedOrigins": [
-      "http://localhost:5173",
-      "http://localhost:3000",
-      "http://127.0.0.1:5173"
-    ]
-  }
-  ```
+---
 
-#### للإنتاج:
-يجب تحديث `appsettings.Production.json` أو متغيرات البيئة:
+## ⚙️ CORS
+
+Geliştirme ortamında izin verilen adresler `appsettings.Development.json` içindedir:
 
 ```json
-{
-  "Cors": {
-    "AllowedOrigins": [
-      "https://yourdomain.com",
-      "https://www.yourdomain.com"
-    ]
-  }
+"Cors": {
+  "AllowedOrigins": [ "http://localhost:5173", "http://127.0.0.1:5173" ]
 }
 ```
 
-**أو** استخدام متغير البيئة:
+Üretimde yalnızca sitenin gerçek adresi tanımlanmalıdır:
+
 ```bash
-Cors__AllowedOrigins__0=https://yourdomain.com
-Cors__AllowedOrigins__1=https://www.yourdomain.com
+Cors__AllowedOrigins__0=https://alanadiniz.com
 ```
 
 ---
 
-### 2. HTTPS Redirection ⚠️
+## 🔑 Gizli bilgiler
 
-#### السبب:
-التطبيق يعمل حالياً على HTTP فقط (localhost:5001).
+Aşağıdaki değerler **asla** `appsettings.json` dosyasına veya git'e yazılmamalıdır; ortam değişkeni veya `.env` dosyası (git dışı) kullanılmalıdır:
 
-#### الحلول:
-
-**أ) للتطوير - استخدام HTTPS profile:**
 ```bash
-dotnet run --launch-profile https
-```
-سيعمل على: `https://localhost:7001`
-
-**ب) تعطيل HTTPS redirect في التطوير (غير موصى به):**
-في `Program.cs`، استبدل:
-```csharp
-app.UseHttpsRedirection();
-```
-بـ:
-```csharp
-if (app.Environment.IsProduction())
-{
-    app.UseHttpsRedirection();
-}
-```
-
-**ج) للإنتاج - استخدام شهادة SSL:**
-- استخدم Let's Encrypt للحصول على شهادة مجانية
-- أو استخدم خدمة سحابية تدير SSL تلقائياً (Azure, AWS, Heroku)
-
----
-
-### 3. استعلامات قاعدة البيانات
-
-#### العينة التي لاحظتها:
-```sql
-SELECT ... FROM "AspNetUsers" WHERE a."NormalizedEmail" = @__normalizedEmail_0
-```
-
-**القيمة `?` تعني:**
-- البيانات حساسة ولا يتم عرضها في السجلات
-- هذا سلوك طبيعي من EF Core لحماية البيانات
-
-**لعرض القيم الفعلية (للتطوير فقط):**
-في `appsettings.Development.json`:
-```json
-"Logging": {
-  "LogLevel": {
-    "Microsoft.EntityFrameworkCore.Database.Command": "Information"
-  }
-}
+DB_CONNECTION=Host=...;Database=ArticlesAppDb;Username=...;Password=...
+JWT_SECRET_KEY=en-az-32-baytlik-rastgele-anahtar   # openssl rand -base64 48
+GEMINI_API_KEY=...
+GOOGLE_CLIENT_ID=...
 ```
 
 ---
 
-## 🔐 نصائح الأمان للإنتاج
+## 🌐 HTTPS
 
-### 1. متغيرات البيئة الحساسة
-لا تكتب هذه القيم في `appsettings.json`:
-- ✅ استخدم متغيرات البيئة
-- ✅ استخدم Azure Key Vault / AWS Secrets Manager
-- ✅ استخدم `.env` file (مع `.gitignore`)
-
-**مثال:**
-```bash
-# .env file (لا ترفعه لـ Git!)
-DB_CONNECTION=Host=prod-server;Database=ArticlesDb;Username=***;Password=***
-JWT_SECRET_KEY=your-very-long-secret-key-256-bits
-GEMINI_API_KEY=your-gemini-api-key
-Cors__AllowedOrigins__0=https://yourdomain.com
-```
-
-### 2. التحقق من البريد الإلكتروني
-حالياً مفعّل في `Program.cs`:
-```csharp
-options.SignIn.RequireConfirmedEmail = true;
-```
-تأكد من صحة إعدادات SMTP.
-
-### 3. Rate Limiting
-يُنصح بإضافة Rate Limiting لحماية الـ API:
-```csharp
-// في Program.cs
-builder.Services.AddRateLimiter(options => {
-    options.AddFixedWindowLimiter("fixed", opt => {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 60;
-    });
-});
-```
-
-### 4. HTTPS في الإنتاج
-**إلزامي!** استخدم دائماً HTTPS في الإنتاج.
+Üretimde HTTPS zorunludur. Projedeki `Caddyfile`, Caddy ters vekil sunucusuyla Let's Encrypt sertifikasını otomatik alır.
+API yalnızca Caddy üzerinden erişilebilir olmalıdır (istemci IP'si `X-Forwarded-For` başlığından okunur).
 
 ---
 
-## 📊 التحليلات والأداء
+## 🚀 Üretim öncesi kontrol listesi
 
-### استعلامات EF Core
-إذا لاحظت استعلامات بطيئة:
-1. استخدم `.AsNoTracking()` للقراءة فقط
-2. أضف Indexes على الحقول المستخدمة في WHERE
-3. استخدم `Include()` بحذر لتجنب N+1 queries
-
-### Redis Caching
-تأكد من إعداد Redis في الإنتاج:
-```json
-"RedisSettings": {
-  "ConnectionString": "your-redis-server:6379,password=***"
-}
-```
-
----
-
-## 🚀 الخلاصة
-
-### ✅ تم التطبيق:
-1. حل مشكلة Swagger schema conflict
-2. تكوين CORS للتطوير بشكل آمن
-3. إضافة توثيق للإعدادات الأمنية
-
-### ⚠️ يجب التنفيذ قبل الإنتاج:
-1. تحديد `AllowedOrigins` في Production
-2. استخدام HTTPS وشهادة SSL
-3. نقل البيانات الحساسة لمتغيرات البيئة
-4. إعداد Rate Limiting
-5. مراجعة إعدادات Redis و Email
-
----
-
-**آخر تحديث:** 2025-11-23  
-**الحالة:** Development - جاهز للتطوير ✅
+1. `Cors:AllowedOrigins` yalnızca gerçek alan adını içeriyor.
+2. Site HTTPS üzerinden sunuluyor.
+3. Tüm gizli bilgiler ortam değişkenlerinde; `.env` git'e eklenmemiş.
+4. `ASPNETCORE_ENVIRONMENT=Production` (deneme girişi ve örnek veriler bu ortamda yoktur).
+5. `ADMIN_EMAIL` ilk yöneticinin e-postasıyla ayarlanmış.

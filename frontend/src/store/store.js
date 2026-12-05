@@ -1,3 +1,4 @@
+// Uygulamanın Redux deposu: kimlik doğrulama, makaleler ve düzenleyici durumları
 import { configureStore } from '@reduxjs/toolkit'
 import authReducer from './slices/authSlice'
 import articlesReducer from './slices/articlesSlice'

@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   createArticle,
@@ -13,38 +13,46 @@ import api from '../../services/api'
 import toast from 'react-hot-toast'
 import { Save, Eye, FileText, BookOpen } from 'lucide-react'
 import { ArticleStatus, ArticleVisibility } from '../../constants/articleStatus'
+import { useTranslation } from 'react-i18next'
 
+// Makale düzenleyici sayfası: yeni makale yazma veya mevcut makaleyi düzenleme,
+// taslak olarak kaydetme ya da yayınlama.
 function EditorPage() {
+  const { t } = useTranslation()
   const { id } = useParams()
+  const location = useLocation()
+  // Yapay zekâ araçlarından gelen hazır içerik (varsa)
+  const prefill = location.state?.prefill
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const { draft, article, saving, loading } = useSelector((state) => state.editor)
+  const { draft, article, saving, loading, error } = useSelector((state) => state.editor)
   const { user } = useSelector((state) => state.auth)
   const [showPreview, setShowPreview] = useState(false)
   const [series, setSeries] = useState([])
   const [loadingSeries, setLoadingSeries] = useState(false)
   const [categories, setCategories] = useState([])
 
+  // Yeni makale için temiz bir taslakla başla ya da düzenlenecek makaleyi yükle.
+  // Sayfadan çıkarken tekrar temizlemek, eski makalenin bir sonraki "yeni makale"ye sızmasını önler.
   useEffect(() => {
-      if (id) {
-        dispatch(fetchArticleForEdit(id))
-      } else {
-        dispatch(clearDraft())
+    if (id) {
+      dispatch(clearDraft())
+      dispatch(fetchArticleForEdit(id))
+    } else {
+      dispatch(clearDraft())
+      if (prefill) {
+        dispatch(updateDraft(prefill))
       }
-    }, [id, dispatch])
+    }
+    return () => {
+      dispatch(clearDraft())
+    }
+  }, [id, dispatch, prefill])
 
-    // Update draft when article is loaded for editing
-    useEffect(() => {
-      if (article && id) {
-        dispatch(updateDraft({
-          visibility: article.visibility,
-          isFeatured: article.isFeatured,
-          seriesId: article.seriesInfo?.id || null,
-          seriesOrder: article.seriesInfo?.order || null,
-        }))
-      }
-    }, [article, id, dispatch])
+  // Yalnızca adresteki kimlikle yüklenen makale düzenleniyor sayılır; diğer her durum yeni makaledir.
+  const editingArticle = id && article && String(article.id) === String(id) ? article : null
 
+  // Kategori listesini getir
   useEffect(() => {
     api.get('/categories')
       .then((response) => setCategories(response.data))
@@ -58,22 +66,25 @@ function EditorPage() {
       setSeries(response.data)
     } catch (error) {
       console.error('Error fetching series:', error)
-      // Don't show error toast, just log it
+      // Hata bildirimi gösterme, yalnızca kaydet
     } finally {
       setLoadingSeries(false)
     }
   }, [user?.userId])
 
-  // Fetch series for the current user
+  // Geçerli kullanıcının serilerini getir
   useEffect(() => {
     if (user?.userId) {
       fetchSeries()
     }
   }, [user, fetchSeries])
 
+  // Makaleyi verilen durumla (taslak / yayında) kaydeder
   const handleSave = async (statusValue) => {
-    if (!draft.title || !draft.content) {
-      toast.error('يرجى إدخال العنوان والمحتوى')
+    const plainContent = (draft.content || '').replace(/<[^>]*>/g, '').trim()
+    const hasMedia = /<(img|iframe|video)\b/i.test(draft.content || '')
+    if (!draft.title.trim() || (!plainContent && !hasMedia)) {
+      toast.error(t('editor.titleContentRequired'))
       return
     }
 
@@ -83,7 +94,7 @@ function EditorPage() {
       excerpt: draft.excerpt,
       categoryId: draft.categoryId,
       tags: draft.tags,
-      status: statusValue, // 0=Draft, 1=UnderReview, 2=Published
+      status: statusValue, // 0=Taslak, 1=İncelemede, 2=Yayında
       visibility: draft.visibility,
       isFeatured: draft.isFeatured,
       seriesId: draft.seriesId,
@@ -91,32 +102,37 @@ function EditorPage() {
     }
 
     let result
-    if (article) {
-      result = await dispatch(updateArticle({ id: article.id, articleData }))
+    if (editingArticle) {
+      result = await dispatch(updateArticle({ id: editingArticle.id, articleData }))
     } else {
       result = await dispatch(createArticle(articleData))
     }
 
     if (createArticle.fulfilled.match(result) || updateArticle.fulfilled.match(result)) {
       const messages = {
-        [ArticleStatus.Draft]: 'تم حفظ المقال كمسودة',
-        [ArticleStatus.UnderReview]: 'تم إرسال المقال للمراجعة',
-        [ArticleStatus.Published]: 'تم نشر المقال بنجاح',
+        [ArticleStatus.Draft]: t('editor.savedDraft'),
+        [ArticleStatus.UnderReview]: t('editor.sentForReview'),
+        [ArticleStatus.Published]: t('editor.published'),
       }
-      toast.success(messages[statusValue] || 'تم حفظ المقال')
-
-      // Navigate after a short delay to ensure toast is visible
-      setTimeout(() => {
-        navigate('/dashboard/articles')
-      }, 500)
+      toast.success(messages[statusValue] || t('editor.saved'))
+      dispatch(clearDraft())
+      navigate('/dashboard/articles')
     } else {
-      // Handle error
-      toast.error(result.payload || 'حدث خطأ أثناء حفظ المقال')
+      toast.error(result.payload || t('editor.saveFailed'))
     }
   }
 
-  if (loading) {
-    return <div className="text-center py-12">جاري التحميل...</div>
+  if (id && !loading && !editingArticle && error) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-600 mb-4">{error}</p>
+        <Link to="/dashboard/articles" className="text-primary-600 hover:underline">{t('editor.backToMyArticles')}</Link>
+      </div>
+    )
+  }
+
+  if (loading || (id && !editingArticle)) {
+    return <div className="text-center py-12">{t('common.loading')}</div>
   }
 
   return (
@@ -124,7 +140,7 @@ function EditorPage() {
       <div className="bg-white rounded-lg shadow-md p-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-800">
-            {article ? 'تعديل المقال' : 'مقال جديد'}
+            {editingArticle ? t('editor.editTitle') : t('editor.newTitle')}
           </h1>
           <div className="flex gap-2">
             <button
@@ -132,7 +148,7 @@ function EditorPage() {
               className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               <Eye className="w-5 h-5" />
-              {showPreview ? 'المحرر' : 'معاينة'}
+              {showPreview ? t('editor.editor') : t('editor.preview')}
             </button>
             <button
               onClick={() => handleSave(ArticleStatus.Draft)}
@@ -140,7 +156,7 @@ function EditorPage() {
               className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
               <FileText className="w-5 h-5" />
-              {saving ? 'جاري الحفظ...' : 'حفظ كمسودة'}
+              {saving ? t('editor.saving') : t('editor.saveDraft')}
             </button>
             <button
               onClick={() => handleSave(ArticleStatus.Published)}
@@ -148,62 +164,64 @@ function EditorPage() {
               className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
             >
               <Save className="w-5 h-5" />
-              {saving ? 'جاري النشر...' : 'نشر المقال'}
+              {saving ? t('editor.publishing') : t('editor.publish')}
             </button>
           </div>
         </div>
 
         {!showPreview ? (
           <div className="space-y-6">
-            {/* العنوان */}
+            {/* Başlık */}
             <div>
-              <label className="block text-gray-700 mb-2 font-medium">العنوان</label>
+              <label className="block text-gray-700 mb-2 font-medium">{t('editor.title')}</label>
               <input
                 type="text"
                 value={draft.title}
                 onChange={(e) => dispatch(updateDraft({ title: e.target.value }))}
+                maxLength={200}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                placeholder="عنوان المقال..."
+                placeholder={t('editor.titlePlaceholder')}
               />
             </div>
 
-              {/* الملخص */}
+              {/* Kısa özet */}
               <div>
-                <label className="block text-gray-700 mb-2 font-medium">ملخص (اختياري)</label>
+                <label className="block text-gray-700 mb-2 font-medium">{t('editor.excerpt')}</label>
                 <textarea
                   value={draft.excerpt}
                   onChange={(e) => dispatch(updateDraft({ excerpt: e.target.value }))}
+                  maxLength={500}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   rows="2"
-                  placeholder="ملخص قصير للمقال..."
+                  placeholder={t('editor.excerptPlaceholder')}
                 />
               </div>
 
-              {/* خيارات المقال المتقدمة */}
+              {/* Gelişmiş makale seçenekleri */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t pt-6">
-                {/* الرؤية */}
+                {/* Görünürlük */}
                 <div>
-                  <label className="block text-gray-700 mb-2 font-medium">رؤية المقال</label>
+                  <label className="block text-gray-700 mb-2 font-medium">{t('editor.visibility')}</label>
                   <select
                     value={draft.visibility}
                     onChange={(e) => dispatch(updateDraft({ visibility: parseInt(e.target.value) }))}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   >
-                    <option value={ArticleVisibility.Public}>عام (Public)</option>
-                    <option value={ArticleVisibility.Private}>خاص (Private)</option>
+                    <option value={ArticleVisibility.Public}>{t('editor.public')}</option>
+                    <option value={ArticleVisibility.Private}>{t('editor.private')}</option>
                   </select>
                 </div>
 
-                {/* التصنيف */}
+                {/* Kategori */}
                 {categories.length > 0 && (
                   <div>
-                    <label className="block text-gray-700 mb-2 font-medium">التصنيف</label>
+                    <label className="block text-gray-700 mb-2 font-medium">{t('editor.category')}</label>
                     <select
                       value={draft.categoryId || ''}
                       onChange={(e) => dispatch(updateDraft({ categoryId: e.target.value ? parseInt(e.target.value) : null }))}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg"
                     >
-                      <option value="">بدون تصنيف</option>
+                      <option value="">{t('editor.noCategory')}</option>
                       {categories.map((category) => (
                         <option key={category.id} value={category.id}>{category.name}</option>
                       ))}
@@ -211,10 +229,10 @@ function EditorPage() {
                   </div>
                 )}
 
-                {/* تمييز المقال */}
+                {/* Öne çıkarma (yalnızca yönetici) */}
                 {user?.role === 'Admin' && (
                   <div>
-                    <label className="block text-gray-700 mb-2 font-medium">مقالة مميزة (نجمة)</label>
+                    <label className="block text-gray-700 mb-2 font-medium">{t('editor.featured')}</label>
                     <div className="flex items-center h-full">
                       <input
                         type="checkbox"
@@ -222,22 +240,22 @@ function EditorPage() {
                         onChange={(e) => dispatch(updateDraft({ isFeatured: e.target.checked }))}
                         className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
                       />
-                      <span className="ml-2 text-gray-700">تمييز المقالة</span>
+                      <span className="ms-2 text-gray-700">{t('editor.featureIt')}</span>
                     </div>
                   </div>
                 )}
 
-                {/* سلسلة المقالات */}
+                {/* Makale serisi */}
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <label className="block text-gray-700 font-medium">سلسلة المقالات (اختياري)</label>
+                    <label className="block text-gray-700 font-medium">{t('editor.series')}</label>
                     <Link
                       to="/dashboard/series"
                       className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-                      title="إدارة السلاسل"
+                      title={t('editor.manageSeries')}
                     >
                       <BookOpen className="w-4 h-4" />
-                      إدارة
+                      {t('editor.manage')}
                     </Link>
                   </div>
                   <select
@@ -252,7 +270,7 @@ function EditorPage() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                     disabled={loadingSeries}
                   >
-                    <option value="">لا توجد سلسلة</option>
+                    <option value="">{t('editor.noSeries')}</option>
                     {series.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.title}
@@ -266,26 +284,26 @@ function EditorPage() {
                         value={draft.seriesOrder || ''}
                         onChange={(e) => dispatch(updateDraft({ seriesOrder: parseInt(e.target.value) || null }))}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                        placeholder="ترتيب المقالة في السلسلة (1-10)"
+                        placeholder={t('editor.seriesOrder')}
                         min="1"
                         max="10"
                       />
                       <p className="text-xs text-gray-500 mt-1">
-                        حدد ترتيب هذه المقالة في السلسلة (1-10)
+                        {t('editor.seriesOrderHint')}
                       </p>
                     </div>
                   )}
                   {series.length === 0 && !loadingSeries && (
                     <p className="text-xs text-gray-500 mt-1">
-                      لا توجد سلاسل. <Link to="/dashboard/series" className="text-primary-600 hover:underline">أنشئ سلسلة جديدة</Link>
+                      {t('editor.noSeriesYet')} <Link to="/dashboard/series" className="text-primary-600 hover:underline">{t('editor.createSeries')}</Link>
                     </p>
                   )}
                 </div>
               </div>
 
-            {/* الوسوم */}
+            {/* Etiketler */}
             <div>
-              <label className="block text-gray-700 mb-2 font-medium">الوسوم (مفصولة بفاصلة)</label>
+              <label className="block text-gray-700 mb-2 font-medium">{t('editor.tags')}</label>
               <input
                 type="text"
                 value={draft.tags.join(', ')}
@@ -297,7 +315,7 @@ function EditorPage() {
                   )
                 }
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                placeholder="تقنية, برمجة, تطوير"
+                placeholder={t('editor.tagsPlaceholder')}
               />
               {draft.tags.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -310,21 +328,21 @@ function EditorPage() {
               )}
             </div>
 
-            {/* المحتوى */}
+            {/* İçerik */}
             <div>
-              <label className="block text-gray-700 mb-2 font-medium">المحتوى</label>
+              <label className="block text-gray-700 mb-2 font-medium">{t('editor.content')}</label>
               <RichTextEditor
                 content={draft.content}
                 onChange={(content) => dispatch(updateDraft({ content }))}
               />
               <p className="mt-2 text-sm text-gray-500">
-                💡 اكتب المحتوى أولاً، ثم استخدم أزرار الذكاء الاصطناعي أعلاه لتوليد العنوان والملخص والوسوم
+                💡 {t('editor.hint')}
               </p>
             </div>
           </div>
         ) : (
           <div className="border border-gray-300 rounded-lg p-6">
-            <h2 className="text-3xl font-bold text-gray-800 mb-4">{draft.title || 'بدون عنوان'}</h2>
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">{draft.title || t('editor.untitled')}</h2>
             {draft.excerpt && <p className="text-gray-600 mb-6">{draft.excerpt}</p>}
             {draft.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-6">

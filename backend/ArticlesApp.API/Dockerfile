@@ -16,10 +16,10 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 
-# curl is used by the compose health check
+# curl, docker compose sağlık kontrolü tarafından kullanılır
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
-# Create uploads directory
+# Yüklemeler klasörünü oluştur
 RUN mkdir -p /app/wwwroot/uploads
 
 ENTRYPOINT ["dotnet", "ArticlesApp.API.dll"]

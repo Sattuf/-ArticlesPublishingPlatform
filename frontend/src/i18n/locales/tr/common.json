@@ -1,0 +1,21 @@
+{
+  "loading": "Yükleniyor...",
+  "view": "Görüntüle",
+  "edit": "Düzenle",
+  "delete": "Sil",
+  "save": "Kaydet",
+  "cancel": "İptal",
+  "close": "Kapat",
+  "copy": "Kopyala",
+  "copied": "Kopyalandı!",
+  "back": "Geri",
+  "search": "Ara",
+  "previous": "Önceki",
+  "next": "Sonraki",
+  "words": "kelime",
+  "minutes": "dakika",
+  "author": "Yazar",
+  "anonymousAuthor": "Yazar",
+  "error": "Bir hata oluştu, lütfen tekrar deneyin",
+  "retry": "Tekrar dene"
+}

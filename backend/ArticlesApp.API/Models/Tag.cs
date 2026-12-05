@@ -14,7 +14,7 @@ public class Tag
     [MaxLength(60)]
     public string Slug { get; set; } = string.Empty;
 
-    // Navigation properties
+    // Gezinme özellikleri
     public virtual ICollection<ArticleTag> ArticleTags { get; set; } = new List<ArticleTag>();
 }
 

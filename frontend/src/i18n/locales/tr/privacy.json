@@ -1,0 +1,66 @@
+{
+  "title": "Gizlilik Politikası",
+  "subtitle": "Gizliliğinize önem veriyor ve kişisel bilgilerinizi korumayı taahhüt ediyoruz. Verilerinizi nasıl topladığımızı ve kullandığımızı anlamak için politikamızı okuyun.",
+  "lastUpdated": "Son güncelleme: 7 Kasım 2025",
+  "introTitle": "Giriş",
+  "intro": "Makale platformuna hoş geldiniz. Bu politika, kişisel bilgilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu açıklar. Platformumuzu kullanarak bu politikada açıklanan uygulamaları kabul etmiş olursunuz.",
+  "sections": {
+    "protection": {
+      "title": "Verilerinizin korunması",
+      "content": "Gizliliğinizi ve kişisel bilgilerinizin güvenliğini korumayı taahhüt ediyoruz. Verilerinizin güvenliği için güncel şifreleme ve güvenlik tekniklerini kullanıyoruz."
+    },
+    "collected": {
+      "title": "Topladığımız veriler",
+      "content": "Şu bilgileri topluyoruz: ad, e-posta adresi, yayınlanan makaleler, yorumlar ve deneyiminizi iyileştirmek için temel kullanım verileri."
+    },
+    "usage": {
+      "title": "Verilerinizi nasıl kullanıyoruz",
+      "content": "Verilerinizi hizmetlerimizi sunmak ve geliştirmek, sizinle iletişim kurmak, içeriği kişiselleştirmek ve platform güvenliğini sağlamak için kullanırız. Verilerinizi üçüncü taraflara satmayız."
+    },
+    "visibility": {
+      "title": "Verilerinizi kimler görebilir",
+      "content": "Kişisel bilgileriniz gizli ve korunur. Diğer kullanıcılar yalnızca herkese açık bilgileri (ad, fotoğraf, makaleler) görebilir."
+    },
+    "rights": {
+      "title": "Haklarınız",
+      "content": "Verilerinize istediğiniz zaman erişme, onları düzeltme, silme veya dışa aktarma hakkına sahipsiniz. Bildirim aboneliğinden de çıkabilirsiniz."
+    },
+    "cookies": {
+      "title": "Çerezler",
+      "content": "Deneyiminizi iyileştirmek ve tercihlerinizi hatırlamak için çerezler kullanırız. Çerezleri tarayıcı ayarlarından yönetebilirsiniz."
+    }
+  },
+  "detailsTitle": "Ek ayrıntılar",
+  "details": {
+    "encryption": {
+      "title": "🔒 Şifreleme ve güvenlik",
+      "content": "Cihazınız ile sunucularımız arasında aktarılan tüm veriler HTTPS ile şifrelenir. Şifreler güçlü algoritmalarla özetlenerek saklanır ve hiç kimse (ekibimiz dahil) onlara erişemez."
+    },
+    "contact": {
+      "title": "📧 Sizinle iletişim",
+      "content": "Platformdaki etkinliğiniz, önemli güncellemeler veya ilginizi çekebilecek içerikler hakkında e-posta bildirimleri gönderebiliriz. Bu bildirimlerden hesap ayarlarınızdan istediğiniz zaman çıkabilirsiniz."
+    },
+    "sharing": {
+      "title": "🌐 Veri paylaşımı",
+      "content": "Kişisel bilgilerinizi yalnızca şu durumlarda üçüncü taraflarla paylaşırız:",
+      "items": [
+        "Açık onayınızla",
+        "Yasalara ve düzenlemelere uymak için",
+        "Haklarımızı ve kullanıcıların güvenliğini korumak için",
+        "Platformu işletmemize yardımcı olan hizmet sağlayıcılarla (gizlilik sözleşmeleri kapsamında)"
+      ]
+    },
+    "children": {
+      "title": "👶 Çocukların gizliliği",
+      "content": "Platformumuz 13 yaşından küçük çocuklara yönelik değildir. Çocuklardan bilerek kişisel bilgi toplamayız. Bir çocuğun kişisel bilgi paylaştığını fark edersek bu bilgileri hemen sileriz."
+    },
+    "updates": {
+      "title": "🔄 Politika güncellemeleri",
+      "content": "Bu politikayı zaman zaman güncelleyebiliriz. Önemli değişiklikleri e-posta veya platform bildirimiyle duyururuz. Güncellemelerden sonra platformu kullanmaya devam etmeniz, güncel politikayı kabul ettiğiniz anlamına gelir."
+    }
+  },
+  "questionsTitle": "Sorularınız mı var?",
+  "questionsText": "Gizlilik politikası veya verilerinizi nasıl işlediğimiz hakkında sorularınız varsa bizimle iletişime geçmekten çekinmeyin.",
+  "contactUs": "Bize ulaşın",
+  "footer": "Bu politikayı okuyup platformu kullanarak yukarıdaki tüm koşulları kabul etmiş olursunuz."
+}

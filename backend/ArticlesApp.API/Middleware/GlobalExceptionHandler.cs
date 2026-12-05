@@ -1,10 +1,11 @@
+using ArticlesApp.API.Localization;
 using System.Net;
 using System.Text.Json;
 
 namespace ArticlesApp.API.Middleware;
 
 /// <summary>
-/// معالج أخطاء عام للتطبيق
+/// Uygulama genelinde yakalanmamış hataları işleyen ara katman
 /// </summary>
 public class GlobalExceptionHandler
 {
@@ -36,13 +37,13 @@ public class GlobalExceptionHandler
 
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        _logger.LogError(exception, "حدث خطأ غير متوقع: {Message}", exception.Message);
+        _logger.LogError(exception, "Beklenmeyen bir hata oluştu: {Message}", exception.Message);
 
         context.Response.ContentType = "application/json";
         
         var response = new ErrorResponse
         {
-            Message = "حدث خطأ في الخادم",
+            Message = L.T("Sunucuda bir hata oluştu", "حدث خطأ في الخادم"),
             StatusCode = (int)HttpStatusCode.InternalServerError
         };
 
@@ -50,40 +51,40 @@ public class GlobalExceptionHandler
         {
             case ForbiddenException:
                 response.StatusCode = (int)HttpStatusCode.Forbidden;
-                response.Message = "ليس لديك صلاحية لتنفيذ هذا الإجراء";
+                response.Message = L.T("Bu işlemi gerçekleştirme yetkiniz yok", "ليس لديك صلاحية لتنفيذ هذا الإجراء");
                 break;
 
             case ArgumentNullException argNullEx:
                 response.StatusCode = (int)HttpStatusCode.BadRequest;
-                response.Message = "بيانات مفقودة";
+                response.Message = L.T("Eksik veri", "بيانات مفقودة");
                 response.Details = _env.IsDevelopment() ? argNullEx.Message : null;
                 break;
 
             case ArgumentException argEx:
                 response.StatusCode = (int)HttpStatusCode.BadRequest;
-                response.Message = "بيانات غير صحيحة";
+                response.Message = L.T("Geçersiz veri", "بيانات غير صحيحة");
                 response.Details = _env.IsDevelopment() ? argEx.Message : null;
                 break;
 
             case UnauthorizedAccessException:
                 response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                response.Message = "غير مصرح بالوصول";
+                response.Message = L.T("Erişim yetkisi yok", "غير مصرح بالوصول");
                 break;
 
             case KeyNotFoundException:
                 response.StatusCode = (int)HttpStatusCode.NotFound;
-                response.Message = "العنصر المطلوب غير موجود";
+                response.Message = L.T("İstenen öğe bulunamadı", "العنصر المطلوب غير موجود");
                 break;
 
             case InvalidOperationException invalidOpEx:
                 response.StatusCode = (int)HttpStatusCode.BadRequest;
-                response.Message = "عملية غير صالحة";
+                response.Message = L.T("Geçersiz işlem", "عملية غير صالحة");
                 response.Details = _env.IsDevelopment() ? invalidOpEx.Message : null;
                 break;
 
             default:
                 response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                response.Message = "حدث خطأ غير متوقع";
+                response.Message = L.T("Beklenmeyen bir hata oluştu", "حدث خطأ غير متوقع");
                 response.Details = _env.IsDevelopment() ? exception.Message : null;
                 response.StackTrace = _env.IsDevelopment() ? exception.StackTrace : null;
                 break;
@@ -103,7 +104,7 @@ public class GlobalExceptionHandler
 }
 
 /// <summary>
-/// يُرمى عندما يكون المستخدم مسجلاً لكنه لا يملك صلاحية تنفيذ الإجراء
+/// Kullanıcı giriş yapmış ancak işlemi yapma yetkisi olmadığında fırlatılır
 /// </summary>
 public class ForbiddenException : Exception
 {
@@ -113,7 +114,7 @@ public class ForbiddenException : Exception
 }
 
 /// <summary>
-/// نموذج استجابة الخطأ
+/// Hata yanıtı modeli
 /// </summary>
 public class ErrorResponse
 {
@@ -125,7 +126,7 @@ public class ErrorResponse
 }
 
 /// <summary>
-/// Extension method لتسهيل إضافة Middleware
+/// Ara katmanı kolayca eklemek için genişletme metodu
 /// </summary>
 public static class GlobalExceptionHandlerExtensions
 {

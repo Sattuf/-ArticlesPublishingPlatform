@@ -1,7 +1,7 @@
 namespace ArticlesApp.API.Services.AI.Abstractions;
 
 /// <summary>
-/// واجهة موحدة لجميع مزودي خدمات الذكاء الاصطناعي
+/// Tüm yapay zekâ servis sağlayıcıları için ortak arayüz
 /// </summary>
 public interface IAIProvider
 {

@@ -16,11 +16,11 @@ public class ArticleSeries
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    // Foreign Key to Author
+    // Yazara yabancı anahtar
     public string AuthorId { get; set; } = string.Empty;
     public ApplicationUser Author { get; set; } = null!;
 
-    // Navigation property for articles in the series
+    // Serideki makaleler için gezinme özelliği
     public ICollection<ArticleSeriesItem> Items { get; set; } = new List<ArticleSeriesItem>();
 }
 
@@ -32,6 +32,6 @@ public class ArticleSeriesItem
     public int SeriesId { get; set; }
     public ArticleSeries Series { get; set; } = null!;
 
-    // Order of the article in the series (1 to 10)
+    // Makalenin serideki sırası (1-10)
     public int Order { get; set; }
 }

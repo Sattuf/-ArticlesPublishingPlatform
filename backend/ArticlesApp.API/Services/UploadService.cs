@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.Models;
 using Microsoft.EntityFrameworkCore;
@@ -41,7 +42,7 @@ public class UploadService : IUploadService
     {
         if (file == null || file.Length == 0)
         {
-            return (false, "No file provided", null);
+            return (false, L.T("Dosya seçilmedi", "لم يتم تحديد ملف"), null);
         }
 
         var uploadSettings = _configuration.GetSection("UploadSettings");
@@ -71,7 +72,7 @@ public class UploadService : IUploadService
             await file.CopyToAsync(stream);
         }
 
-        // Get the base URL from configuration or use default
+        // Temel URL'yi yapılandırmadan al veya varsayılanı kullan
         var baseUrl = _configuration["BaseUrl"] ?? "http://localhost:5001";
         var url = $"{baseUrl}/uploads/{fileName}";
 
@@ -94,7 +95,7 @@ public class UploadService : IUploadService
     {
         if (file == null || file.Length == 0)
         {
-            return (false, "لم يتم تحديد صورة", null);
+            return (false, L.T("Görsel seçilmedi", "لم يتم تحديد صورة"), null);
         }
 
         var maxFileSizeMB = 2;
@@ -106,7 +107,7 @@ public class UploadService : IUploadService
         }
         var extension = validationResult.Extension!;
 
-        // Create profile-pictures directory
+        // Profil resimleri klasörünü oluştur
         var uploadPath = "wwwroot/uploads/profile-pictures";
         var fullPath = Path.Combine(_environment.ContentRootPath, uploadPath);
 
@@ -115,25 +116,25 @@ public class UploadService : IUploadService
             Directory.CreateDirectory(fullPath);
         }
 
-        // Generate unique filename
+        // Benzersiz dosya adı üret
         var fileName = $"{userId}_{Guid.NewGuid():N}{extension}";
         var filePath = Path.Combine(fullPath, fileName);
 
-        // Save file
+        // Dosyayı kaydet
         using (var stream = new FileStream(filePath, FileMode.Create))
         {
             await file.CopyToAsync(stream);
         }
 
-        // Get the base URL
+        // Temel URL'yi al
         var baseUrl = _configuration["BaseUrl"] ?? "http://localhost:5001";
         var url = $"{baseUrl}/uploads/profile-pictures/{fileName}";
 
-        // Update user profile picture
+        // Kullanıcının profil resmini güncelle
         var user = await _context.Users.FindAsync(userId);
         if (user != null)
         {
-            // Delete old profile picture if exists
+            // Varsa eski profil resmini sil
             if (!string.IsNullOrEmpty(user.ProfilePictureUrl))
             {
                 var oldFileName = ExtractFileNameSafely(user.ProfilePictureUrl);
@@ -151,7 +152,7 @@ public class UploadService : IUploadService
             await _context.SaveChangesAsync();
         }
 
-        // Save upload record
+        // Yükleme kaydını sakla
         var upload = new Upload
         {
             Url = url,
@@ -188,12 +189,12 @@ public class UploadService : IUploadService
 
         if (!_imageContentTypes.Contains(file.ContentType))
         {
-            return (false, "Invalid file content type", null);
+            return (false, L.T("Geçersiz dosya türü", "نوع الملف غير صالح"), null);
         }
 
         if (!IsSignatureValid(file, extension))
         {
-            return (false, "File content does not match the declared type", null);
+            return (false, L.T("Dosya içeriği belirtilen türle uyuşmuyor", "محتوى الملف لا يطابق النوع المحدد"), null);
         }
 
         return (true, null, extension);

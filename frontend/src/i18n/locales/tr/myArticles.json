@@ -1,0 +1,13 @@
+{
+  "title": "Makalelerim",
+  "newArticle": "Yeni Makale",
+  "colTitle": "Başlık",
+  "colStatus": "Durum",
+  "colViews": "Görüntülenme",
+  "colDate": "Tarih",
+  "colActions": "İşlemler",
+  "empty": "Henüz makale yok",
+  "confirmDelete": "Bu makaleyi silmek istediğinizden emin misiniz?",
+  "deleted": "Makale silindi",
+  "deleteFailed": "Makale silinemedi"
+}

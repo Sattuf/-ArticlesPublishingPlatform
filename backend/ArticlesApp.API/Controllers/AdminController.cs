@@ -1,3 +1,4 @@
+using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
@@ -77,7 +78,7 @@ public class AdminController : ControllerBase
         var user = await _userManager.FindByIdAsync(id);
         if (user == null)
         {
-            return NotFound(new { message = "User not found" });
+            return NotFound(new { message = L.T("Kullanıcı bulunamadı", "المستخدم غير موجود") });
         }
 
         var validRoles = new[] { "Admin", "Author", "Reader" };
@@ -92,13 +93,13 @@ public class AdminController : ControllerBase
         await _userManager.RemoveFromRolesAsync(user, currentRoles);
         await _userManager.AddToRoleAsync(user, request.Role);
 
-        // إذا تم الترقية إلى كاتب لأول مرة، سجل الوقت
+        // İlk kez yazarlığa yükseltildiyse zamanı kaydet
         if (request.Role == "Author" && !wasAuthor)
         {
             user.PromotedToAuthorAt = DateTime.UtcNow;
             await _userManager.UpdateAsync(user);
         }
-        // إذا تم تغيير الدور من Author إلى دور آخر، احذف التاريخ
+        // Rol Author'dan başka bir role değiştiyse tarihi sil
         else if (wasAuthor && request.Role != "Author")
         {
             user.PromotedToAuthorAt = null;
@@ -108,7 +109,7 @@ public class AdminController : ControllerBase
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         await _auditLogService.LogAsync(actorId, "UpdateRole", "User", id, request.Role);
 
-        return Ok(new { message = "User role updated successfully" });
+        return Ok(new { message = L.T("Kullanıcı rolü güncellendi", "تم تحديث دور المستخدم بنجاح") });
     }
 
     [HttpPut("users/{id}/status")]
@@ -117,7 +118,7 @@ public class AdminController : ControllerBase
         var user = await _userManager.FindByIdAsync(id);
         if (user == null)
         {
-            return NotFound(new { message = "User not found" });
+            return NotFound(new { message = L.T("Kullanıcı bulunamadı", "المستخدم غير موجود") });
         }
 
         user.IsActive = request.IsActive;
@@ -126,7 +127,7 @@ public class AdminController : ControllerBase
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         await _auditLogService.LogAsync(actorId, "UpdateStatus", "User", id, request.IsActive.ToString());
 
-        return Ok(new { message = "User status updated successfully" });
+        return Ok(new { message = L.T("Kullanıcı durumu güncellendi", "تم تحديث حالة المستخدم بنجاح") });
     }
 
     [HttpPost("users/{id}/confirm-email")]
@@ -135,12 +136,12 @@ public class AdminController : ControllerBase
         var user = await _userManager.FindByIdAsync(id);
         if (user == null)
         {
-            return NotFound(new { message = "User not found" });
+            return NotFound(new { message = L.T("Kullanıcı bulunamadı", "المستخدم غير موجود") });
         }
 
         if (user.EmailConfirmed)
         {
-            return BadRequest(new { message = "Email is already confirmed" });
+            return BadRequest(new { message = L.T("E-posta zaten doğrulanmış", "البريد الإلكتروني مؤكد مسبقاً") });
         }
 
         var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -154,7 +155,7 @@ public class AdminController : ControllerBase
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         await _auditLogService.LogAsync(actorId, "ConfirmEmail", "User", id);
 
-        return Ok(new { message = "User email confirmed successfully" });
+        return Ok(new { message = L.T("Kullanıcının e-postası doğrulandı", "تم تأكيد البريد الإلكتروني للمستخدم بنجاح") });
     }
 
 
@@ -164,16 +165,16 @@ public class AdminController : ControllerBase
         var user = await _userManager.FindByIdAsync(id);
         if (user == null)
         {
-            return NotFound(new { message = "User not found" });
+            return NotFound(new { message = L.T("Kullanıcı bulunamadı", "المستخدم غير موجود") });
         }
 
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         if (id == actorId)
         {
-            return BadRequest(new { message = "Cannot delete your own account" });
+            return BadRequest(new { message = L.T("Kendi hesabınızı silemezsiniz", "لا يمكنك حذف حسابك الخاص") });
         }
 
-        // Articles, comments and uploads must not vanish with their owner, and the database forbids it.
+        // Makaleler, yorumlar ve yüklemeler sahipleriyle birlikte silinmemelidir; veritabanı da buna izin vermez.
         var hasContent = await _context.Articles.IgnoreQueryFilters().AnyAsync(a => a.AuthorId == id)
             || await _context.Comments.AnyAsync(c => c.UserId == id)
             || await _context.Reactions.AnyAsync(r => r.UserId == id)
@@ -181,7 +182,7 @@ public class AdminController : ControllerBase
             || await _context.ArticleSeries.AnyAsync(s => s.AuthorId == id);
         if (hasContent)
         {
-            return Conflict(new { message = "لا يمكن حذف مستخدم لديه محتوى. عطّل الحساب بدلاً من ذلك." });
+            return Conflict(new { message = L.T("İçeriği olan bir kullanıcı silinemez. Bunun yerine hesabı devre dışı bırakın.", "لا يمكن حذف مستخدم لديه محتوى. عطّل الحساب بدلاً من ذلك.") });
         }
 
         var result = await _userManager.DeleteAsync(user);
@@ -192,7 +193,7 @@ public class AdminController : ControllerBase
 
         await _auditLogService.LogAsync(actorId, "Delete", "User", id);
 
-        return Ok(new { message = "User deleted successfully" });
+        return Ok(new { message = L.T("Kullanıcı silindi", "تم حذف المستخدم بنجاح") });
     }
 
     [HttpGet("audit-logs")]

@@ -16,6 +16,6 @@ public class Category
 
     public string? Description { get; set; }
 
-    // Navigation properties
+    // Gezinme özellikleri
     public virtual ICollection<Article> Articles { get; set; } = new List<Article>();
 }

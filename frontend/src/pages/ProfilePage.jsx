@@ -5,8 +5,12 @@ import { logout, updateUser } from '../store/slices/authSlice'
 import { User, Mail, LogOut, Save, Camera, PenTool, Upload, Sparkles } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
+import { useTranslation } from 'react-i18next'
+
+// Profil sayfası: kullanıcı bilgileri, profil fotoğrafı, kısa biyografi ve çıkış
 
 function ProfilePage() {
+  const { t } = useTranslation()
   const { user } = useSelector((state) => state.auth)
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -15,7 +19,7 @@ function ProfilePage() {
   const fileInputRef = useRef(null)
   const [userProfile, setUserProfile] = useState(null)
 
-  // Check if user is a new author (promoted within last 12 hours)
+  // Kullanıcı yeni yazar mı? (son 12 saat içinde yazarlığa yükseltildiyse)
   const isNewAuthor = userProfile?.promotedToAuthorAt &&
     (new Date() - new Date(userProfile.promotedToAuthorAt)) < 12 * 60 * 60 * 1000
 
@@ -32,7 +36,7 @@ function ProfilePage() {
     }
   }
 
-  // Profile form
+  // Profil formu
   const [profileData, setProfileData] = useState({
     displayName: user?.displayName || '',
     email: user?.email || '',
@@ -50,24 +54,24 @@ function ProfilePage() {
 
       const updatedProfile = response.data
 
-      // Update Redux store
+      // Redux deposunu güncelle
       dispatch(updateUser({
         ...user,
         displayName: updatedProfile.displayName,
         bio: updatedProfile.bio
       }))
 
-      toast.success('تم تحديث الملف الشخصي بنجاح')
+      toast.success(t('profile.updated'))
     } catch (error) {
       console.error('Error updating profile:', error)
-      toast.error(error.response?.data?.message || 'حدث خطأ أثناء تحديث الملف الشخصي')
+      toast.error(error.response?.data?.message || error.message || t('profile.updateFailed'))
     }
   }
 
   const handleLogout = () => {
     dispatch(logout())
     navigate('/')
-    toast.success('تم تسجيل الخروج بنجاح')
+    toast.success(t('profile.loggedOut'))
   }
 
   const handleProfilePictureClick = () => {
@@ -78,15 +82,15 @@ function ProfilePage() {
     const file = e.target.files?.[0]
     if (!file) return
 
-    // Validate file type
+    // Dosya türünü doğrula
     if (!file.type.startsWith('image/')) {
-      toast.error('يرجى اختيار صورة فقط')
+      toast.error(t('profile.imageOnly'))
       return
     }
 
-    // Validate file size (2MB)
+    // Dosya boyutunu doğrula (2MB)
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('حجم الصورة يجب أن لا يتجاوز 2MB')
+      toast.error(t('profile.imageTooLarge'))
       return
     }
 
@@ -103,13 +107,13 @@ function ProfilePage() {
 
       const { url } = response.data
 
-      // Update user in Redux store
+      // Redux deposundaki kullanıcıyı güncelle
       dispatch(updateUser({ ...user, profilePictureUrl: url }))
 
-      toast.success('تم تحديث الصورة الشخصية بنجاح')
+      toast.success(t('profile.photoUpdated'))
     } catch (error) {
       console.error('Error uploading profile picture:', error)
-      toast.error(error.response?.data?.message || 'حدث خطأ أثناء رفع الصورة')
+      toast.error(error.response?.data?.message || error.message || t('editor.uploadFailed'))
     } finally {
       setIsUploadingImage(false)
     }
@@ -118,10 +122,10 @@ function ProfilePage() {
   return (
     <div className="min-h-screen bg-white py-10">
       <div className="max-w-5xl mx-auto px-4 md:px-6">
-        {/* Header */}
+        {/* Başlık */}
         <div className="bg-white rounded-2xl shadow-soft p-6 md:p-8 mb-8">
           <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8">
-            {/* Avatar */}
+            {/* Profil fotoğrafı */}
             <div className="relative">
               {user?.profilePictureUrl ? (
                 <img
@@ -137,8 +141,8 @@ function ProfilePage() {
               <button
                 onClick={handleProfilePictureClick}
                 disabled={isUploadingImage}
-                className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-primary-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                title="تغيير الصورة الشخصية"
+                className="absolute bottom-0 end-0 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-primary-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                title={t('profile.changePhoto')}
               >
                 {isUploadingImage ? (
                   <Upload size={16} className="text-primary-600 animate-pulse" />
@@ -155,7 +159,7 @@ function ProfilePage() {
               />
             </div>
 
-            {/* User Info */}
+            {/* Kullanıcı bilgisi */}
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
@@ -164,28 +168,28 @@ function ProfilePage() {
                 {isNewAuthor && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-lg animate-pulse">
                     <Sparkles size={12} />
-                    <span>كاتب جديد</span>
+                    <span>{t('article.newAuthor')}</span>
                   </span>
                 )}
               </div>
               <p className="text-gray-600 mb-3">{user?.email}</p>
               <span className="inline-block px-3 py-1 bg-primary-50 text-primary-700 text-sm font-semibold rounded-full">
-                {user?.role === 'Admin' ? 'مدير' : user?.role === 'Author' ? 'كاتب' : 'قارئ'}
+                {t(`roles.${user?.role || 'Reader'}`)}
               </span>
             </div>
 
-            {/* Logout Button */}
+            {/* Çıkış düğmesi */}
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2.5 text-danger-600 hover:bg-danger-50 rounded-xl transition-colors"
             >
               <LogOut size={20} />
-              <span className="font-medium">تسجيل خروج</span>
+              <span className="font-medium">{t('nav.logout')}</span>
             </button>
           </div>
         </div>
 
-        {/* New Author Congratulations Banner */}
+        {/* Yeni yazar tebrik afişi */}
         {isNewAuthor && (
           <div className="bg-gradient-to-r from-yellow-400 via-orange-500 to-pink-500 rounded-2xl p-6 md:p-8 shadow-lg mb-8 animate-fade-in">
             <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -194,47 +198,47 @@ function ProfilePage() {
                   <Sparkles className="text-white" size={32} />
                 </div>
               </div>
-              <div className="flex-1 text-center sm:text-right text-white">
+              <div className="flex-1 text-center sm:text-start text-white">
                 <h3 className="text-2xl md:text-3xl font-bold mb-2">
-                  🎉 مبروك! أصبحت كاتباً
+                  🎉 {t('profile.congratsTitle')}
                 </h3>
                 <p className="text-white/95 text-base md:text-lg">
-                  نتمنى لك رحلة ممتعة في عالم الكتابة والنشر. ابدأ بمشاركة معرفتك مع الآلاف من القراء!
+                  {t('profile.congratsText')}
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* Become Author Banner - Only for Readers */}
+        {/* Yazar olma afişi: yalnızca okuyucular için */}
         {user?.role === 'Reader' && (
           <div className="bg-primary-600 rounded-2xl p-6 md:p-7 shadow-soft mb-8">
             <div className="flex flex-col sm:flex-row items-center gap-4">
-              {/* Icon */}
+              {/* Simge */}
               <div className="flex-shrink-0">
                 <div className="w-16 h-16 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center">
                   <PenTool className="text-white" size={28} />
                 </div>
               </div>
 
-              {/* Content */}
-              <div className="flex-1 text-center sm:text-right text-white">
+              {/* İçerik */}
+              <div className="flex-1 text-center sm:text-start text-white">
                 <h3 className="text-xl md:text-2xl font-bold mb-2">
-                  هل ترغب في أن تصبح كاتباً؟
+                  {t('profile.becomeTitle')}
                 </h3>
                 <p className="text-white/90 text-sm">
-                  قدّم طلبك للإدارة وابدأ في مشاركة معرفتك مع الآلاف من القراء
+                  {t('profile.becomeText')}
                 </p>
               </div>
 
-              {/* Button */}
+              {/* Düğme */}
               <div className="flex-shrink-0">
                 <a
-                  href="mailto:sattufmuhammedhayr@gmail.com?subject=طلب الترقية إلى كاتب&body=مرحباً،%0D%0A%0D%0Aأرغب في التقدم بطلب للترقية من قارئ إلى كاتب.%0D%0A%0D%0Aالاسم: [اسمك]%0D%0Aالبريد الإلكتروني: [بريدك]%0D%0A%0D%0Aنبذة عني:%0D%0A[اكتب نبذة مختصرة عنك وعن اهتماماتك في الكتابة]%0D%0A%0D%0Aالمواضيع التي أرغب في الكتابة عنها:%0D%0A[اذكر المواضيع]%0D%0A%0D%0Aشكراً لكم"
+                  href={`mailto:sattufmuhammedhayr@gmail.com?subject=${encodeURIComponent(t('home.upgradeSubject'))}&body=${encodeURIComponent(t('home.upgradeBody'))}`}
                   className="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-gray-50 font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <Mail size={20} />
-                  <span>تقديم الطلب</span>
+                  <span>{t('profile.sendRequest')}</span>
                 </a>
               </div>
             </div>
@@ -247,7 +251,7 @@ function ProfilePage() {
                 <div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                     <User size={18} />
-                    الاسم الكامل
+                    {t('auth.fullName')}
                   </label>
                   <input
                     type="text"
@@ -261,7 +265,7 @@ function ProfilePage() {
                 <div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                     <Mail size={18} />
-                    البريد الإلكتروني
+                    {t('auth.email')}
                   </label>
                   <input
                     type="email"
@@ -275,7 +279,7 @@ function ProfilePage() {
                 <div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                     <PenTool size={18} />
-                    نبذة عنك
+                    {t('profile.bio')}
                   </label>
                   <textarea
                     value={profileData.bio}
@@ -283,11 +287,11 @@ function ProfilePage() {
                     rows={4}
                     maxLength={500}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
-                    placeholder="اكتب نبذة مختصرة عنك... (حد أقصى 500 حرف)"
+                    placeholder={t('profile.bioPlaceholder')}
                   />
                   <div className="flex items-center justify-between mt-2">
                     <p className="text-sm text-gray-500">
-                      ستظهر هذه النبذة في صفحات مقالاتك
+                      {t('profile.bioHint')}
                     </p>
                     <span className="text-sm text-gray-400">
                       {profileData.bio?.length || 0} / 500
@@ -300,7 +304,7 @@ function ProfilePage() {
                   className="flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <Save size={20} />
-                  <span>حفظ التغييرات</span>
+                  <span>{t('profile.saveChanges')}</span>
                 </button>
               </form>
           </div>

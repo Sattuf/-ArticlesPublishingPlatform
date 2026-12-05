@@ -1,13 +1,13 @@
 import api from './api';
 
 /**
- * خدمات الذكاء الاصطناعي
+ * Yapay zekâ hizmetleri: arama, yazma yardımcısı, özetleme ve analitik için API çağrıları
  */
 const aiService = {
-  // ============ خدمات البحث ============
+  // ============ Arama hizmetleri ============
 
   /**
-   * بحث دلالي ذكي
+   * Akıllı anlamsal arama
    */
   semanticSearch: async (query, page = 1, pageSize = 10) => {
     const response = await api.get('/ai/search', {
@@ -16,10 +16,10 @@ const aiService = {
     return response.data;
   },
 
-  // ============ مساعد الكتابة ============
+  // ============ Yazma yardımcısı ============
 
   /**
-   * توليد عناوين مقترحة
+   * Önerilen başlıklar üretir
    */
   generateTitles: async (content, count = 5) => {
     const response = await api.post('/ai/writing/generate-titles', 
@@ -30,7 +30,7 @@ const aiService = {
   },
 
   /**
-   * اقتراح tags
+   * Etiket önerir
    */
   suggestTags: async (content, count = 10) => {
     const response = await api.post('/ai/writing/suggest-tags', 
@@ -41,7 +41,7 @@ const aiService = {
   },
 
   /**
-   * توليد ملخص
+   * Basit (yerel) özet üretir
    */
   generateSummary: async (content, maxLength = 200) => {
     const response = await api.post('/ai/writing/generate-summary', 
@@ -51,10 +51,10 @@ const aiService = {
     return response.data.summary;
   },
 
-  // ============ التلخيص التلقائي ============
+  // ============ Otomatik özetleme ============
 
   /**
-   * توليد ملخص تلقائي
+   * Yapay zekâ ile özet ve ana noktaları üretir (Gemini tanımlıysa Gemini kullanılır)
    */
   generateAutoSummary: async (content, maxSentences = 3, provider) => {
     const response = await api.post('/summarization/generate', 
@@ -65,7 +65,7 @@ const aiService = {
   },
 
   /**
-   * استخراج النقاط الرئيسية
+   * Ana noktaları çıkarır
    */
   extractKeyPoints: async (content, maxPoints = 5, provider) => {
     const response = await api.post('/summarization/key-points', 
@@ -75,10 +75,10 @@ const aiService = {
     return response.data;
   },
 
-  // ============ التحليلات ============
+  // ============ Analitik ============
 
   /**
-   * تحليل سلوك المستخدم
+   * Kullanıcı davranışını analiz eder
    */
   getUserBehavior: async () => {
     const response = await api.get('/analytics/user-behavior');
@@ -86,7 +86,7 @@ const aiService = {
   },
 
   /**
-   * التنبؤ بالاتجاهات
+   * Eğilimleri tahmin eder
    */
   predictTrends: async (days = 7) => {
     const response = await api.get('/analytics/trends', {
