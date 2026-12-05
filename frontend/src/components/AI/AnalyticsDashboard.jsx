@@ -1,5 +1,5 @@
 // Akıllı analiz paneli: kullanıcının okuma davranışı ve platformdaki güncel eğilimler.
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import aiService from '../../services/aiService';
 import { localeOf } from '../../i18n';
@@ -23,17 +23,13 @@ const AnalyticsDashboard = () => {
   const [activeTab, setActiveTab] = useState('behavior');
 
   useEffect(() => {
-    loadAnalytics();
-  }, []);
-
-  useEffect(() => {
     // Davranış verisi yoksa eğilimler sekmesine geç
     if (!behavior && activeTab === 'behavior') {
       setActiveTab('trends');
     }
   }, [behavior, activeTab]);
 
-  const loadAnalytics = async () => {
+  const loadAnalytics = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -56,7 +52,11 @@ const AnalyticsDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
 
   const activityStyle = (level) => ACTIVITY_STYLES[level] || DEFAULT_ACTIVITY;
 

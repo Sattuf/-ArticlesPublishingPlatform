@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
 import { Shield, Mail, CheckCircle, Trash2 } from 'lucide-react'
@@ -12,11 +12,7 @@ function AdminUsersPage() {
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetchUsers()
-  }, [])
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const response = await api.get('/admin/users')
       setUsers(response.data.users)
@@ -25,7 +21,11 @@ function AdminUsersPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [t])
+
+  useEffect(() => {
+    fetchUsers()
+  }, [fetchUsers])
 
   const handleRoleChange = async (userId, newRole) => {
     try {

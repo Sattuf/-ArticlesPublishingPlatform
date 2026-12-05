@@ -36,7 +36,7 @@ const AnalyticsDashboard = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [timeRange])
+  }, [timeRange, t])
 
   useEffect(() => {
     fetchDashboardStats();
