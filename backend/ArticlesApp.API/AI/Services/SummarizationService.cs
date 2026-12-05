@@ -28,8 +28,8 @@ public class SummarizationService : ISummarizationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد الملخص");
-            throw;
+            _logger.LogError(ex, "خطأ في توليد الملخص، استخدام المزود المحلي");
+            return await _providerFactory.GetSummarizationProvider("Local").GenerateSummaryAsync(content, maxSentences);
         }
     }
 
@@ -42,8 +42,8 @@ public class SummarizationService : ISummarizationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في استخراج النقاط الرئيسية");
-            return new List<string>();
+            _logger.LogError(ex, "خطأ في استخراج النقاط الرئيسية، استخدام المزود المحلي");
+            return await _providerFactory.GetSummarizationProvider("Local").ExtractKeyPointsAsync(content, maxPoints);
         }
     }
 
@@ -56,8 +56,8 @@ public class SummarizationService : ISummarizationService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "خطأ في توليد ملخص قصير");
-            return string.Empty;
+            _logger.LogError(ex, "خطأ في توليد ملخص قصير، استخدام المزود المحلي");
+            return await _providerFactory.GetSummarizationProvider("Local").GenerateShortSummaryAsync(content, maxWords);
         }
     }
 }

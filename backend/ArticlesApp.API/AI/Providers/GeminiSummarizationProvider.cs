@@ -17,8 +17,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
     public string ProviderName => "Gemini";
     public bool IsAvailable => !string.IsNullOrWhiteSpace(_settings.GeminiApiKey);
 
-    private const string Model = "gemini-1.5-flash";
-    private const string EndpointTemplate = "https://generativelanguage.googleapis.com/v1beta/models/{0}:generateContent?key={1}";
+    private const string EndpointTemplate = "https://generativelanguage.googleapis.com/v1beta/models/{0}:generateContent";
 
     public GeminiSummarizationProvider(
         IHttpClientFactory httpClientFactory,
@@ -56,12 +55,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
                         }
                     }
                 },
-                generationConfig = new
-                {
-                    temperature = 0.2,
-                    topP = 0.9,
-                    maxOutputTokens = 1024
-                }
+                generationConfig = BuildGenerationConfig(1024)
             };
 
             var summaryText = await CallGeminiAsync(requestBody, cancellationToken);
@@ -115,12 +109,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
                         }
                     }
                 },
-                generationConfig = new
-                {
-                    temperature = 0.2,
-                    topP = 0.9,
-                    maxOutputTokens = 512
-                }
+                generationConfig = BuildGenerationConfig(512)
             };
 
             var text = await CallGeminiAsync(requestBody, cancellationToken);
@@ -165,12 +154,7 @@ public class GeminiSummarizationProvider : ISummarizationProvider
                         }
                     }
                 },
-                generationConfig = new
-                {
-                    temperature = 0.2,
-                    topP = 0.9,
-                    maxOutputTokens = 256
-                }
+                generationConfig = BuildGenerationConfig(256)
             };
 
             var text = await CallGeminiAsync(requestBody, cancellationToken);
@@ -185,13 +169,15 @@ public class GeminiSummarizationProvider : ISummarizationProvider
 
     private async Task<string> CallGeminiAsync(object body, CancellationToken ct)
     {
-        var url = string.Format(EndpointTemplate, Model + "-latest", _settings.GeminiApiKey);
+        var url = string.Format(EndpointTemplate, Uri.EscapeDataString(_settings.GeminiModel));
         var json = JsonSerializer.Serialize(body);
         using var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json")
         };
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        // Send the key in a header rather than the URL so it never appears in request logs.
+        request.Headers.Add("x-goog-api-key", _settings.GeminiApiKey);
 
         using var response = await _httpClient.SendAsync(request, ct);
         var responseText = await response.Content.ReadAsStringAsync(ct);
@@ -205,16 +191,62 @@ public class GeminiSummarizationProvider : ISummarizationProvider
             using var doc = JsonDocument.Parse(responseText);
             var root = doc.RootElement;
             // path: candidates[0].content.parts[0].text
-            var candidates = root.GetProperty("candidates");
-            if (candidates.GetArrayLength() == 0) return string.Empty;
-            var text = candidates[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
-            return text ?? string.Empty;
+            if (!root.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+                throw new InvalidOperationException($"Gemini returned no candidates: {responseText}");
+
+            var candidate = candidates[0];
+            var finishReason = candidate.TryGetProperty("finishReason", out var fr) ? fr.GetString() : null;
+
+            // The answer can be split across several parts; skip internal "thought" parts.
+            var sb = new StringBuilder();
+            if (candidate.TryGetProperty("content", out var contentEl) && contentEl.TryGetProperty("parts", out var parts))
+            {
+                foreach (var part in parts.EnumerateArray())
+                {
+                    if (part.TryGetProperty("thought", out var thought) && thought.ValueKind == JsonValueKind.True)
+                        continue;
+                    if (part.TryGetProperty("text", out var t))
+                        sb.Append(t.GetString());
+                }
+            }
+
+            var text = sb.ToString().Trim();
+            if (finishReason == "MAX_TOKENS")
+                _logger.LogWarning("Gemini response was truncated (MAX_TOKENS)");
+            if (string.IsNullOrEmpty(text))
+                throw new InvalidOperationException($"Gemini returned empty text (finishReason={finishReason})");
+            return text;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException)
         {
             _logger.LogError(ex, "تعذر تحليل استجابة Gemini: {Response}", responseText);
-            return string.Empty;
+            throw new InvalidOperationException("Unexpected Gemini response format", ex);
         }
+    }
+
+    private object BuildGenerationConfig(int maxOutputTokens)
+    {
+        // Gemini 2.5 Flash models "think" by default and those tokens count against
+        // maxOutputTokens, which truncates short summaries. Disable thinking for them.
+        var model = _settings.GeminiModel.ToLowerInvariant();
+        if (model.StartsWith("gemini-2.5-flash"))
+        {
+            return new
+            {
+                temperature = 0.2,
+                topP = 0.9,
+                maxOutputTokens,
+                thinkingConfig = new { thinkingBudget = 0 }
+            };
+        }
+
+        // Other (thinking) models: leave generous headroom so thoughts do not eat the answer.
+        return new
+        {
+            temperature = 0.2,
+            topP = 0.9,
+            maxOutputTokens = maxOutputTokens + 4096
+        };
     }
 
     private static string BuildPrompt(int maxSentences)
