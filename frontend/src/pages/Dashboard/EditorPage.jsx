@@ -378,6 +378,7 @@ function EditorPage() {
             )}
             <div
               className="prose max-w-none prose-img:rounded-lg prose-img:shadow-md prose-img:max-w-full prose-img:h-auto"
+              dir="auto"
               dangerouslySetInnerHTML={{ __html: draft.content }}
             />
           </div>

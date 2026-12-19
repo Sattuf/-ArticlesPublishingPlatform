@@ -125,7 +125,7 @@ public partial class AcademicAssistantService : IAcademicAssistantService
             "long" => "3-4 paragraphs totalling 300-450 words and 7-8 key points",
             _ => "1-2 paragraphs totalling 150-220 words and 5 key points"
         };
-        var payload = await AskJsonAsync<SummaryPayload>(client, new LlmRequest(
+        var reduceRequest = new LlmRequest(
             "You are an expert academic editor who writes faithful, well-structured summaries of scholarly articles and book chapters " +
             "for students and researchers. " + SafetyRules,
             (chunks.Count > 1
@@ -136,7 +136,16 @@ public partial class AcademicAssistantService : IAcademicAssistantService
             languageRule +
             "\nJSON schema: {\"summary\": string, \"keyPoints\": string[]}\n" +
             Source(source),
-            Temperature: 0.2), ct);
+            Temperature: 0.2);
+        var payload = await AskJsonAsync<SummaryPayload>(client, reduceRequest, ct);
+
+        // Modeller nadiren Türkçe harfleri (ş, ğ, ı) ASCII'ye düşürür; bu durumda bir kez daha iste.
+        if (OutputLanguage(language, text) == "tr" && TextTools.LooksLikeAsciiTurkish(payload.Summary))
+        {
+            _logger.LogWarning("AcademicAI summary lost Turkish diacritics; retrying once");
+            var retry = await AskJsonAsync<SummaryPayload>(client, reduceRequest, ct);
+            if (!TextTools.LooksLikeAsciiTurkish(retry.Summary)) payload = retry;
+        }
 
         return new AcademicSummaryResult
         {
@@ -515,10 +524,15 @@ public partial class AcademicAssistantService : IAcademicAssistantService
     [System.Text.RegularExpressions.GeneratedRegex(@"\\(?![""\\/bfnrtu])")]
     private static partial System.Text.RegularExpressions.Regex InvalidEscape();
 
+    private static string OutputLanguage(string? language, string text) =>
+        string.IsNullOrWhiteSpace(language) ? TextTools.DetectLanguage(text) : language;
+
     private static string LanguageRule(string? language, string text)
     {
-        var code = string.IsNullOrWhiteSpace(language) ? TextTools.DetectLanguage(text) : language;
-        return $"Write all output text in {TextTools.LanguageName(code)}. ";
+        var code = OutputLanguage(language, text);
+        var rule = $"Write all output text in {TextTools.LanguageName(code)}. ";
+        if (code == "tr") rule += "Use the correct Turkish letters (ç, ğ, ı, İ, ö, ş, ü); never replace them with ASCII. ";
+        return rule;
     }
 
     private static string Source(string text) => $"<source_text>\n{text}\n</source_text>";

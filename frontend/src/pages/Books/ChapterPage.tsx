@@ -45,7 +45,7 @@ export default function ChapterPage() {
         </nav>
         <div className="rounded-2xl bg-white p-6 shadow-md md:p-10">
           <header className="mb-6 border-b border-gray-100 pb-4">
-            <h1 className="text-3xl font-extrabold text-gray-900">{chapter.title}</h1>
+            <h1 dir="auto" className="text-3xl font-extrabold text-gray-900">{chapter.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-gray-500">
               <span>{chapter.author.displayName}</span>
               <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> {t('books.minutes', { count: chapter.readingMinutes })}</span>

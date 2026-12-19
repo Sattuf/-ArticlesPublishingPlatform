@@ -106,6 +106,16 @@ public static partial class TextTools
         return turkish >= 3 && turkish * 200 >= latin ? "tr" : "en";
     }
 
+    /// <summary>
+    /// Uzun bir Türkçe metinde ş, ğ ve ı harflerinin hiç geçmemesi, çıktının ASCII'ye
+    /// düşürüldüğünü gösterir (ör. "çalisma", "Arastirma").
+    /// </summary>
+    public static bool LooksLikeAsciiTurkish(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text.Length < 200) return false;
+        return text.IndexOfAny(new[] { 'ş', 'Ş', 'ğ', 'Ğ', 'ı', 'İ' }) < 0;
+    }
+
     public static string LanguageName(string code) => code.ToLowerInvariant() switch
     {
         "tr" => "Turkish",

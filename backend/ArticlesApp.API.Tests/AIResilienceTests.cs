@@ -15,6 +15,16 @@ namespace ArticlesApp.API.Tests;
 public class AIResilienceTests
 {
     [Fact]
+    public void LooksLikeAsciiTurkish_FlagsTurkishWithoutDiacritics()
+    {
+        var ascii = string.Concat(Enumerable.Repeat("Bu calisma, dizi modelleme gorevlerinde yinelemeli yapilarin yerine dikkat mekanizmalarina dayanan bir mimari onerir. ", 3));
+        var proper = string.Concat(Enumerable.Repeat("Bu çalışma, dizi modelleme görevlerinde yinelemeli yapıların yerine dikkat mekanizmalarına dayanan bir mimari önerir. ", 3));
+        Assert.True(TextTools.LooksLikeAsciiTurkish(ascii));
+        Assert.False(TextTools.LooksLikeAsciiTurkish(proper));
+        Assert.False(TextTools.LooksLikeAsciiTurkish("kısa"));
+    }
+
+    [Fact]
     public async Task LocalSummarizer_HandlesLongArticleQuickly()
     {
         // ~6.000 kelimelik, 400 farklı cümleli bir metin (önceki sürümde 30 saniyeyi aşıyordu)

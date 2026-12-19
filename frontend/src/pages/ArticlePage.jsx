@@ -103,7 +103,7 @@ function ArticlePage() {
   return (
     <div className="max-w-4xl mx-auto">
       <article className="bg-white rounded-2xl shadow-soft p-6 md:p-8 lg:p-10">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
+        <h1 dir="auto" className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
           {currentArticle.title}
         </h1>
 
@@ -175,6 +175,7 @@ function ArticlePage() {
 
         <div
           className="prose max-w-none prose-img:rounded-xl prose-img:shadow-soft prose-img:max-w-full prose-img:h-auto mb-10 leading-relaxed"
+          dir="auto"
           dangerouslySetInnerHTML={{ __html: currentArticle.content }}
         />
 
