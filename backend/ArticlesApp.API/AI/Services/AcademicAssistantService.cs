@@ -139,14 +139,6 @@ public partial class AcademicAssistantService : IAcademicAssistantService
             Temperature: 0.2);
         var payload = await AskJsonAsync<SummaryPayload>(client, reduceRequest, ct);
 
-        // Modeller nadiren Türkçe harfleri (ş, ğ, ı) ASCII'ye düşürür; bu durumda bir kez daha iste.
-        if (OutputLanguage(language, text) == "tr" && TextTools.LooksLikeAsciiTurkish(payload.Summary))
-        {
-            _logger.LogWarning("AcademicAI summary lost Turkish diacritics; retrying once");
-            var retry = await AskJsonAsync<SummaryPayload>(client, reduceRequest, ct);
-            if (!TextTools.LooksLikeAsciiTurkish(retry.Summary)) payload = retry;
-        }
-
         return new AcademicSummaryResult
         {
             Summary = (payload.Summary ?? string.Empty).Trim(),
@@ -481,7 +473,18 @@ public partial class AcademicAssistantService : IAcademicAssistantService
     {
         var raw = await client.CompleteAsync(request, ct);
         var payload = ParseJson<TPayload>(raw);
-        if (payload != null) return payload;
+        if (payload != null)
+        {
+            // Modeller nadiren Türkçe harfleri (ş, ğ, ı) ASCII'ye düşürür ("calisma"); bu durumda bir kez daha iste.
+            if (!request.UserPrompt.Contains(TurkishLettersRule) || !TextTools.LooksLikeAsciiTurkish(raw)) return payload;
+            _logger.LogWarning("{Provider} output lost Turkish letters ({Length} chars); retrying once", client.ProviderName, raw.Length);
+            var again = await client.CompleteAsync(request with
+            {
+                UserPrompt = request.UserPrompt + "\n\nIMPORTANT: Your previous answer dropped the Turkish letters ş, ğ and ı. Write correct Turkish."
+            }, ct);
+            var retried = TextTools.LooksLikeAsciiTurkish(again) ? default : ParseJson<TPayload>(again);
+            return retried ?? payload;
+        }
 
         // One retry with a reminder; models occasionally wrap JSON in prose.
         _logger.LogInformation("{Provider} returned non-JSON output ({Length} chars, ends with: {Tail}); retrying once",
@@ -524,6 +527,8 @@ public partial class AcademicAssistantService : IAcademicAssistantService
     [System.Text.RegularExpressions.GeneratedRegex(@"\\(?![""\\/bfnrtu])")]
     private static partial System.Text.RegularExpressions.Regex InvalidEscape();
 
+    private const string TurkishLettersRule = "Use the correct Turkish letters (ç, ğ, ı, İ, ö, ş, ü); never replace them with ASCII. ";
+
     private static string OutputLanguage(string? language, string text) =>
         string.IsNullOrWhiteSpace(language) ? TextTools.DetectLanguage(text) : language;
 
@@ -531,7 +536,7 @@ public partial class AcademicAssistantService : IAcademicAssistantService
     {
         var code = OutputLanguage(language, text);
         var rule = $"Write all output text in {TextTools.LanguageName(code)}. ";
-        if (code == "tr") rule += "Use the correct Turkish letters (ç, ğ, ı, İ, ö, ş, ü); never replace them with ASCII. ";
+        if (code == "tr") rule += TurkishLettersRule;
         return rule;
     }
 
