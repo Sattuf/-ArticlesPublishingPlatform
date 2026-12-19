@@ -30,7 +30,12 @@ public class AIProviderFactory
     /// </summary>
     public ISummarizationProvider GetSummarizationProvider(string? providerName = null)
     {
-        providerName ??= _aiSettings.DefaultProvider;
+        if (string.IsNullOrWhiteSpace(providerName))
+        {
+            providerName = !string.IsNullOrWhiteSpace(_aiSettings.DefaultProvider)
+                ? _aiSettings.DefaultProvider
+                : (!string.IsNullOrWhiteSpace(_aiSettings.GeminiApiKey) ? "Gemini" : "Local");
+        }
 
         try
         {

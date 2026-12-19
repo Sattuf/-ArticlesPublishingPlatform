@@ -7,6 +7,7 @@ using ArticlesApp.API.Middleware;
 using ArticlesApp.API.Services;
 using ArticlesApp.API.Services.AI;
 using ArticlesApp.API.Services.AI.Providers;
+using ArticlesApp.API.Services.AI.Llm;
 using Microsoft.Extensions.DependencyInjection;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -216,15 +217,14 @@ builder.Services.AddAuthorization(options =>
 builder.Services.Configure<AISettings>(builder.Configuration.GetSection("AISettings"));
 builder.Services.PostConfigure<AISettings>(settings =>
 {
-    // AISettings:GeminiApiKey tanımlı değilse ortamdaki GEMINI_API_KEY kullanılabilir
-    var envKey = string.IsNullOrWhiteSpace(settings.GeminiApiKey)
-        ? Environment.GetEnvironmentVariable("GEMINI_API_KEY")
-        : settings.GeminiApiKey;
-    if (!string.IsNullOrWhiteSpace(envKey))
-    {
-        settings.GeminiApiKey = envKey;
-        settings.DefaultProvider = "Gemini";
-    }
+    // Anahtarlar ortamdan / .env dosyasından gelir (GEMINI_API_KEY, OPENAI_API_KEY).
+    static string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : null;
+    settings.OpenAIApiKey = Env("OPENAI_API_KEY") ?? settings.OpenAIApiKey;
+    settings.OpenAIModel = Env("OPENAI_MODEL") ?? settings.OpenAIModel;
+    settings.OpenAIBaseUrl = Env("OPENAI_BASE_URL") ?? settings.OpenAIBaseUrl;
+    settings.GeminiApiKey = Env("GEMINI_API_KEY") ?? settings.GeminiApiKey;
+    settings.GeminiModel = Env("GEMINI_MODEL") ?? settings.GeminiModel;
+    settings.DefaultProvider = Env("AI_PROVIDER") ?? settings.DefaultProvider;
 });
 
 // Google ile giriş
@@ -254,6 +254,11 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(10)));
     options.AddPolicy("ai", context =>
         RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(60)));
+    // LLM çağrıları ücretlidir: oturum açmış kullanıcı başına (yoksa IP) sınırla.
+    options.AddPolicy("llm", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ClientKey(context),
+            _ => PerMinute(builder.Configuration.GetValue("AISettings:RequestsPerMinute", 20))));
 });
 
 // API'ye yalnızca X-Forwarded-For başlığını ayarlayan Caddy vekil sunucusu üzerinden erişilir.
@@ -297,6 +302,16 @@ builder.Services.AddScoped<IContentModerationService, ContentModerationService>(
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<IPlagiarismService, PlagiarismService>();
 builder.Services.AddScoped<ISummarizationService, SummarizationService>();
+
+// Akademik LLM araçları (Gemini / OpenAI, yerel yedekli)
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ILlmClient, OpenAILlmClient>();
+builder.Services.AddSingleton<ILlmClient, GeminiLlmClient>();
+builder.Services.AddSingleton<ILlmClientResolver, LlmClientResolver>();
+builder.Services.AddScoped<IAcademicAssistantService, AcademicAssistantService>();
+
+// Kitaplar
+builder.Services.AddScoped<IBookService, BookService>();
 
 // Yönetici servisleri
 builder.Services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();

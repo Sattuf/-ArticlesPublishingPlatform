@@ -1,6 +1,8 @@
 // Uygulamanın yönlendirme (route) tanımları ve rol tabanlı erişim kuralları.
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import type { ReactNode } from 'react'
+import { useCurrentUser } from './store/hooks'
+import type { UserRole } from './types/models'
 import Layout from './components/Layout/Layout'
 import ProtectedRoute from './components/Auth/ProtectedRoute'
 
@@ -21,9 +23,20 @@ import AdminUsersPage from './pages/Admin/AdminUsersPage'
 import AnalyticsDashboard from './pages/Admin/AnalyticsDashboard'
 import SearchResultsPage from './pages/SearchResultsPage'
 import NotFoundPage from './pages/NotFoundPage'
+import AIStudioPage from './pages/AIStudioPage'
+import BooksPage from './pages/Books/BooksPage'
+import BookPage from './pages/Books/BookPage'
+import ChapterPage from './pages/Books/ChapterPage'
+import MyBooksPage from './pages/Dashboard/MyBooksPage'
+import BookEditorPage from './pages/Dashboard/BookEditorPage'
+
+const AUTHORS: UserRole[] = ['Author', 'Admin']
+const EVERYONE: UserRole[] = ['Reader', 'Author', 'Admin']
+
+const guard = (roles: UserRole[], page: ReactNode) => <ProtectedRoute allowedRoles={roles}>{page}</ProtectedRoute>
 
 function App() {
-  const { user } = useSelector((state) => state.auth)
+  const user = useCurrentUser()
 
   return (
     <Routes>
@@ -39,6 +52,17 @@ function App() {
         <Route path="author/:authorId" element={<AuthorPage />} />
         <Route path="search" element={<SearchResultsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="books" element={<BooksPage />} />
+        <Route path="books/:slug" element={<BookPage />} />
+        <Route path="books/:bookId/chapters/:chapterId" element={<ChapterPage />} />
+
+        {/* Academic AI tools - all signed-in users */}
+        <Route path="ai-studio" element={guard(EVERYONE, <AIStudioPage />)} />
+
+        {/* Books - Author/Admin */}
+        <Route path="dashboard/books" element={guard(AUTHORS, <MyBooksPage />)} />
+        <Route path="dashboard/books/new" element={guard(AUTHORS, <BookEditorPage />)} />
+        <Route path="dashboard/books/:id" element={guard(AUTHORS, <BookEditorPage />)} />
 
         {/* Korumalı sayfalar - giriş yapmış tüm kullanıcılar */}
         <Route

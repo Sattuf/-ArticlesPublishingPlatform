@@ -6,5 +6,6 @@
   "notFound": "İstenen kaynak bulunamadı.",
   "server": "Sunucuda bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
   "invalidData": "Geçersiz veri.",
-  "unexpected": "Beklenmeyen bir hata oluştu."
+  "unexpected": "Beklenmeyen bir hata oluştu.",
+  "tooManyRequests": "Çok fazla istek gönderildi. Lütfen bir dakika bekleyip tekrar deneyin."
 }
