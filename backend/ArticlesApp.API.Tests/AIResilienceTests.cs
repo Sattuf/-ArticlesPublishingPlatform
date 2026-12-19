@@ -15,6 +15,22 @@ namespace ArticlesApp.API.Tests;
 public class AIResilienceTests
 {
     [Fact]
+    public void SummaryTarget_ScalesDownForShortSources()
+    {
+        Assert.Contains("150-220 words", AcademicAssistantService.SummaryTarget("medium", 5000));
+        Assert.Contains("at most 114 words", AcademicAssistantService.SummaryTarget("medium", 344));
+        Assert.Contains("at most 40 words", AcademicAssistantService.SummaryTarget("short", 90));
+    }
+
+    [Fact]
+    public void ArticleSlug_TransliteratesTurkishLetters()
+    {
+        Assert.Equal("buyuk-dil-modelleriyle-akademik-okuma-firsatlar",
+            ArticlesApp.API.Services.ArticleService.GenerateSlug("Büyük Dil Modelleriyle Akademik Okuma: Fırsatlar"));
+        Assert.Equal("istanbul-cagdas-sanat", ArticlesApp.API.Services.ArticleService.GenerateSlug("İstanbul Çağdaş Sanat"));
+    }
+
+    [Fact]
     public void LooksLikeAsciiTurkish_FlagsTurkishWithoutDiacritics()
     {
         var ascii = string.Concat(Enumerable.Repeat("Bu calisma, dizi modelleme gorevlerinde yinelemeli yapilarin yerine dikkat mekanizmalarina dayanan bir mimari onerir. ", 3));

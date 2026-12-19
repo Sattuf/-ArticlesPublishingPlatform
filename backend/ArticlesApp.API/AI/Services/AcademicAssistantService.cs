@@ -119,12 +119,7 @@ public partial class AcademicAssistantService : IAcademicAssistantService
         }
 
         // Reduce: write the final summary from the text (or the partial summaries).
-        var target = length switch
-        {
-            "short" => "a single paragraph of 60-90 words and 3 key points",
-            "long" => "3-4 paragraphs totalling 300-450 words and 7-8 key points",
-            _ => "1-2 paragraphs totalling 150-220 words and 5 key points"
-        };
+        var target = SummaryTarget(length, TextTools.CountWords(text));
         var reduceRequest = new LlmRequest(
             "You are an expert academic editor who writes faithful, well-structured summaries of scholarly articles and book chapters " +
             "for students and researchers. " + SafetyRules,
@@ -526,6 +521,24 @@ public partial class AcademicAssistantService : IAcademicAssistantService
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\\(?![""\\/bfnrtu])")]
     private static partial System.Text.RegularExpressions.Regex InvalidEscape();
+
+    /// <summary>
+    /// Hedef özet uzunluğu. Sabit aralıklar kısa metinlerde özeti kaynağın yarısı kadar uzatıyordu
+    /// (344 kelimelik bir makaleye 173 kelimelik "orta" özet); üst sınır kaynağın yaklaşık üçte biriyle kırpılır.
+    /// </summary>
+    public static string SummaryTarget(string length, int sourceWords)
+    {
+        var (min, max, paragraphs, points) = length switch
+        {
+            "short" => (60, 90, "a single paragraph", "3"),
+            "long" => (300, 450, "3-4 paragraphs", "7-8"),
+            _ => (150, 220, "1-2 paragraphs", "5")
+        };
+        var cap = Math.Max(40, sourceWords / 3);
+        if (cap >= max) return $"{paragraphs} totalling {min}-{max} words and {points} key points";
+        var keyPoints = length == "long" ? "5" : "3";
+        return $"a single paragraph of at most {cap} words and {keyPoints} key points";
+    }
 
     private const string TurkishLettersRule = "Use the correct Turkish letters (ç, ğ, ı, İ, ö, ş, ü); never replace them with ASCII. ";
 

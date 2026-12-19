@@ -442,9 +442,17 @@ public class ArticleService : IArticleService
         return value.Length > maxLength ? value[..maxLength].TrimEnd('-') : value;
     }
 
-    private static string GenerateSlug(string text)
+    // Türkçe harfler silinmek yerine Latin karşılıklarına çevrilir ("Büyük" → "buyuk", "byk" değil).
+    private static readonly Dictionary<char, char> TurkishLetters = new()
     {
-        var slug = text.ToLowerInvariant();
+        ['ç'] = 'c', ['ğ'] = 'g', ['ı'] = 'i', ['ö'] = 'o', ['ş'] = 's', ['ü'] = 'u', ['â'] = 'a', ['î'] = 'i', ['û'] = 'u'
+    };
+
+    public static string GenerateSlug(string text)
+    {
+        var lowered = new System.Text.StringBuilder();
+        foreach (var ch in text.Replace("İ", "i").ToLowerInvariant()) lowered.Append(TurkishLetters.GetValueOrDefault(ch, ch));
+        var slug = lowered.ToString();
         // Latin harflerinin yanında Arapça karakterleri (\u0600-\u06FF) de destekle
         slug = Regex.Replace(slug, @"[^a-z0-9\u0600-\u06FF\s-]", "");
         slug = Regex.Replace(slug, @"\s+", "-");
