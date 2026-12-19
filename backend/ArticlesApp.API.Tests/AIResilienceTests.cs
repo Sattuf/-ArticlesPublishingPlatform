@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text;
 using ArticlesApp.API.Configuration;
+using ArticlesApp.API.Services.AI;
 using ArticlesApp.API.Services.AI.Llm;
 using ArticlesApp.API.Services.AI.Providers;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -51,6 +52,28 @@ public class AIResilienceTests
 
         await Assert.ThrowsAsync<LlmException>(() => client.CompleteAsync(new LlmRequest("system", "user")));
         Assert.Equal(1, handler.Calls);
+    }
+
+    [Fact]
+    public void ParseJson_RepairsInvalidBackslashEscapesFromMath()
+    {
+        // Model çıktısı: "\\theta" yerine "\theta" (geçersiz JSON kaçışı) ve kod bloğu çiti
+        const string raw = "```json\n{\"summary\": \"Adam updates \\theta with \\alpha \\cdot m_t\", \"keyPoints\": [\"a\"]}\n```";
+
+        var parsed = AcademicAssistantService.ParseJson<Dictionary<string, object>>(raw);
+
+        Assert.NotNull(parsed);
+        // "\\a" ve "\\c" geçersiz kaçışlardır ve onarılır; "\\t" ise JSON'da geçerli (sekme) olduğundan
+        // olduğu gibi kalır. Bu yüzden istemde LaTeX kullanılmaması ayrıca istenir.
+        var summary = parsed!["summary"].ToString();
+        Assert.Contains("\\alpha", summary);
+        Assert.Contains("\\cdot", summary);
+    }
+
+    [Fact]
+    public void ParseJson_ReturnsNullForProse()
+    {
+        Assert.Null(AcademicAssistantService.ParseJson<Dictionary<string, object>>("Sorry, I cannot help with that."));
     }
 
     private static GeminiLlmClient CreateClient(HttpMessageHandler handler) =>
