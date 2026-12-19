@@ -103,7 +103,7 @@
     "title": "Akademik Yapay Zekâ Stüdyosu",
     "intro": "Bir makalenin veya kitap bölümünün metnini yapıştırın; özet, temel kavramlar ve etkileşimli tekrar soruları alın ya da dil bilgisini denetleyip üslubunu iyileştirin ve yeniden ifade edin.",
     "introLang": "Sonuçlar varsayılan olarak metnin kendi dilinde yazılır; özet, kavram ve sorular için çıktı dilini değiştirebilirsiniz.",
-    "active": "Etkin sağlayıcı: {{provider}} ({{model}})",
+    "active": "Etkin sağlayıcı: {{provider}}",
     "noKey": "LLM anahtarı tanımlı değil — araçlar basitleştirilmiş yerel algoritmalarla çalışıyor",
     "text": "Metin",
     "words": "{{count}} kelime",

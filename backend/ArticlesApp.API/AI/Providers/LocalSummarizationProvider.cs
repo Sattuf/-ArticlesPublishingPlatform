@@ -172,25 +172,31 @@ public class LocalSummarizationProvider : ISummarizationProvider
         if (!sentences.Any())
             return scores;
 
-        var allWords = sentences
-            .SelectMany(s => TokenizeSentence(s))
-            .ToList();
+        // Her cümle yalnızca bir kez parçalanır; kelime ve belge sıklıkları önceden hesaplanır.
+        // (Önceki sürüm her kelime için tüm cümleleri yeniden parçalıyordu: O(C² · K),
+        // 5.000 kelimelik bir makalede 30-60 saniye sürüyordu.)
+        var tokenized = sentences.Select(TokenizeSentence).ToList();
+        var totalWords = tokenized.Sum(t => t.Count);
 
-        var wordFrequency = allWords
+        var wordFrequency = tokenized
+            .SelectMany(t => t)
+            .GroupBy(w => w)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var documentFrequency = tokenized
+            .SelectMany(t => t.Distinct())
             .GroupBy(w => w)
             .ToDictionary(g => g.Key, g => g.Count());
 
         for (int i = 0; i < sentences.Count; i++)
         {
-            var words = TokenizeSentence(sentences[i]);
+            var words = tokenized[i];
             var score = 0.0;
 
             foreach (var word in words)
             {
-                var tf = (double)wordFrequency[word] / allWords.Count;
-                var sentencesWithWord = sentences.Count(s => 
-                    TokenizeSentence(s).Contains(word));
-                var idf = Math.Log((double)sentences.Count / sentencesWithWord);
+                var tf = (double)wordFrequency[word] / totalWords;
+                var idf = Math.Log((double)sentences.Count / documentFrequency[word]);
                 score += tf * idf;
             }
 
@@ -251,23 +257,20 @@ public class LocalSummarizationProvider : ISummarizationProvider
         return keyIndicators.Any(indicator => lowerSentence.Contains(indicator));
     }
 
-    private bool IsStopWord(string word)
+    private static readonly HashSet<string> StopWords = new()
     {
-        var stopWords = new HashSet<string>
-        {
-            "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
-            "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
-            "كما", "لكن", "أو", "بل", "حتى", "لأن", "إذا", "لو", "ما", "لا", "نعم", "أيضا",
-            // Yaygın Türkçe kelimeler
-            "ve", "bir", "bu", "şu", "için", "ile", "gibi", "daha", "çok", "olarak", "olan", "ama", "veya", "ancak", "kadar", "sonra", "önce", "her", "hem", "de", "da", "mi", "ne", "en", "o", "ki", "değil", "var", "yok",
-            "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
-            "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new",
-            "now", "old", "see", "two", "way", "who", "boy", "did", "its", "let", "put",
-            "say", "she", "too", "use", "this", "that", "with", "have", "from", "they"
-        };
+        "في", "من", "إلى", "على", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
+        "كان", "يكون", "هو", "هي", "أن", "إن", "لم", "لن", "قد", "كل", "بعض", "عند",
+        "كما", "لكن", "أو", "بل", "حتى", "لأن", "إذا", "لو", "ما", "لا", "نعم", "أيضا",
+        // Yaygın Türkçe kelimeler
+        "ve", "bir", "bu", "şu", "için", "ile", "gibi", "daha", "çok", "olarak", "olan", "ama", "veya", "ancak", "kadar", "sonra", "önce", "her", "hem", "de", "da", "mi", "ne", "en", "o", "ki", "değil", "var", "yok",
+        "the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was",
+        "one", "our", "out", "day", "get", "has", "him", "his", "how", "man", "new",
+        "now", "old", "see", "two", "way", "who", "boy", "did", "its", "let", "put",
+        "say", "she", "too", "use", "this", "that", "with", "have", "from", "they"
+    };
 
-        return stopWords.Contains(word);
-    }
+    private static bool IsStopWord(string word) => StopWords.Contains(word);
 
     private int CountWords(string text)
     {

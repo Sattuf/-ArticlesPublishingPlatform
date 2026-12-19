@@ -24,7 +24,6 @@ export default function AIStudioPage() {
   }, [])
 
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
-  const activeModel = status?.providers.find((p) => p.name === status.activeProvider)?.model ?? ''
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -42,7 +41,7 @@ export default function AIStudioPage() {
             }`}
           >
             {status.llmEnabled
-              ? t('academic.studio.active', { provider: status.activeProvider, model: activeModel })
+              ? t('academic.studio.active', { provider: status.activeProvider })
               : t('academic.studio.noKey')}
           </p>
         )}

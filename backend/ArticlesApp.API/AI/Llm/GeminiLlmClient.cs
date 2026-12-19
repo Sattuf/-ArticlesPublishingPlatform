@@ -24,6 +24,8 @@ public class GeminiLlmClient : ILlmClient
         _logger = logger;
     }
 
+    private const int MaxRetries = 2;
+
     public string ProviderName => "Gemini";
     public string Model => _settings.GeminiModel;
     public bool IsConfigured => !string.IsNullOrWhiteSpace(_settings.GeminiApiKey);
@@ -53,16 +55,33 @@ public class GeminiLlmClient : ILlmClient
         client.Timeout = TimeSpan.FromSeconds(Math.Max(10, _settings.TimeoutSeconds));
 
         var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(Model)}:generateContent";
-        using var message = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(body) };
-        // The key goes in a header so it never appears in URLs or access logs.
-        message.Headers.Add("x-goog-api-key", _settings.GeminiApiKey);
 
-        using var response = await client.SendAsync(message, cancellationToken);
-        var json = await response.Content.ReadAsStringAsync(cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        // Geçici hatalarda (429 ve 5xx) kısa beklemelerle en fazla iki kez yeniden dene;
+        // yalnızca bunlar da başarısız olursa çağıran yerel algoritmaya geçer.
+        string json = "";
+        for (var attempt = 0; ; attempt++)
         {
-            _logger.LogWarning("Gemini returned {Status}: {Body}", (int)response.StatusCode, json.Length > 500 ? json[..500] : json);
-            throw new LlmException($"Gemini request failed with status {(int)response.StatusCode}.");
+            using var message = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(body) };
+            // Anahtar başlıkta gönderilir; böylece URL'lerde ve erişim günlüklerinde görünmez.
+            message.Headers.Add("x-goog-api-key", _settings.GeminiApiKey);
+
+            using var response = await client.SendAsync(message, cancellationToken);
+            json = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (response.IsSuccessStatusCode) break;
+
+            var status = (int)response.StatusCode;
+            var transient = status == 429 || status >= 500;
+            if (transient && attempt < MaxRetries)
+            {
+                var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(attempt == 0 ? 1 : 3);
+                if (delay > TimeSpan.FromSeconds(10)) delay = TimeSpan.FromSeconds(10);
+                _logger.LogInformation("Gemini returned {Status}; retrying in {Delay} s (attempt {Attempt})", status, delay.TotalSeconds, attempt + 1);
+                await Task.Delay(delay, cancellationToken);
+                continue;
+            }
+
+            _logger.LogWarning("Gemini returned {Status}: {Body}", status, json.Length > 500 ? json[..500] : json);
+            throw new LlmException($"Gemini request failed with status {status}.");
         }
 
         try
