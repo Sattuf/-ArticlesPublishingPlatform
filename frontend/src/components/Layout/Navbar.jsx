@@ -35,23 +35,23 @@ function Navbar() {
               <Newspaper className="w-5 h-5 text-white/95" />
               <PenTool className="w-3 h-3 text-primary-100 absolute -bottom-1 -end-1 rotate-12 drop-shadow-sm" />
             </div>
-            <span className="text-xl font-extrabold text-gray-900 group-hover:text-primary-600 transition-colors">
+            <span className="whitespace-nowrap text-xl font-extrabold text-gray-900 group-hover:text-primary-600 transition-colors">
               {t('nav.brand')}
             </span>
           </Link>
 
           {/* Masaüstü menüsü */}
-          <div className="hidden md:flex items-center gap-8 ms-auto me-8">
+          <div className="hidden xl:flex items-center gap-6 2xl:gap-8 ms-auto me-6 2xl:me-8">
             <Link
               to="/"
-              className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
+              className="flex items-center gap-2 whitespace-nowrap text-gray-700 hover:text-primary-600 font-medium transition-colors"
             >
               <Home className="w-5 h-5" />
               <span>{t('nav.home')}</span>
             </Link>
             <Link
               to="/books"
-              className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
+              className="flex items-center gap-2 whitespace-nowrap text-gray-700 hover:text-primary-600 font-medium transition-colors"
             >
               <Library className="w-5 h-5" />
               <span>{t('nav.books')}</span>
@@ -59,7 +59,7 @@ function Navbar() {
             {user && (
               <Link
                 to="/ai-studio"
-                className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
+                className="flex items-center gap-2 whitespace-nowrap text-gray-700 hover:text-primary-600 font-medium transition-colors"
               >
                 <Sparkles className="w-5 h-5" />
                 <span>{t('nav.aiStudio')}</span>
@@ -73,31 +73,14 @@ function Navbar() {
                 {(user.role === 'Author' || user.role === 'Admin') && (
                   <Link
                     to="/dashboard"
-                    className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
+                    className="flex items-center gap-2 whitespace-nowrap text-gray-700 hover:text-primary-600 font-medium transition-colors"
                   >
                     <PenTool className="w-5 h-5" />
                     <span>{t('nav.dashboard')}</span>
                   </Link>
                 )}
 
-                {user.role === 'Admin' && (
-                  <>
-                    <Link
-                      to="/admin/users"
-                      className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
-                    >
-                      <Users className="w-5 h-5" />
-                      <span>{t('nav.users')}</span>
-                    </Link>
-                    <Link
-                      to="/admin/analytics"
-                      className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
-                    >
-                      <BarChart3 className="w-5 h-5" />
-                      <span>{t('nav.analytics')}</span>
-                    </Link>
-                  </>
-                )}
+                {/* Yönetici bağlantıları (Kullanıcılar, İstatistikler) masaüstünde kullanıcı menüsündedir */}
 
                 {/* Kullanıcı menüsü */}
                 <div className="relative">
@@ -116,7 +99,7 @@ function Navbar() {
                         {user.displayName?.charAt(0) || user.email?.charAt(0) || 'U'}
                       </div>
                     )}
-                    <span className="font-medium text-gray-700">{user.displayName || user.email}</span>
+                    <span className="max-w-[10rem] truncate font-medium text-gray-700">{user.displayName || user.email}</span>
                     <ChevronDown
                       className={`w-4 h-4 text-gray-500 transition-transform ${
                         userMenuOpen ? 'rotate-180' : ''
@@ -143,6 +126,26 @@ function Navbar() {
                           <User className="w-5 h-5 text-gray-600" />
                           <span className="text-gray-700 font-medium">{t('nav.profile')}</span>
                         </Link>
+                        {user.role === 'Admin' && (
+                          <div>
+                            <Link
+                              to="/admin/users"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
+                            >
+                              <Users className="w-5 h-5 text-gray-600" />
+                              <span className="text-gray-700 font-medium">{t('nav.users')}</span>
+                            </Link>
+                            <Link
+                              to="/admin/analytics"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
+                            >
+                              <BarChart3 className="w-5 h-5 text-gray-600" />
+                              <span className="text-gray-700 font-medium">{t('nav.analytics')}</span>
+                            </Link>
+                          </div>
+                        )}
                         <div className="border-t border-gray-100 my-2"></div>
                         <button
                           onClick={handleLogout}
@@ -172,7 +175,7 @@ function Navbar() {
           {/* Mobil menü düğmesi */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="xl:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
           >
             {mobileMenuOpen ? (
               <X className="w-6 h-6 text-gray-700" />
@@ -184,7 +187,7 @@ function Navbar() {
 
         {/* Mobil menü */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-gray-100">
+          <div className="xl:hidden py-4 border-t border-gray-100">
             <div className="flex flex-col gap-2">
               <Link
                 to="/"

@@ -6,7 +6,9 @@ import toast from 'react-hot-toast'
 import { isGoogleConfigured } from '../config/google'
 import { useTranslation } from 'react-i18next'
 
-// Google ile giriş düğmesi: Google'ın verdiği kimlik belirtecini sunucuya doğrulatır
+// Google ile giriş düğmesi: Google'ın verdiği kimlik belirtecini sunucuya doğrulatır.
+// useOneTap: tarayıcıda Google hesabı açıksa sayfanın köşesinde "... olarak devam et"
+// penceresi çıkar; kullanıcı tek tıkla, şifre yazmadan giriş yapar veya hesap oluşturur.
 
 function GoogleLoginButton() {
   const { t, i18n } = useTranslation()
@@ -31,6 +33,10 @@ function GoogleLoginButton() {
       <GoogleLogin
         onSuccess={handleSuccess}
         onError={() => toast.error(t('auth.googleFailed'))}
+        useOneTap
+        use_fedcm_for_prompt
+        cancel_on_tap_outside
+        text="continue_with"
         locale={i18n.language}
         size="large"
         width="320"

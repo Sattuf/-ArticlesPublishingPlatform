@@ -11,7 +11,7 @@ function LanguageSwitcher({ className = '' }) {
     <button
       type="button"
       onClick={() => i18n.changeLanguage(next)}
-      className={`flex items-center gap-2 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 font-medium transition-colors ${className}`}
+      className={`flex items-center gap-2 whitespace-nowrap px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 font-medium transition-colors ${className}`}
       title={LANGUAGES[next].label}
     >
       <Languages className="w-5 h-5" />
