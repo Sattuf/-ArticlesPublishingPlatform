@@ -56,6 +56,12 @@ public static class DevDataSeeder
         var db = services.GetRequiredService<ApplicationDbContext>();
         var users = services.GetRequiredService<UserManager<ApplicationUser>>();
 
+        await SeedBasicsAsync(db, users);
+        await SampleContentSeeder.SeedAsync(db, users);
+    }
+
+    private static async Task SeedBasicsAsync(ApplicationDbContext db, UserManager<ApplicationUser> users)
+    {
         if (!await db.Books.IgnoreQueryFilters().AnyAsync())
         {
             await SeedBooksAsync(db, await DevAccounts.EnsureAsync(users, "Author"));
