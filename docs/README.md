@@ -5,7 +5,9 @@
 | [README](../README.md) | Proje tanıtımı, yerel deneme, üretim kurulumu, proje yapısı |
 | [Google ile giriş kurulumu](../GOOGLE_OAUTH_SETUP.md) | Google Cloud istemci kimliği ve ortam değişkenleri |
 | [Güvenlik ve yapılandırma](../SECURITY_CONFIGURATION.md) | Güvenlik önlemleri, CORS, gizli bilgiler, üretim kontrol listesi |
-| [AI_TESTS.http](../AI_TESTS.http) | Yapay zekâ uç noktalarını denemek için örnek istekler |
+| [PROJE.md](../PROJE.md) | Proje tanımı, mimari, API uç noktaları ve ortam değişkenleri |
+| [AI_TESTS.http](../AI_TESTS.http) | Tüm yapay zekâ ve temel uç noktalar için doğrulanmış örnek istekler |
+| [Ekran görüntüleri](screenshots/) | Platformun gerçek ekran görüntüleri (README içinde de gösterilir) |
 
 ## Dil desteği
 

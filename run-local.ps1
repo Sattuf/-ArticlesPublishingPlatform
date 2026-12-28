@@ -1,6 +1,7 @@
 ﻿# Uygulamayı yerel olarak çalıştırır: API http://localhost:5001, site http://localhost:5173.
 # Yalnızca .NET 10 SDK ve Node.js gerekir. DB_CONNECTION yoksa API yerel bir SQLite dosyası kullanır.
-# Gemini API anahtarı bir kez sorulur ve gemini.env dosyasında saklanır (git'e asla eklenmez).
+# Gemini API anahtarı ve isteğe bağlı Google istemci kimliği bir kez sorulur; gemini.env ve google.env
+# dosyalarında saklanır (git'e asla eklenmez).
 
 $root = $PSScriptRoot
 $frontend = Join-Path $root 'frontend'
@@ -26,6 +27,25 @@ if ($env:GEMINI_API_KEY) {
     Write-Host 'Yapay zekâ özetleri: Gemini' -ForegroundColor Green
 } else {
     Write-Host 'Yapay zekâ özetleri: yerel (Gemini anahtarı yok)' -ForegroundColor Yellow
+}
+
+# İsteğe bağlı: Google ile tek tıkla giriş için OAuth istemci kimliği (bkz. GOOGLE_OAUTH_SETUP.md).
+# Bir kez sorulur ve google.env dosyasında saklanır; hem API'ye hem arayüze aynı değer verilir.
+$googleFile = Join-Path $root 'google.env'
+if (-not (Test-Path $googleFile)) {
+    Write-Host ''
+    Write-Host 'Google ile giriş için OAuth Client ID (...apps.googleusercontent.com). Boş bırakmak için Enter.' -ForegroundColor Cyan
+    $gid = (Read-Host 'GOOGLE_CLIENT_ID').Trim()
+    Set-Content -Path $googleFile -Value "GOOGLE_CLIENT_ID=$gid" -Encoding ASCII
+}
+$gline = Get-Content $googleFile | Where-Object { $_ -match '^\s*GOOGLE_CLIENT_ID\s*=' } | Select-Object -First 1
+$gid = if ($gline) { ($gline -split '=', 2)[1].Trim().Trim('"') } else { '' }
+if ($gid) {
+    $env:GOOGLE_CLIENT_ID = $gid
+    $env:VITE_GOOGLE_CLIENT_ID = $gid
+    Write-Host 'Google ile giriş: açık' -ForegroundColor Green
+} else {
+    Write-Host 'Google ile giriş: kapalı (google.env dosyasına GOOGLE_CLIENT_ID yazarak açabilirsiniz)' -ForegroundColor Yellow
 }
 
 if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {

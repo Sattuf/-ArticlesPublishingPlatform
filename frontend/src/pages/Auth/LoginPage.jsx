@@ -185,6 +185,11 @@ function LoginPage({ initialMode = 'login' }) {
                   </>
                 )}
 
+                {/* Geliştirmede Google düğmesinin neden görünmediğini açıklar */}
+                {import.meta.env.DEV && !isGoogleConfigured && (
+                  <p className="mb-6 text-center text-xs text-gray-500">{t('auth.googleNotConfigured')}</p>
+                )}
+
                 {import.meta.env.DEV && <DevLoginPanel />}
 
                 {/* Bilgi kutusu */}

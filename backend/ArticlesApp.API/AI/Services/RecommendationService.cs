@@ -2,6 +2,7 @@ using ArticlesApp.API.Localization;
 using ArticlesApp.API.Data;
 using ArticlesApp.API.DTOs;
 using ArticlesApp.API.Models;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArticlesApp.API.Services.AI;
@@ -38,13 +39,7 @@ public class RecommendationService : IRecommendationService
             // İlgi alanları varsa benzer makaleleri ara
             if (userInterests.Any())
             {
-                // ToLower+Like yerine Npgsql'in desteklediği büyük/küçük harf duyarsız ILike kullan
-                query = query.Where(a =>
-                    userInterests.Any(interest =>
-                        EF.Functions.ILike(a.Title ?? string.Empty, $"%{interest}%") ||
-                        EF.Functions.ILike(a.Content ?? string.Empty, $"%{interest}%")
-                    )
-                );
+                query = query.Where(MatchesAnyTerm(userInterests));
             }
 
             var articles = await query
@@ -108,10 +103,7 @@ public class RecommendationService : IRecommendationService
                 .Include(a => a.Reactions)
                 .Include(a => a.Comments)
                 .Where(a => a.Id != articleId && a.Status == ArticleStatus.Published && a.Visibility == ArticleVisibility.Public)
-                .Where(a => keywords.Any(k =>
-                    EF.Functions.ILike(a.Title ?? string.Empty, $"%{k}%") ||
-                    EF.Functions.ILike(a.Content ?? string.Empty, $"%{k}%")
-                ))
+                .Where(MatchesAnyTerm(keywords))
                 .OrderByDescending(a => a.ViewCount)
                 .Take(count)
                 .Select(a => new ArticleDto
@@ -232,8 +224,13 @@ public class RecommendationService : IRecommendationService
         if (string.IsNullOrWhiteSpace(content))
             return new List<string>();
 
-        var keywords = content
-            .ToLower()
+        // Strip HTML first: otherwise tag fragments such as "<p>word" or "body</p>"
+        // become "keywords" that match nearly every article.
+        var plain = System.Text.RegularExpressions.Regex.Replace(content, "<[^>]+>", " ");
+        plain = System.Net.WebUtility.HtmlDecode(plain);
+
+        var keywords = plain
+            .ToLowerInvariant()
             .Split(new[] { ' ', '\n', '\r', '.', ',', '!', '?', ';', ':', '-', '(', ')', '[', ']', '"', '\'' },
                    StringSplitOptions.RemoveEmptyEntries)
             .Where(w => w.Length > 3)
@@ -260,4 +257,41 @@ public class RecommendationService : IRecommendationService
         };
         return commonWords.Contains(word);
     }
+
+    /// <summary>
+    /// Builds "title or content contains any of the terms" as one SQL predicate
+    /// (LOWER(col) LIKE '%term%' OR ...). A local list with EF.Functions.ILike inside
+    /// Any() cannot be translated by EF Core, and ILike exists only on PostgreSQL,
+    /// so the old query threw and recommendations were always empty.
+    /// </summary>
+    internal static Expression<Func<Article, bool>> MatchesAnyTerm(IEnumerable<string> terms)
+    {
+        var article = Expression.Parameter(typeof(Article), "a");
+        var like = typeof(DbFunctionsExtensions).GetMethod(
+            nameof(DbFunctionsExtensions.Like), new[] { typeof(DbFunctions), typeof(string), typeof(string) })!;
+        var toLower = typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!;
+        var functions = Expression.Constant(EF.Functions);
+
+        Expression? body = null;
+        var cleaned = terms
+            .Select(t => new string(t.Where(c => c != '%' && c != '_' && c != '[' && c != '\\').ToArray()).Trim().ToLowerInvariant())
+            .Where(t => t.Length > 1)
+            .Distinct()
+            .Take(10);
+        foreach (var term in cleaned)
+        {
+            // A closure keeps the pattern a SQL parameter instead of an inline literal.
+            var holder = new PatternHolder($"%{term}%");
+            var pattern = Expression.Property(Expression.Constant(holder), nameof(PatternHolder.Value));
+            foreach (var column in new[] { nameof(Article.Title), nameof(Article.Content) })
+            {
+                var lowered = Expression.Call(Expression.Property(article, column), toLower);
+                var match = Expression.Call(like, functions, lowered, pattern);
+                body = body == null ? match : Expression.OrElse(body, match);
+            }
+        }
+        return Expression.Lambda<Func<Article, bool>>(body ?? Expression.Constant(false), article);
+    }
+
+    private sealed record PatternHolder(string Value);
 }

@@ -11,6 +11,8 @@ public class AISettings
 
     public string? GeminiApiKey { get; set; }
     public string GeminiModel { get; set; } = "gemini-3.5-flash-lite";
+    /// <summary>Ana model yoğunluk (503/429) nedeniyle yanıt vermezse bir kez denenecek model. Boşsa kapalıdır.</summary>
+    public string GeminiFallbackModel { get; set; } = "gemini-3.1-flash-lite";
 
     public string? OpenAIApiKey { get; set; }
     public string OpenAIModel { get; set; } = "gpt-4o-mini";

@@ -224,6 +224,7 @@ builder.Services.PostConfigure<AISettings>(settings =>
     settings.OpenAIBaseUrl = Env("OPENAI_BASE_URL") ?? settings.OpenAIBaseUrl;
     settings.GeminiApiKey = Env("GEMINI_API_KEY") ?? settings.GeminiApiKey;
     settings.GeminiModel = Env("GEMINI_MODEL") ?? settings.GeminiModel;
+    settings.GeminiFallbackModel = Environment.GetEnvironmentVariable("GEMINI_FALLBACK_MODEL") ?? settings.GeminiFallbackModel;
     settings.DefaultProvider = Env("AI_PROVIDER") ?? settings.DefaultProvider;
 });
 

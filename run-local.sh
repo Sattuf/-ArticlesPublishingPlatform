@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Uygulamayı macOS/Linux'ta yerel olarak çalıştırır: API http://localhost:5001, site http://localhost:5173.
 # Yalnızca .NET 10 SDK ve Node.js gerekir. DB_CONNECTION yoksa API yerel bir SQLite dosyası kullanır.
-# Gemini API anahtarı bir kez sorulur ve gemini.env dosyasında saklanır (git'e asla eklenmez).
+# Gemini API anahtarı ve isteğe bağlı Google istemci kimliği bir kez sorulur; gemini.env ve google.env
+# dosyalarında saklanır (git'e asla eklenmez).
 set -e
 root="$(cd "$(dirname "$0")" && pwd)"
 key_file="$root/gemini.env"
@@ -23,6 +24,24 @@ if [ -f "$key_file" ]; then
   export GEMINI_API_KEY
 fi
 [ -n "$GEMINI_API_KEY" ] && echo "Yapay zekâ özetleri: Gemini" || echo "Yapay zekâ özetleri: yerel (Gemini anahtarı yok)"
+
+# İsteğe bağlı: Google ile tek tıkla giriş için OAuth istemci kimliği (bkz. GOOGLE_OAUTH_SETUP.md).
+# Bir kez sorulur ve google.env dosyasında saklanır; hem API'ye hem arayüze aynı değer verilir.
+google_file="$root/google.env"
+if [ ! -f "$google_file" ]; then
+  echo
+  echo "Google ile giriş için OAuth Client ID (…apps.googleusercontent.com). Boş bırakmak için Enter."
+  read -r -p "GOOGLE_CLIENT_ID: " gid
+  gid="$(echo "$gid" | tr -d '[:space:]')"
+  echo "GOOGLE_CLIENT_ID=$gid" > "$google_file"
+fi
+GOOGLE_CLIENT_ID="$(grep -E '^\s*GOOGLE_CLIENT_ID\s*=' "$google_file" | head -1 | cut -d= -f2- | tr -d '[:space:]"')"
+if [ -n "$GOOGLE_CLIENT_ID" ]; then
+  export GOOGLE_CLIENT_ID VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"
+  echo "Google ile giriş: açık"
+else
+  echo "Google ile giriş: kapalı (google.env dosyasına GOOGLE_CLIENT_ID yazarak açabilirsiniz)"
+fi
 
 [ -d "$root/frontend/node_modules" ] || npm --prefix "$root/frontend" ci
 
