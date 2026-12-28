@@ -101,6 +101,7 @@ PostgreSQL, Docker veya Google hesabı gerekmez; yalnızca **.NET 10 SDK** ve **
 - Şifre kuralı: en az 8 karakter ve en az bir rakam.
 - Veriler `backend/ArticlesApp.API/articles-local.db` (SQLite) dosyasında saklanır ve yeniden başlatmada korunur. Temiz bir veritabanı için bu dosyayı silin.
 - Deneme girişi ve örnek veriler yalnızca `Development` ortamında vardır; üretimde bulunmaz.
+- Örnek içerik: Türkçe, Arapça ve İngilizce üç kitap (her biri yaklaşık 20 sayfa) ile 15 makale, `backend/ArticlesApp.API/Data/SampleContent/` altındaki Markdown dosyalarından "Deneme Yazar" hesabına yüklenir. `DevTools:SeedSampleData` ile açılıp kapatılır; aynı içerik ikinci kez eklenmez.
 
 ---
 
@@ -162,7 +163,7 @@ ArticlesPublishingPlatform/
 │   │   ├── Localization/       # Türkçe/Arapça sunucu mesajları
 │   │   ├── Models/             # Veri modelleri (EF Core varlıkları)
 │   │   ├── DTOs/               # Veri aktarım nesneleri
-│   │   ├── Data/               # Veritabanı bağlamı ve örnek veriler
+│   │   ├── Data/               # Veritabanı bağlamı ve örnek veriler (SampleContent/: örnek kitap ve makaleler)
 │   │   ├── Migrations/         # PostgreSQL geçişleri
 │   │   └── Middleware/         # Hata yakalama ara katmanı
 │   └── ArticlesApp.API.Tests/  # xUnit entegrasyon testleri
