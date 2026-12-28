@@ -1,4 +1,4 @@
-# 📚 Makale Yayın Platformu
+# 📚 Varak · Akademik Yayın Platformu
 
 > Yapay zekâ destekli, e-posta veya Google hesabıyla giriş yapılabilen modern bir makale yazma ve okuma platformu.
 > Arayüz varsayılan olarak **Türkçe** açılır; üst menüdeki dil düğmesiyle **Arapça**ya (sağdan sola) geçilebilir.
@@ -47,7 +47,7 @@
 
 ## 🖼️ Ekran görüntüleri
 
-Görüntüler platformun yerelde çalışan sürümünden alınmıştır. Arayüz SMK kimliğiyle yenilendi: ana sayfada her tüy bir eserdir (uzunluğu okuma süresi), okuma sayfalarında ilerleme çubuğu, içindekiler ve kalan süre ile gündüz / gece / kâğıt kipleri, kütüphanede başlıktan üretilen mozaik kapaklar vardır. Menü dört bölümden oluşur: Keşfet, Makaleler, Kitaplar, Stüdyo.
+Görüntüler platformun yerelde çalışan sürümünden alınmıştır. Arayüz **Varak** kimliğiyle yenilendi (*varak*: kitabın yaprağı, sayfası): ana sayfada her tüy bir eserdir (uzunluğu okuma süresi), okuma sayfalarında ilerleme çubuğu, içindekiler ve kalan süre ile gündüz / gece / kâğıt kipleri, kütüphanede başlıktan üretilen mozaik kapaklar vardır. Menü dört bölümden oluşur: Keşfet, Makaleler, Kitaplar, Stüdyo.
 
 > 05–08 numaralı görüntüler gerçek Gemini yanıtlarını gösterir ve yeni renklerden önce alınmıştır; diğerleri yeni arayüzdendir.
 
