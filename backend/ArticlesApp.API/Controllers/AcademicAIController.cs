@@ -53,16 +53,19 @@ public class AcademicAIController : ControllerBase
 
     /// <summary>Grammar, spelling and punctuation check.</summary>
     [HttpPost("grammar")]
+    [Authorize(Policy = "AuthorOrAdmin")]
     public Task<IActionResult> Grammar([FromBody] AcademicSourceRequest request, CancellationToken ct)
         => Run(request, text => _assistant.CheckGrammarAsync(text, request, ct));
 
     /// <summary>Academic style improvement.</summary>
     [HttpPost("style")]
+    [Authorize(Policy = "AuthorOrAdmin")]
     public Task<IActionResult> Style([FromBody] StyleImprovementRequest request, CancellationToken ct)
         => Run(request, text => _assistant.ImproveStyleAsync(text, request, ct));
 
     /// <summary>Paraphrasing (rewriting in other words).</summary>
     [HttpPost("paraphrase")]
+    [Authorize(Policy = "AuthorOrAdmin")]
     public Task<IActionResult> Paraphrase([FromBody] ParaphraseRequest request, CancellationToken ct)
         => Run(request, text => _assistant.ParaphraseAsync(text, request, ct));
 

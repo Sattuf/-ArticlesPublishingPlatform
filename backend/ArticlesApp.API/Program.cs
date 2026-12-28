@@ -120,6 +120,10 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.User.RequireUniqueEmail = true;
 
+    // Doğrulama ve şifre sıfırlama: bağlantı yerine kısa süreli 6 haneli kod
+    options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
+    options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
+
     options.Password.RequiredLength = 8;
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = false;
@@ -132,7 +136,6 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
-
 
 
 // JWT kimlik doğrulaması
@@ -184,7 +187,9 @@ builder.Services.AddAuthentication(options =>
             var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
             var user = userId is null ? null : await userManager.FindByIdAsync(userId);
 
-            if (user is null || !user.IsActive)
+            // Şifre sıfırlandıysa, öncesinde verilmiş belirteçler artık geçersizdir
+            var stamp = context.Principal?.FindFirstValue(AuthService.SecurityStampClaim);
+            if (user is null || !user.IsActive || (stamp is not null && stamp != user.SecurityStamp))
             {
                 context.Fail(L.T("Hesap artık mevcut değil veya devre dışı bırakıldı.", "الحساب لم يعد موجوداً أو تم تعطيله."));
                 return;
@@ -236,6 +241,18 @@ builder.Services.PostConfigure<GoogleAuthSettings>(settings =>
     settings.BootstrapAdminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? settings.BootstrapAdminEmail;
 });
 builder.Services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>();
+
+// E-posta (doğrulama ve şifre sıfırlama kodları)
+builder.Services.Configure<EmailSettings>(settings =>
+{
+    static string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : null;
+    settings.Host = Env("SMTP_HOST") ?? settings.Host;
+    settings.Port = int.TryParse(Env("SMTP_PORT"), out var port) ? port : settings.Port;
+    settings.User = Env("SMTP_USER") ?? settings.User;
+    settings.Password = Env("SMTP_PASSWORD") ?? settings.Password;
+    settings.From = Env("SMTP_FROM") ?? settings.From;
+});
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
 // İstek sınırlama (istemci IP'si başına)
 static string ClientKey(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";

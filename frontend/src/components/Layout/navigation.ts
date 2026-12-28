@@ -12,15 +12,14 @@ export interface Section {
 
 const isStudioPath = (p: string) => p.startsWith('/dashboard') || p.startsWith('/ai-studio') || p.startsWith('/admin')
 
-/** Stüdyo düğmesinin götüreceği yer rolüne göre değişir. */
-export const studioHome = (user: CurrentUser | null) =>
-  !user ? '/login' : user.role === 'Reader' ? '/ai-studio' : '/dashboard'
+/** Stüdyo (yazma ve yapay zekâ araçları) yalnızca yazar ve yöneticiye açıktır; okuyucu ve ziyaretçi görmez. */
+export const canUseStudio = (user: CurrentUser | null) => user?.role === 'Author' || user?.role === 'Admin'
 
 export const sectionsFor = (user: CurrentUser | null): Section[] => [
   { key: 'discover', to: '/', match: (p) => p === '/' || p.startsWith('/author') },
   { key: 'articles', to: '/search', match: (p) => p.startsWith('/search') || p.startsWith('/article') },
   { key: 'books', to: '/books', match: (p) => p.startsWith('/books') },
-  { key: 'studio', to: studioHome(user), match: isStudioPath },
+  ...(canUseStudio(user) ? [{ key: 'studio' as const, to: '/dashboard', match: isStudioPath }] : []),
 ]
 
 export interface StudioLink {
@@ -36,11 +35,9 @@ export interface StudioGroup {
 
 /** Stüdyo kenar çubuğu: yönetim grubu yalnızca yöneticiye görünür. */
 export const studioGroupsFor = (user: CurrentUser | null): StudioGroup[] => {
-  if (!user) return []
-  const writer = user.role === 'Author' || user.role === 'Admin'
-  const groups: StudioGroup[] = []
-  if (writer) {
-    groups.push({
+  if (!user || !canUseStudio(user)) return []
+  const groups: StudioGroup[] = [
+    {
       titleKey: 'nav.groupWriting',
       links: [
         { to: '/dashboard', labelKey: 'nav.overview', end: true },
@@ -49,20 +46,16 @@ export const studioGroupsFor = (user: CurrentUser | null): StudioGroup[] => {
         { to: '/dashboard/series', labelKey: 'nav.series' },
         { to: '/dashboard/books', labelKey: 'nav.myBooks' },
       ],
-    })
-  }
-  groups.push({
-    titleKey: 'nav.groupAi',
-    links: [
-      { to: '/ai-studio', labelKey: 'nav.aiStudio' },
-      ...(writer
-        ? [
-            { to: '/dashboard/ai-tools', labelKey: 'nav.aiTools' },
-            { to: '/dashboard/ai-analytics', labelKey: 'nav.aiAnalytics' },
-          ]
-        : []),
-    ],
-  })
+    },
+    {
+      titleKey: 'nav.groupAi',
+      links: [
+        { to: '/ai-studio', labelKey: 'nav.aiStudio' },
+        { to: '/dashboard/ai-tools', labelKey: 'nav.aiTools' },
+        { to: '/dashboard/ai-analytics', labelKey: 'nav.aiAnalytics' },
+      ],
+    },
+  ]
   if (user.role === 'Admin') {
     groups.push({
       titleKey: 'nav.groupAdmin',

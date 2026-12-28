@@ -96,11 +96,22 @@ PostgreSQL, Docker veya Google hesabı gerekmez; yalnızca **.NET 10 SDK** ve **
 - İlk çalıştırmada betik bir **Gemini API anahtarı** ve isteğe bağlı olarak **Google istemci kimliği** ister (https://aistudio.google.com/apikey) ve bunları `gemini.env` / `google.env` dosyalarına kaydeder.
   Bu dosyalar git'e dahil edilmez. Anahtarı değiştirmek için dosyayı silin. Anahtar girmeden Enter'a basarsanız özetleme yerel sağlayıcıyla çalışır.
 - Varsayılan model `gemini-3.5-flash-lite`'tır; `GEMINI_MODEL` ortam değişkeniyle değiştirilebilir. Ana model yoğunluk nedeniyle (503/429) yanıt vermezse bir kez `GEMINI_FALLBACK_MODEL` (varsayılan `gemini-3.1-flash-lite`) denenir; o da başarısız olursa yerel algoritmaya geçilir.
-- http://localhost:5173/login adresini açın. **Yeni hesap** sekmesinden kayıt olabilir veya deneme giriş panelinden yönetici, yazar ya da okuyucu hesabını seçebilirsiniz.
-- Yeni hesaplar **Okuyucu** rolüyle başlar. Yazar yapmak için deneme yönetici hesabıyla girip **Kullanıcı Yönetimi** sayfasından rolü değiştirin.
+- http://localhost:5173/login adresini açın. **Yeni hesap** sekmesinden kayıt olun veya Google ile giriş yapın.
+- Yeni hesaplar **Okuyucu** rolüyle başlar. `ADMIN_EMAIL` adresiyle giriş yapan hesap yönetici olur ve **Kullanıcı Yönetimi** sayfasından diğer rolleri değiştirir.
+- Hesap doğrulama ve **Şifremi unuttum** e-postaları için kök klasörde git dışı bir `local.env` dosyası oluşturun (Gmail'de normal şifre değil, [uygulama şifresi](https://myaccount.google.com/apppasswords) gerekir):
+
+  ```env
+  ADMIN_EMAIL=siz@gmail.com
+  SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=587
+  SMTP_USER=siz@gmail.com
+  SMTP_PASSWORD=uygulamasifresi
+  ```
+
+  SMTP ayarlıysa yeni hesaplar e-posta doğrulaması ister. Yerelde SMTP yoksa doğrulama atlanır ve şifre sıfırlama kullanılamaz.
 - Şifre kuralı: en az 8 karakter ve en az bir rakam.
 - Veriler `backend/ArticlesApp.API/articles-local.db` (SQLite) dosyasında saklanır ve yeniden başlatmada korunur. Temiz bir veritabanı için bu dosyayı silin.
-- Deneme girişi ve örnek veriler yalnızca `Development` ortamında vardır; üretimde bulunmaz.
+- Örnek veriler yalnızca `Development` ortamında vardır; üretimde bulunmaz.
 - Örnek içerik: Türkçe, Arapça ve İngilizce üç kitap (her biri yaklaşık 20 sayfa) ile 15 makale, `backend/ArticlesApp.API/Data/SampleContent/` altındaki Markdown dosyalarından "Deneme Yazar" hesabına yüklenir. `DevTools:SeedSampleData` ile açılıp kapatılır; aynı içerik ikinci kez eklenmez.
 
 ---

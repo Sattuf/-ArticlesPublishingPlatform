@@ -130,7 +130,7 @@ function ArticlePage() {
                 <span className="flex items-center gap-2 font-semibold hover:text-[var(--r-acc)]">
                   {author.displayName}
                   {isNewAuthor && (
-                    <span className="inline-flex items-center gap-1 bg-peach px-2 py-0.5 text-[0.65rem] font-bold text-ink">
+                    <span className="inline-flex items-center gap-1 bg-sage px-2 py-0.5 text-[0.65rem] font-bold text-ink">
                       <Sparkles size={10} /> {t('article.newAuthor')}
                     </span>
                   )}

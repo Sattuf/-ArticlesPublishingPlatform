@@ -5,18 +5,12 @@
 ### ========================================
 
 @baseUrl = http://localhost:5001/api
-# Aşağıdaki "Deneme girişi" isteğinin yanıtındaki token değerini buraya yapıştırın.
+# Aşağıdaki giriş isteğinin yanıtındaki token değerini buraya yapıştırın.
 @token = YOUR_TOKEN_HERE
 
 ### ========================================
 ### 1. Kimlik doğrulama
 ### ========================================
-
-### Deneme girişi (yalnızca Development): Admin, Author veya Reader
-POST {{baseUrl}}/dev-auth/login
-Content-Type: application/json
-
-{ "role": "Author" }
 
 ### Kayıt (yeni hesap Okuyucu rolüyle başlar; şifre en az 8 karakter ve bir rakam)
 POST {{baseUrl}}/auth/register

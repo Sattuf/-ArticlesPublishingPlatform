@@ -55,6 +55,12 @@ public class AcademicAITests : IDisposable
         return _app.Client(reader, "Reader");
     }
 
+    private async Task<HttpClient> WriterClient()
+    {
+        var writer = await _app.CreateUserAsync("writer@example.test", "Author");
+        return _app.Client(writer, "Author");
+    }
+
     private static async Task<JsonElement> Json(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -69,11 +75,23 @@ public class AcademicAITests : IDisposable
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("grammar")]
+    [InlineData("style")]
+    [InlineData("paraphrase")]
+    public async Task Writing_tools_are_closed_to_readers(string endpoint)
+    {
+        UseNoLlm();
+        var client = await ReaderClient();
+        var response = await client.PostAsJsonAsync($"/api/academic-ai/{endpoint}", new { text = Sample });
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     [Fact]
     public async Task Without_an_api_key_every_tool_falls_back_to_local_algorithms()
     {
         UseNoLlm();
-        var client = await ReaderClient();
+        var client = await WriterClient();
 
         var status = await Json(await _app.Client().GetAsync("/api/academic-ai/status"));
         Assert.False(status.GetProperty("llmEnabled").GetBoolean());
@@ -97,7 +115,7 @@ public class AcademicAITests : IDisposable
     public async Task Local_grammar_check_fixes_repeated_words_and_spacing()
     {
         UseNoLlm();
-        var client = await ReaderClient();
+        var client = await WriterClient();
 
         var body = await Json(await client.PostAsJsonAsync("/api/academic-ai/grammar",
             new { text = "This is is a sentence with  two spaces , and a comma. the next sentence is lower case." }));
@@ -192,7 +210,7 @@ public class AcademicAITests : IDisposable
     public async Task Editing_tools_reject_texts_that_are_too_long()
     {
         UseNoLlm();
-        var client = await ReaderClient();
+        var client = await WriterClient();
         var response = await client.PostAsJsonAsync("/api/academic-ai/paraphrase", new { text = string.Join(" ", Enumerable.Repeat(Sample, 40)) });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

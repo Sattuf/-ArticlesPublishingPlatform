@@ -159,7 +159,8 @@ api.interceptors.response.use(
     if (status >= 500) {
       return Promise.reject(<ApiError>{
         response: error.response,
-        message: t('errors.server'),
+        // 503'te sunucu nedeni açıklar (ör. e-posta gönderilemiyor)
+        message: (status === 503 && messageOf(data)) || t('errors.server'),
         type: 'server_error',
         status,
         details: data,

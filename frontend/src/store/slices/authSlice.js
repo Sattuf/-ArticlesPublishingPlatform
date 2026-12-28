@@ -1,4 +1,4 @@
-// Kimlik doğrulama durumu (Redux): giriş, kayıt, Google ve deneme girişi, çıkış.
+// Kimlik doğrulama durumu (Redux): giriş, kayıt, Google ile giriş, çıkış.
 // Oturum anahtarı (JWT) ve kullanıcı bilgisi tarayıcıda saklanır.
 import { createSlice, createAsyncThunk, isAnyOf } from '@reduxjs/toolkit'
 import api from '../../services/api'
@@ -76,20 +76,10 @@ export const googleLogin = createAsyncThunk(
   }
 )
 
-export const devLogin = createAsyncThunk(
-  'auth/devLogin',
-  async (role, { rejectWithValue }) => {
-    try {
-      const response = await api.post('/dev-auth/login', { role })
-      return response.data
-    } catch (error) {
-      return rejectWithValue(error.message || i18n.t('auth.devLoginFailed'))
-    }
-  }
-)
-
 const applyLogin = (state, action) => {
   state.loading = false
+  // Yeni hesap e-posta doğrulaması bekliyorsa henüz oturum yoktur
+  if (action.payload.requiresConfirmation) return
   state.token = action.payload.token
   state.user = {
     userId: action.payload.userId,
@@ -124,7 +114,7 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    const signIns = [emailLogin, register, googleLogin, devLogin]
+    const signIns = [emailLogin, register, googleLogin]
     builder
       .addMatcher(isAnyOf(...signIns.map((t) => t.pending)), (state) => {
         state.loading = true

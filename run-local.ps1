@@ -48,6 +48,21 @@ if ($gid) {
     Write-Host 'Google ile giriş: kapalı (google.env dosyasına GOOGLE_CLIENT_ID yazarak açabilirsiniz)' -ForegroundColor Yellow
 }
 
+# İsteğe bağlı: local.env içindeki ADMIN_EMAIL ve SMTP_* değerleri (yönetici hesabı ve şifre sıfırlama e-postaları).
+$localFile = Join-Path $root 'local.env'
+if (Test-Path $localFile) {
+    foreach ($entry in Get-Content $localFile) {
+        if ($entry -match '^\s*([A-Z_]+)\s*=\s*(.+?)\s*$') {
+            Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2].Trim('"')
+        }
+    }
+}
+if ($env:SMTP_HOST -and $env:SMTP_PASSWORD) {
+    Write-Host 'Şifre sıfırlama e-postaları: açık' -ForegroundColor Green
+} else {
+    Write-Host 'Şifre sıfırlama e-postaları: kapalı (local.env dosyasına SMTP_* değerlerini yazın)' -ForegroundColor Yellow
+}
+
 if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
     npm --prefix $frontend ci
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

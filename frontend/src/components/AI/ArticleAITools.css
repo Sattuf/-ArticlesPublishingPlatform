@@ -49,13 +49,13 @@
 
 .tools-tabs .tab:hover {
   background: #ffffff;
-  color: #a4532f;
+  color: #3F6B5E;
 }
 
 .tools-tabs .tab.active {
   background: #ffffff;
-  color: #a4532f;
-  border-bottom-color: #a4532f;
+  color: #3F6B5E;
+  border-bottom-color: #3F6B5E;
 }
 
 .tab-content {
@@ -86,7 +86,7 @@
 
 .input-section input:focus {
   outline: none;
-  border-color: #a4532f;
+  border-color: #3F6B5E;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
@@ -154,7 +154,7 @@
   padding: 12px 16px;
   background: #f8f9fa;
   border-radius: 8px;
-  border-inline-start: 4px solid #a4532f;
+  border-inline-start: 4px solid #3F6B5E;
 }
 
 .result-section {
@@ -202,15 +202,15 @@
 
 .copy-btn:hover,
 .use-btn:hover {
-  border-color: #a4532f;
-  color: #a4532f;
+  border-color: #3F6B5E;
+  color: #3F6B5E;
   transform: translateY(-1px);
 }
 
 .use-btn {
-  background: #a4532f;
+  background: #3F6B5E;
   color: #ffffff;
-  border-color: #a4532f;
+  border-color: #3F6B5E;
 }
 
 .use-btn:hover {
@@ -241,7 +241,7 @@
   padding: 20px;
   border-radius: 8px;
   margin-bottom: 16px;
-  border-inline-start: 4px solid #a4532f;
+  border-inline-start: 4px solid #3F6B5E;
 }
 
 .summary-box p {
@@ -276,7 +276,7 @@
   display: block;
   font-size: 24px;
   font-weight: 700;
-  color: #a4532f;
+  color: #3F6B5E;
 }
 
 .key-points {
@@ -305,7 +305,7 @@
   margin-bottom: 8px;
   font-size: 15px;
   color: #495057;
-  border-inline-start: 3px solid #a4532f;
+  border-inline-start: 3px solid #3F6B5E;
 }
 
 .titles-section {
@@ -337,15 +337,15 @@
 }
 
 .title-option:hover {
-  border-color: #a4532f;
+  border-color: #3F6B5E;
   background: #f8f9fa;
 }
 
 .title-option.selected {
-  border-color: #a4532f;
+  border-color: #3F6B5E;
   background: linear-gradient(135deg, rgba(232, 164, 129, 0.18) 0%, rgba(232, 164, 129, 0.1) 100%);
   font-weight: 600;
-  color: #a4532f;
+  color: #3F6B5E;
 }
 
 .content-preview {
@@ -420,16 +420,16 @@
 .tag {
   padding: 8px 16px;
   background: #ffffff;
-  border: 2px solid #a4532f;
+  border: 2px solid #3F6B5E;
   border-radius: 20px;
   font-size: 14px;
   font-weight: 500;
-  color: #a4532f;
+  color: #3F6B5E;
   transition: all 0.3s ease;
 }
 
 .tag:hover {
-  background: #a4532f;
+  background: #3F6B5E;
   color: #ffffff;
   transform: scale(1.05);
 }
