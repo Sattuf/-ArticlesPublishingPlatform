@@ -71,6 +71,25 @@ public class AIResilienceTests
     }
 
     [Fact]
+    public async Task GeminiClient_SwitchesToFallbackModelWhenPrimaryStaysOverloaded()
+    {
+        const string busy = "{\"error\":{\"code\":503,\"message\":\"high demand\"}}";
+        var handler = new SequenceHandler(
+            (HttpStatusCode.ServiceUnavailable, busy),
+            (HttpStatusCode.ServiceUnavailable, busy),
+            (HttpStatusCode.ServiceUnavailable, busy),
+            (HttpStatusCode.OK, "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"yedek\"}]}}]}"));
+        var client = CreateClient(handler);
+
+        var text = await client.CompleteAsync(new LlmRequest("system", "user"));
+
+        Assert.Equal("yedek", text);
+        Assert.Equal(4, handler.Calls);
+        Assert.All(handler.Urls.Take(3), u => Assert.Contains("/gemini-3.5-flash-lite:", u));
+        Assert.Contains("/gemini-3.1-flash-lite:", handler.Urls[3]);
+    }
+
+    [Fact]
     public async Task GeminiClient_DoesNotRetryClientErrors()
     {
         var handler = new SequenceHandler((HttpStatusCode.BadRequest, "{\"error\":{\"message\":\"bad\"}}"));
@@ -115,9 +134,11 @@ public class AIResilienceTests
     private sealed class SequenceHandler(params (HttpStatusCode Status, string Body)[] responses) : HttpMessageHandler
     {
         public int Calls { get; private set; }
+        public List<string> Urls { get; } = new();
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Urls.Add(request.RequestUri!.ToString());
             var (status, body) = responses[Math.Min(Calls, responses.Length - 1)];
             Calls++;
             return Task.FromResult(new HttpResponseMessage(status)
