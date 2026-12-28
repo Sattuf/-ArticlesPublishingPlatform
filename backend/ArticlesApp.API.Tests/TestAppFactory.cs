@@ -95,14 +95,15 @@ public class TestAppFactory : WebApplicationFactory<ApplicationDbContext>
         ApplicationUser author,
         string title,
         ArticleStatus status = ArticleStatus.Published,
-        ArticleVisibility visibility = ArticleVisibility.Public)
+        ArticleVisibility visibility = ArticleVisibility.Public,
+        string? content = null)
     {
         using var db = new ApplicationDbContext(Options());
         var article = new Article
         {
             Title = title,
             Slug = title.ToLowerInvariant() + "-" + Guid.NewGuid().ToString("N")[..8],
-            Content = $"<p>{title} body</p>",
+            Content = content ?? $"<p>{title} body</p>",
             AuthorId = author.Id,
             Status = status,
             Visibility = visibility,
