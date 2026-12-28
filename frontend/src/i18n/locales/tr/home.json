@@ -20,7 +20,7 @@
   "upgradeSubject": "Yazar olma talebi",
   "upgradeBody": "Merhaba,\r\n\r\nOkuyucu hesabımın yazar hesabına yükseltilmesini talep ediyorum.\r\n\r\nAd Soyad: [adınız]\r\nE-posta: [e-postanız]\r\n\r\nHakkımda:\r\n[kendinizi ve yazma ilgi alanlarınızı kısaca anlatın]\r\n\r\nYazmak istediğim konular:\r\n[konuları belirtin]\r\n\r\nTeşekkürler",
   "welcomeBefore": "",
-  "welcomeBrand": "SMK'ya",
+  "welcomeBrand": "Varak'a",
   "welcomeAfter": " Hoş Geldiniz",
   "tagline": "Her tüy yayımlanmış bir eser; uzunluğu okuma süresidir.",
   "kindArticle": "Makale",

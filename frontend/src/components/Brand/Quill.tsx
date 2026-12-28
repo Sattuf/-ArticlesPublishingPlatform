@@ -1,4 +1,4 @@
-// SMK marka öğeleri: tüy (kalem) işareti ve yazı logosu.
+// Varak marka öğeleri: tüy (kalem) işareti ve yazı logosu.
 // Tüyün biçimi tek bir SVG yolu olarak tutulur; mozaik kapaklar da aynı yolu kırparak kullanır.
 import { useTranslation } from 'react-i18next'
 
@@ -15,7 +15,7 @@ export function QuillMark({ className = 'h-8 w-6', color = '#E8A481', title }: {
   )
 }
 
-/** Logo: tüy + "SMK" + küçük alt yazı. `tone` koyu zemin için "light" seçilir. */
+/** Logo: tüy + "Varak" + küçük alt yazı. `tone` koyu zemin için "light" seçilir. */
 export function Wordmark({ tone = 'dark', compact = false, markColor }: { tone?: 'dark' | 'light'; compact?: boolean; markColor?: string }) {
   const { t } = useTranslation()
   const ink = tone === 'dark' ? 'text-ink' : 'text-cream'
@@ -23,7 +23,7 @@ export function Wordmark({ tone = 'dark', compact = false, markColor }: { tone?:
     <span className="flex items-center gap-2.5">
       <QuillMark className="h-9 w-7 shrink-0" color={markColor ?? (tone === 'dark' ? '#A4532F' : '#E8A481')} />
       <span className="flex flex-col leading-none">
-        <span className={`font-display text-[1.35rem] font-bold tracking-[0.06em] ${ink}`}>{t('nav.brand')}</span>
+        <span className={`font-display text-[1.35rem] font-bold tracking-[0.02em] ${ink}`}>{t('nav.brand')}</span>
         {!compact && (
           <span className={`mt-1 whitespace-nowrap text-[0.62rem] font-medium uppercase tracking-[0.18em] ${tone === 'dark' ? 'text-gray-600' : 'text-sand'}`}>
             {t('nav.brandTagline')}
