@@ -1,244 +1,226 @@
 ### ========================================
-### اختبارات APIs الذكاء الاصطناعي
+### Yapay zekâ ve temel API uç noktaları için örnek istekler
+### VS Code "REST Client" veya JetBrains HTTP istemcisiyle çalıştırılabilir.
+### Sunucu: ./run-local.sh (veya .\run-local.ps1) ile http://localhost:5001
 ### ========================================
 
 @baseUrl = http://localhost:5001/api
+# Aşağıdaki "Deneme girişi" isteğinin yanıtındaki token değerini buraya yapıştırın.
 @token = YOUR_TOKEN_HERE
 
 ### ========================================
-### 1. التسجيل والدخول
+### 1. Kimlik doğrulama
 ### ========================================
 
-### إنشاء حساب (يبدأ بصلاحية قارئ)
+### Deneme girişi (yalnızca Development): Admin, Author veya Reader
+POST {{baseUrl}}/dev-auth/login
+Content-Type: application/json
+
+{ "role": "Author" }
+
+### Kayıt (yeni hesap Okuyucu rolüyle başlar; şifre en az 8 karakter ve bir rakam)
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "displayName": "كاتب تجريبي",
-  "email": "author@test.com",
-  "password": "Test1234"
+  "displayName": "Deneme Yazar",
+  "email": "yazar@ornek.com",
+  "password": "Deneme1234"
 }
 
-### تسجيل دخول
+### E-posta ile giriş
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "author@test.com",
-  "password": "Test1234"
+  "email": "yazar@ornek.com",
+  "password": "Deneme1234"
 }
 
+### Google ile giriş: idToken, arayüzdeki Google düğmesinin verdiği kimlik belirtecidir
+POST {{baseUrl}}/auth/google-login
+Content-Type: application/json
+
+{ "idToken": "GOOGLE_ID_TOKEN" }
+
 ### ========================================
-### 2. البحث الذكي (لا يحتاج Token)
+### 2. Akademik yapay zekâ araçları (oturum gerekir; kullanıcı başına dakikada 20 istek)
+### Kaynak olarak text, articleId veya chapterId verilir.
 ### ========================================
 
-### بحث دلالي
-GET {{baseUrl}}/ai/search?query=الذكاء الاصطناعي&page=1&pageSize=10
+### Sağlayıcı durumu (Gemini, OpenAI veya Local)
+GET {{baseUrl}}/academic-ai/status
+Authorization: Bearer {{token}}
 
-### اقتراحات البحث
-GET {{baseUrl}}/ai/search/suggestions?query=ذكاء
-
-### بحث متقدم
-POST {{baseUrl}}/ai/search/advanced
+### Özet + ana noktalar (length: short / medium / long)
+POST {{baseUrl}}/academic-ai/summarize
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "query": "الذكاء الاصطناعي",
-  "page": 1,
-  "pageSize": 10,
-  "sortBy": 0
+  "text": "Transformer mimarisi, yineleme ve evrişim yerine yalnızca dikkat mekanizmasına dayanır. Çok başlı dikkat, modelin farklı konumlardaki bilgilere aynı anda odaklanmasını sağlar. Konum kodlaması, sözcüklerin sırasını modele iletir. Bu yapı eğitimi paralelleştirir ve çeviri görevlerinde önceki modellerden daha iyi sonuç verir.",
+  "length": "short"
 }
 
-### استخراج كلمات مفتاحية
+### Bir makalenin özeti (makale sunucuda yüklenir; okuma yetkisi denetlenir)
+POST {{baseUrl}}/academic-ai/summarize
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "articleId": 1, "length": "medium" }
+
+### Anahtar kavramlar
+POST {{baseUrl}}/academic-ai/concepts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "articleId": 1, "maxConcepts": 8 }
+
+### Kontrol soruları
+POST {{baseUrl}}/academic-ai/questions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "articleId": 1, "count": 5, "types": ["multiple_choice", "true_false", "open_ended"], "difficulty": "medium" }
+
+### Dil bilgisi ve yazım denetimi
+POST {{baseUrl}}/academic-ai/grammar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "text": "Bu calisma bir kac yazim hatasi iceriyor ve noktalama eksik" }
+
+### Stil iyileştirme (goal: academic / formal / concise / clarity)
+POST {{baseUrl}}/academic-ai/style
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "text": "Bu yöntem çok iyi çalışıyor ve bence herkes kullanmalı.", "goal": "academic" }
+
+### Yeniden yazım (mode: academic / standard / simplify / expand)
+POST {{baseUrl}}/academic-ai/paraphrase
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "text": "Dikkat mekanizması, modelin girdinin önemli kısımlarına odaklanmasını sağlar.", "mode": "simplify" }
+
+### ========================================
+### 3. Arama ve yazım yardımcıları (yerel algoritmalar)
+### ========================================
+
+### Arama (oturum gerekmez)
+GET {{baseUrl}}/ai/search?query=yapay%20zek%C3%A2&page=1&pageSize=10
+
+### Arama önerileri
+GET {{baseUrl}}/ai/search/suggestions?query=yapay
+
+### Anahtar kelime çıkarma
 POST {{baseUrl}}/ai/extract-keywords
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً."
-}
+{ "content": "Yapay zekâ, makine öğrenmesi ve doğal dil işleme modern bilgisayar biliminin temel alanlarıdır." }
 
-### ========================================
-### 3. مساعد الكتابة (يحتاج Token)
-### ========================================
-
-### تحسين النص
-POST {{baseUrl}}/ai/writing/improve
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "content": "هذا   نص  يحتاج  تحسين .يوجد  مسافات  زائدة"
-}
-
-### توليد عناوين
+### Başlık önerileri
 POST {{baseUrl}}/ai/writing/generate-titles?count=5
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "content": "الذكاء الاصطناعي يغير العالم. التطبيقات متعددة في كل المجالات. المستقبل واعد بإمكانيات لا حصر لها."
-}
+{ "content": "Yapay zekâ akademik okumayı değiştiriyor. Özetleme ve kavram çıkarma araçları öğrencilere zaman kazandırıyor." }
 
-### اقتراح تاجات
-POST {{baseUrl}}/ai/writing/suggest-tags?count=10
+### Etiket önerileri
+POST {{baseUrl}}/ai/writing/suggest-tags?count=8
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "content": "الذكاء الاصطناعي والتعلم الآلي ومعالجة اللغات الطبيعية والرؤية الحاسوبية هي من أهم مجالات التقنية الحديثة."
-}
+{ "content": "Yapay zekâ, makine öğrenmesi ve doğal dil işleme modern bilgisayar biliminin temel alanlarıdır." }
 
-### تحليل قابلية القراءة
+### Okunabilirlik analizi
 POST {{baseUrl}}/ai/writing/analyze-readability
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية. تطبيقات الذكاء الاصطناعي موجودة في كل مكان من حولنا، من المساعدات الصوتية إلى السيارات ذاتية القيادة. المستقبل يحمل إمكانيات لا حصر لها لهذه التقنية المذهلة."
-}
+{ "content": "Yapay zekâ, insan zekâsı gerektiren görevleri yerine getiren sistemler geliştiren bir bilgisayar bilimi dalıdır. Makine öğrenmesi bu alanın en önemli alt dalıdır." }
 
-### توليد ملخص
-POST {{baseUrl}}/ai/writing/generate-summary?maxLength=200
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية."
-}
-
-### فحص القواعد
-POST {{baseUrl}}/ai/writing/check-grammar
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "content": "هذا  نص  للاختبار .يوجد  مسافات  زائدة"
-}
-
-### ========================================
-### 4. التلخيص التلقائي (يحتاج Token)
-### ========================================
-
-### توليد ملخص تلقائي
-POST {{baseUrl}}/summarization/generate
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية. تطبيقات الذكاء الاصطناعي موجودة في كل مكان من حولنا، من المساعدات الصوتية إلى السيارات ذاتية القيادة. المستقبل يحمل إمكانيات لا حصر لها لهذه التقنية المذهلة. التطور السريع في هذا المجال يفتح آفاقاً جديدة للابتكار والتقدم.",
-  "maxSentences": 3
-}
-
-### استخراج النقاط الرئيسية
-POST {{baseUrl}}/summarization/key-points
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية. تطبيقات الذكاء الاصطناعي موجودة في كل مكان من حولنا.",
-  "maxPoints": 5
-}
-
-### توليد ملخص قصير
+### Kısa özet (yerel TextRank)
 POST {{baseUrl}}/summarization/short-summary
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً.",
-  "maxWords": 50
-}
+{ "content": "Yapay zekâ, insan zekâsı gerektiren görevleri yerine getiren sistemler geliştiren bir bilgisayar bilimi dalıdır. Makine öğrenmesi bu alanın en önemli alt dalıdır. Derin öğrenme ise çok katmanlı sinir ağlarını kullanır." }
 
 ### ========================================
-### 5. كشف الانتحال (يحتاج Token)
+### 4. İntihal ve içerik denetimi
 ### ========================================
 
-### فحص الانتحال
+### İntihal denetimi (platformdaki makalelerle karşılaştırır)
 POST {{baseUrl}}/plagiarism/check
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "content": "الذكاء الاصطناعي هو فرع من علوم الحاسوب يهتم بإنشاء أنظمة قادرة على أداء مهام تتطلب ذكاءً بشرياً. يشمل ذلك التعلم الآلي، معالجة اللغات الطبيعية، والرؤية الحاسوبية."
-}
+{ "content": "Transformer mimarisi yalnızca dikkat mekanizmasına dayanır ve eğitimi paralelleştirir." }
 
-### مقارنة مقالين
+### İki metnin benzerliği
 POST {{baseUrl}}/plagiarism/similarity
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "content1": "الذكاء الاصطناعي يغير العالم",
-  "content2": "الذكاء الاصطناعي يحدث ثورة في العالم"
+  "content1": "Yapay zekâ dünyayı değiştiriyor",
+  "content2": "Yapay zekâ dünyada devrim yapıyor"
 }
 
-### نسبة التشابه بين مقالين
-GET {{baseUrl}}/plagiarism/similarity/1/2
-Authorization: Bearer {{token}}
-
-### ========================================
-### 6. مراقبة المحتوى (يحتاج Token)
-### ========================================
-
-### مراقبة مقال
+### Makale denetimi (Yazar/Yönetici)
 POST {{baseUrl}}/contentmoderation/moderate-article
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "content": "هذا محتوى نظيف وآمن للنشر. يتحدث عن الذكاء الاصطناعي وتطبيقاته المختلفة."
-}
+{ "content": "Bu içerik temiz ve yayına uygundur; yapay zekânın eğitimdeki uygulamalarını anlatır." }
 
-### مراقبة تعليق
+### Yorum denetimi
 POST {{baseUrl}}/contentmoderation/moderate-comment
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "comment": "تعليق جيد ومفيد"
-}
+{ "content": "Çok faydalı bir yazı, teşekkürler." }
 
 ### ========================================
-### 7. التوصيات
+### 5. Öneriler
 ### ========================================
 
-### توصيات مخصصة (يحتاج Token)
+### Kişiye özel öneriler (beğeni, yorum ve yazılan makalelerden çıkarılan ilgi alanları)
 GET {{baseUrl}}/ai/recommendations/personalized?count=10
 Authorization: Bearer {{token}}
 
-### مقالات مشابهة (لا يحتاج Token)
+### Benzer makaleler (oturum gerekmez)
 GET {{baseUrl}}/ai/recommendations/similar/1?count=5
 
-### المقالات الرائجة (لا يحتاج Token)
+### Popüler makaleler (oturum gerekmez)
 GET {{baseUrl}}/ai/recommendations/trending?count=10
 
-
 ### ========================================
-### 8. التحليلات (يحتاج Token)
+### 6. Analiz
 ### ========================================
 
-### تحليل سلوك المستخدم
+### Kullanıcı davranışı (oturum gerekir)
 GET {{baseUrl}}/analytics/user-behavior
 Authorization: Bearer {{token}}
 
-### التنبؤ بالاتجاهات
-GET {{baseUrl}}/analytics/predict-trends?days=7
-Authorization: Bearer {{token}}
+### Eğilimler (oturum gerekmez)
+GET {{baseUrl}}/analytics/trends?days=7
 
-### أداء المحتوى
-GET {{baseUrl}}/analytics/content-performance/1
+### Makale performansı (Yazar/Yönetici)
+GET {{baseUrl}}/analytics/article-performance/1
 Authorization: Bearer {{token}}
 
 ### ========================================
-### 9. Health Check (لا يحتاج Token)
+### 7. Sağlık denetimi (oturum gerekmez)
 ### ========================================
 
-### فحص صحة النظام
-GET {{baseUrl}}/../health
+GET http://localhost:5001/health
 
-### فحص الجاهزية
-GET {{baseUrl}}/../health/ready
+###
+GET http://localhost:5001/health/ready
 
-### فحص التشغيل
-GET {{baseUrl}}/../health/live
+###
+GET http://localhost:5001/health/live

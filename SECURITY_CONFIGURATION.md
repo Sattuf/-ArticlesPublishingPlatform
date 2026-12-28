@@ -12,7 +12,7 @@ Bu belge, platformdaki güvenlik önlemlerini ve üretime geçmeden önce yapıl
 | Hesap kilitleme | 5 hatalı denemeden sonra hesap 15 dakika kilitlenir. |
 | Hesap sızdırmama | Yanlış şifre ve kayıtsız e-posta için aynı yanıt verilir. |
 | JWT denetimi | Belirteç her istekte hesabın güncel durumuyla (aktif/pasif, rol) karşılaştırılır. |
-| İstek sınırlama | IP başına dakikada: genel 300, giriş 10, yapay zekâ 60 istek. |
+| İstek sınırlama | IP başına dakikada: genel 300, giriş 10, yerel yapay zekâ araçları 60 istek. Ücretli LLM araçları (`/api/academic-ai`) kullanıcı başına dakikada 20 istekle sınırlıdır (`AISettings:RequestsPerMinute`). |
 | XSS koruması | Makale HTML'i sunucuda temizlenir; yalnızca YouTube gömmelerine izin verilir. |
 | Güvenlik başlıkları | `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`. |
 | Gizli anahtarlar | Gemini anahtarı yalnızca git dışı `gemini.env` dosyasında tutulur ve URL yerine istek başlığında gönderilir. |

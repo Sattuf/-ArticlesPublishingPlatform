@@ -143,13 +143,14 @@ http://localhost:5173/login adresinden deneme hesabıyla (Yönetici / Yazar / Ok
 | `OPENAI_MODEL` | Model adı | `gpt-4o-mini` |
 | `OPENAI_BASE_URL` | OpenAI uyumlu uç nokta | `https://api.openai.com/v1` |
 | `GEMINI_API_KEY` | Google Gemini API anahtarı | — |
-| `GEMINI_MODEL` | Model adı | `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Model adı | `gemini-3.5-flash-lite` |
+| `GEMINI_FALLBACK_MODEL` | Ana model yoğunken (503/429) bir kez denenen yedek model; boş bırakılırsa kapalıdır | `gemini-3.1-flash-lite` |
 | `AI_PROVIDER` | `OpenAI`, `Gemini` veya `Local` | anahtarı olan ilk sağlayıcı |
 
 ## Testler
 
 ```bash
-cd backend/ArticlesApp.API.Tests && dotnet test     # 83 entegrasyon testi
+cd backend/ArticlesApp.API.Tests && dotnet test     # 101 entegrasyon ve birim testi
 cd frontend && npm run lint && npm run build         # ESLint + TypeScript tip kontrolü + derleme
 ```
 
