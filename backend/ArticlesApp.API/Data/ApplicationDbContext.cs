@@ -75,6 +75,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany(t => t.ArticleTags)
                 .HasForeignKey(at => at.TagId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Silinmiş (soft delete) makalenin bağlı kayıtları da gizlenir; aksi hâlde Article gezintisi null kalır.
+            entity.HasQueryFilter(e => !e.Article.IsDeleted);
         });
 
         // Yorum yapılandırması
@@ -97,6 +100,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany(c => c.Replies)
                 .HasForeignKey(e => e.ParentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Silinmiş (soft delete) makalenin bağlı kayıtları da gizlenir; aksi hâlde Article gezintisi null kalır.
+            entity.HasQueryFilter(e => !e.Article.IsDeleted);
         });
 
         // Tepki yapılandırması
@@ -113,6 +119,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(e => e.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Silinmiş (soft delete) makalenin bağlı kayıtları da gizlenir; aksi hâlde Article gezintisi null kalır.
+            entity.HasQueryFilter(e => !e.Article.IsDeleted);
         });
 
         // Yükleme yapılandırması
@@ -150,6 +159,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(e => new { e.SeriesId, e.Order }).IsUnique(); // Seri içinde sıranın benzersiz olmasını sağla
             entity.Property(e => e.Order).IsRequired();
+
+            // Silinmiş (soft delete) makalenin bağlı kayıtları da gizlenir; aksi hâlde Article gezintisi null kalır.
+            entity.HasQueryFilter(e => !e.Article.IsDeleted);
         });
 
         // Kitap yapılandırması

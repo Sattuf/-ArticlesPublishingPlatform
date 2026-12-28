@@ -176,8 +176,8 @@ public class AdminController : ControllerBase
 
         // Makaleler, yorumlar ve yüklemeler sahipleriyle birlikte silinmemelidir; veritabanı da buna izin vermez.
         var hasContent = await _context.Articles.IgnoreQueryFilters().AnyAsync(a => a.AuthorId == id)
-            || await _context.Comments.AnyAsync(c => c.UserId == id)
-            || await _context.Reactions.AnyAsync(r => r.UserId == id)
+            || await _context.Comments.IgnoreQueryFilters().AnyAsync(c => c.UserId == id)
+            || await _context.Reactions.IgnoreQueryFilters().AnyAsync(r => r.UserId == id)
             || await _context.Uploads.AnyAsync(u => u.UploadedBy == id)
             || await _context.ArticleSeries.AnyAsync(s => s.AuthorId == id);
         if (hasContent)
