@@ -89,7 +89,7 @@
 }
 
 .activity-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #14213c 0%, #2b3f6b 100%);
   border-radius: 12px;
   padding: 24px;
   color: #ffffff;
@@ -295,7 +295,7 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #14213c 0%, #2b3f6b 100%);
   color: #ffffff;
   border-radius: 50%;
   font-size: 16px;

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Clock, Eye, ThumbsUp, User } from 'lucide-react';
 import SmartSearchBar from '../components/AI/SmartSearchBar';
+import ArticlesBrowse from '../components/Article/ArticlesBrowse';
 import aiService from '../services/aiService';
 import { useTranslation } from 'react-i18next';
 import { localeOf } from '../i18n';
@@ -48,12 +49,14 @@ const SearchResultsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4 max-w-6xl">
+    <div>
+      <div className="mx-auto max-w-6xl">
         {/* Arama çubuğu */}
         <div className="mb-8">
           <SmartSearchBar onSearch={handleSearch} placeholder={t('search.placeholder')} />
         </div>
+
+        {!query && <ArticlesBrowse />}
 
         {/* Sonuç başlığı */}
         {results && (
@@ -132,7 +135,7 @@ const SearchResultsPage = () => {
                 )}
 
                 {/* Yazar, tarih ve sayılar */}
-                <div className="flex items-center gap-6 text-sm text-gray-500">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-gray-500">
                   <div className="flex items-center gap-1">
                     <User className="w-4 h-4" />
                     <span>{article.authorName}</span>

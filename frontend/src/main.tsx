@@ -9,6 +9,16 @@ import { Toaster } from 'react-hot-toast'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import App from './App'
 import { store } from './store/store'
+// Yazı tipleri: Alexandria (arayüz) ve Markazi Text (uzun okuma); Türkçe ve Arapça harfleri kapsar
+import '@fontsource/alexandria/300.css'
+import '@fontsource/alexandria/400.css'
+import '@fontsource/alexandria/500.css'
+import '@fontsource/alexandria/600.css'
+import '@fontsource/alexandria/700.css'
+import '@fontsource/markazi-text/400.css'
+import '@fontsource/markazi-text/500.css'
+import '@fontsource/markazi-text/600.css'
+import '@fontsource/markazi-text/700.css'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

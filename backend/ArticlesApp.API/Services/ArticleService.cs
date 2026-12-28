@@ -460,6 +460,18 @@ public class ArticleService : IArticleService
         return slug.Trim('-');
     }
 
+    private static readonly Regex HtmlTag = new("<[^>]+>", RegexOptions.Compiled);
+    private static readonly Regex Whitespace = new(@"\s+", RegexOptions.Compiled);
+
+    /// <summary>HTML etiketleri çıkarıldıktan sonra kelime sayısına göre okuma süresi (en az 1 dakika).</summary>
+    internal static int ReadingMinutesOf(string? html)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return 1;
+        var text = System.Net.WebUtility.HtmlDecode(HtmlTag.Replace(html, " "));
+        var words = Whitespace.Split(text.Trim()).Count(w => w.Length > 0);
+        return Math.Max(1, (int)Math.Round(words / 200.0, MidpointRounding.AwayFromZero));
+    }
+
     private static ArticleResponse MapToArticleResponse(Article article)
     {
 	        var seriesItem = article.SeriesItems.FirstOrDefault();
@@ -484,6 +496,7 @@ public class ArticleService : IArticleService
 	            CreatedAt = article.CreatedAt,
 	            UpdatedAt = article.UpdatedAt,
 	            ViewCount = article.ViewCount,
+	            ReadingMinutes = ReadingMinutesOf(article.Content),
 	            VersionNumber = article.VersionNumber,
             Author = new AuthorInfo
             {
@@ -555,6 +568,7 @@ public class ArticleService : IArticleService
 	            PublishedAt = article.PublishedAt,
 	            CreatedAt = article.CreatedAt,
 	            ViewCount = article.ViewCount,
+	            ReadingMinutes = ReadingMinutesOf(article.Content),
             Author = new AuthorInfo
             {
                 Id = article.Author.Id,
