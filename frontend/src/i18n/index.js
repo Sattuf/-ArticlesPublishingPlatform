@@ -38,6 +38,7 @@ i18n.use(initReactI18next).init({
   fallbackLng: 'tr',
   interpolation: { escapeValue: false }, // React zaten XSS'e karşı kaçış yapar
   returnNull: false,
+  returnEmptyString: true, // boş çeviriler (ör. home.welcomeBefore) anahtar adı olarak görünmesin
 })
 
 applyDocumentLanguage(initialLanguage)

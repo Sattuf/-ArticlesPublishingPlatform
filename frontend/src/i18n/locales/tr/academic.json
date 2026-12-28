@@ -1,0 +1,117 @@
+{
+  "assistantTitle": "Akıllı Akademik Asistan",
+  "readerTitle": "Akıllı Okuma Asistanı",
+  "writerTitle": "Akademik Yazım Asistanı",
+  "poweredBy": "Büyük dil modelleriyle çalışır (Gemini / OpenAI)",
+  "loginLink": "Giriş yapın",
+  "loginToUse": "akıllı özetleme, kavram çıkarma ve tekrar sorularını kullanmak için.",
+  "enterTextFirst": "Önce bir metin girin",
+  "outputLanguage": "Çıktı dili",
+  "langAuto": "Metnin dili",
+  "langTr": "Türkçe",
+  "langEn": "İngilizce",
+  "langAr": "Arapça",
+  "tabs": {
+    "summary": "Özet",
+    "concepts": "Kavramlar",
+    "quiz": "Tekrar soruları",
+    "language": "Dil ve üslup"
+  },
+  "meta": {
+    "local": "Yerel algoritma",
+    "truncated": "Metnin yalnızca ilk bölümü kullanıldı",
+    "duration": "{{seconds}} sn"
+  },
+  "copy": "Kopyala",
+  "copied": "Kopyalandı",
+  "copyFailed": "Kopyalanamadı",
+  "rateLimited": "Yapay zekâ istek sınırını aştınız. Bir dakika bekleyip tekrar deneyin.",
+  "unexpected": "Beklenmeyen bir hata oluştu",
+  "summary": {
+    "short": "Kısa",
+    "medium": "Orta",
+    "long": "Ayrıntılı",
+    "run": "Özet oluştur",
+    "running": "Özetleniyor...",
+    "title": "Özet",
+    "keyPoints": "Ana noktalar",
+    "words": "{{from}} kelime → {{to}} kelime",
+    "chunks": " · Uzun metin {{count}} parçada özetlenip birleştirildi"
+  },
+  "concepts": {
+    "count": "Kavram sayısı",
+    "run": "Kavramları çıkar",
+    "running": "Çıkarılıyor...",
+    "importance": "Önem {{value}}/5",
+    "keywords": "Anahtar kelimeler"
+  },
+  "quiz": {
+    "count": "Sayı",
+    "easy": "Kolay",
+    "medium": "Orta",
+    "hard": "Zor",
+    "types": {
+      "multiple_choice": "Çoktan seçmeli",
+      "true_false": "Doğru / Yanlış",
+      "open_ended": "Açık uçlu"
+    },
+    "run": "Soruları oluştur",
+    "running": "Sorular oluşturuluyor...",
+    "score": "Puan:",
+    "answeredCount": " ({{count}} yanıtlandı)",
+    "retry": "Tekrar dene",
+    "none": "Hiç soru oluşturulmadı. Daha uzun bir metin deneyin.",
+    "q": "S{{n}}",
+    "yourAnswer": "Cevabınızı buraya yazın...",
+    "modelAnswer": "Örnek cevap: ",
+    "showAnswer": "Örnek cevabı göster",
+    "explanation": "Açıklama: "
+  },
+  "language": {
+    "minSentence": "En az bir tam cümlelik metin girin.",
+    "grammar": "Dil bilgisi denetimi",
+    "style": "Üslup iyileştirme",
+    "paraphrase": "Yeniden ifade etme",
+    "goals": {
+      "academic": "Akademik",
+      "formal": "Resmî",
+      "concise": "Kısa ve öz",
+      "clear": "Daha anlaşılır"
+    },
+    "modes": {
+      "academic": "Akademik",
+      "standard": "Standart",
+      "simplify": "Sadeleştir",
+      "expand": "Genişlet"
+    },
+    "run": "Çalıştır",
+    "running": "İşleniyor...",
+    "score": "Dil kalitesi {{score}}/100",
+    "noIssues": "Hata bulunmadı.",
+    "issueTypes": {
+      "grammar": "Dil bilgisi",
+      "spelling": "Yazım",
+      "punctuation": "Noktalama",
+      "style": "Üslup",
+      "clarity": "Anlaşılırlık"
+    },
+    "output": "Sonuç metni",
+    "apply": "Metni sonuçla değiştir",
+    "alternatives": "Alternatif ifadeler"
+  },
+  "studio": {
+    "title": "Akademik Yapay Zekâ Stüdyosu",
+    "intro": "Bir makalenin veya kitap bölümünün metnini yapıştırın; özet, temel kavramlar ve etkileşimli tekrar soruları alın ya da dil bilgisini denetleyip üslubunu iyileştirin ve yeniden ifade edin.",
+    "introLang": "Sonuçlar varsayılan olarak metnin kendi dilinde yazılır; özet, kavram ve sorular için çıktı dilini değiştirebilirsiniz.",
+    "active": "Etkin sağlayıcı: {{provider}}",
+    "noKey": "LLM anahtarı tanımlı değil — araçlar basitleştirilmiş yerel algoritmalarla çalışıyor",
+    "text": "Metin",
+    "words": "{{count}} kelime",
+    "sample": "Örnek metin",
+    "clear": "Temizle",
+    "placeholder": "Akademik metni buraya yapıştırın...",
+    "tools": "Araçlar"
+  },
+  "editorApplyConfirm": "Makalenin içeriği sonuç metniyle değiştirilecek (biçimlendirme kaybolur). Devam edilsin mi?",
+  "editorApplied": "İçerik güncellendi"
+}

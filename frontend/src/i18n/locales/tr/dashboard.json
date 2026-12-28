@@ -1,4 +1,12 @@
 {
   "newHint": "Yeni bir makale yazmaya başlayın",
-  "myHint": "Yayınlanmış makalelerinizi ve taslaklarınızı yönetin"
+  "myHint": "Yayınlanmış makalelerinizi ve taslaklarınızı yönetin",
+  "myBooks": "Kitaplarım",
+  "myBooksHint": "Kitap oluşturun, bölümlerini düzenleyin ve yayımlayın",
+  "aiStudio": "Yapay Zekâ Stüdyosu",
+  "aiStudioHint": "Özet, kavramlar, sorular, dil denetimi ve yeniden ifade",
+  "series": "Seriler",
+  "seriesHint": "Birbiriyle bağlantılı makaleleri bir seride toplayın",
+  "analytics": "İçerik istatistikleri",
+  "analyticsHint": "Okunma ve etkileşim istatistikleri"
 }

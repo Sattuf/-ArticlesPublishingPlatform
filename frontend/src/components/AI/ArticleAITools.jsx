@@ -350,6 +350,7 @@ const ArticleAITools = ({ onContentGenerated }) => {
                 <h4>📄 {t('editor.content')}:</h4>
                 <div
                   className="content-html"
+                  dir="auto"
                   dangerouslySetInnerHTML={{ __html: generatedContent.content }}
                 />
               </div>

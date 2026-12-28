@@ -1,9 +1,16 @@
 // Korumalı sayfa sarmalayıcısı: giriş yapılmamışsa giriş sayfasına, rol yetmiyorsa ana sayfaya yönlendirir.
+import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useCurrentUser } from '../../store/hooks'
+import type { UserRole } from '../../types/models'
 
-function ProtectedRoute({ children, allowedRoles = [] }) {
-  const { user } = useSelector((state) => state.auth)
+interface Props {
+  children: ReactNode
+  allowedRoles?: UserRole[]
+}
+
+function ProtectedRoute({ children, allowedRoles = [] }: Props) {
+  const user = useCurrentUser()
 
   if (!user) {
     return <Navigate to="/login" replace />
@@ -13,7 +20,7 @@ function ProtectedRoute({ children, allowedRoles = [] }) {
     return <Navigate to="/" replace />
   }
 
-  return children
+  return <>{children}</>
 }
 
 export default ProtectedRoute

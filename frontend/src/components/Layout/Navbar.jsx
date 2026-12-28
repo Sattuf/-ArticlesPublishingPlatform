@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { logout } from '../../store/slices/authSlice'
-import { Home, PenTool, User, LogOut, Users, Menu, X, ChevronDown, BarChart3, Newspaper } from 'lucide-react'
+import { Home, PenTool, User, LogOut, Users, Menu, X, ChevronDown, BarChart3, Newspaper, Library, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../Common/LanguageSwitcher'
@@ -49,6 +49,22 @@ function Navbar() {
               <Home className="w-5 h-5" />
               <span>{t('nav.home')}</span>
             </Link>
+            <Link
+              to="/books"
+              className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
+            >
+              <Library className="w-5 h-5" />
+              <span>{t('nav.books')}</span>
+            </Link>
+            {user && (
+              <Link
+                to="/ai-studio"
+                className="flex items-center gap-2 text-gray-700 hover:text-primary-600 font-medium transition-colors"
+              >
+                <Sparkles className="w-5 h-5" />
+                <span>{t('nav.aiStudio')}</span>
+              </Link>
+            )}
 
             <LanguageSwitcher />
 
@@ -178,6 +194,24 @@ function Navbar() {
                 <Home className="w-5 h-5 text-gray-600" />
                 <span className="text-gray-700 font-medium">{t('nav.home')}</span>
               </Link>
+              <Link
+                to="/books"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                <Library className="w-5 h-5 text-gray-600" />
+                <span className="text-gray-700 font-medium">{t('nav.books')}</span>
+              </Link>
+              {user && (
+                <Link
+                  to="/ai-studio"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <Sparkles className="w-5 h-5 text-gray-600" />
+                  <span className="text-gray-700 font-medium">{t('nav.aiStudio')}</span>
+                </Link>
+              )}
 
               <LanguageSwitcher className="px-4 py-3" />
 
