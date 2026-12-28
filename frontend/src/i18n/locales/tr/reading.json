@@ -1,0 +1,13 @@
+{
+  "modeLabel": "Okuma kipi",
+  "modeDay": "Gündüz",
+  "modeNight": "Gece",
+  "modePaper": "Kâğıt",
+  "contents": "İçindekiler",
+  "minutesLeft": "yaklaşık {{n}} dakika kaldı",
+  "finished": "Okuma tamamlandı",
+  "progress": "Okuma ilerlemesi",
+  "readingTime": "{{n}} dk okuma",
+  "assistant": "Okuma asistanı",
+  "backToTop": "Başa dön"
+}

@@ -74,6 +74,8 @@ public class ArticleResponse
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public int ViewCount { get; set; }
+    /// <summary>Tahmini okuma süresi (dakika, dakikada ~200 kelime).</summary>
+    public int ReadingMinutes { get; set; }
     public int VersionNumber { get; set; }
 
     public AuthorInfo Author { get; set; } = null!;
@@ -96,6 +98,8 @@ public class ArticleListItemResponse
     public DateTime? PublishedAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public int ViewCount { get; set; }
+    /// <summary>Tahmini okuma süresi (dakika, dakikada ~200 kelime).</summary>
+    public int ReadingMinutes { get; set; }
 
     public AuthorInfo Author { get; set; } = null!;
     public CategoryInfo? Category { get; set; }

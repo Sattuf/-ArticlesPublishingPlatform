@@ -33,20 +33,20 @@ export default function BookPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <div className="flex flex-col gap-8 rounded-2xl bg-white p-6 shadow-md md:flex-row">
-        <div className="mx-auto aspect-[3/4] w-48 shrink-0 overflow-hidden rounded-xl shadow-lg md:mx-0">
-          <BookCover title={book.title} url={book.coverImageUrl} />
+      <div className="flex flex-col gap-10 border-b border-ink/15 pb-10 md:flex-row">
+        <div className="mx-auto aspect-[2/3] w-52 shrink-0 overflow-hidden shadow-large md:mx-0 md:w-60">
+          <BookCover title={book.title} author={book.author.displayName} url={book.coverImageUrl} />
         </div>
         <div className="flex-1 space-y-3">
           {book.status !== BookStatus.Published && (
             <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">{t('books.draftBadge')}</span>
           )}
-          <h1 className="text-3xl font-extrabold text-gray-900">{book.title}</h1>
-          {book.subtitle && <p className="text-lg text-gray-600">{book.subtitle}</p>}
-          <Link to={`/author/${book.author.id}`} className="inline-block font-semibold text-primary-700 hover:underline">
+          <h1 dir="auto" className="font-display text-4xl font-bold leading-tight text-ink md:text-5xl">{book.title}</h1>
+          {book.subtitle && <p dir="auto" className="font-serif text-2xl text-gray-600">{book.subtitle}</p>}
+          <Link to={`/author/${book.author.id}`} className="inline-block font-semibold text-rust hover:underline">
             {book.author.displayName}
           </Link>
-          {book.description && <p className="leading-8 text-gray-700">{book.description}</p>}
+          {book.description && <p dir="auto" className="max-w-2xl font-serif text-xl leading-relaxed text-gray-700">{book.description}</p>}
           <div className="flex flex-wrap gap-4 text-sm text-gray-500">
             <span className="flex items-center gap-1"><BookOpen className="h-4 w-4" /> {t('books.chapters', { count: book.chapterCount })}</span>
             <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> {t('books.readingMinutes', { count: minutes })}</span>
@@ -56,12 +56,12 @@ export default function BookPage() {
           </div>
           <div className="flex flex-wrap gap-3 pt-2">
             {book.chapters[0] && (
-              <Link to={`/books/${book.id}/chapters/${book.chapters[0].id}`} className="rounded-lg bg-primary-600 px-5 py-2 font-semibold text-white hover:bg-primary-700">
+              <Link to={`/books/${book.id}/chapters/${book.chapters[0].id}`} className="inline-flex h-12 items-center bg-ink px-6 font-semibold text-cream hover:bg-night">
                 {t('books.startReading')}
               </Link>
             )}
             {book.canEdit && (
-              <Link to={`/dashboard/books/${book.id}`} className="flex items-center gap-1 rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50">
+              <Link to={`/dashboard/books/${book.id}`} className="flex h-12 items-center gap-1 border-2 border-ink px-4 font-semibold text-ink hover:bg-ink hover:text-cream">
                 <Pencil className="h-4 w-4" /> {t('books.edit')}
               </Link>
             )}
@@ -69,18 +69,18 @@ export default function BookPage() {
         </div>
       </div>
 
-      <section className="rounded-2xl bg-white p-6 shadow-md">
-        <h2 className="mb-4 text-xl font-bold text-gray-800">{t('books.toc')}</h2>
+      <section>
+        <h2 className="mb-4 font-display text-2xl font-semibold text-ink">{t('books.toc')}</h2>
         {book.chapters.length === 0 ? (
           <p className="text-gray-500">{t('books.noChapters')}</p>
         ) : (
-          <ol className="divide-y divide-gray-100">
+          <ol className="divide-y divide-ink/10 border-y border-ink/10">
             {book.chapters.map((c) => (
               <li key={c.id}>
-                <Link to={`/books/${book.id}/chapters/${c.id}`} className="flex items-center justify-between gap-4 py-3 hover:text-primary-700">
+                <Link to={`/books/${book.id}/chapters/${c.id}`} className="group flex items-center justify-between gap-4 py-4">
                   <span className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-50 text-sm font-bold text-primary-700">{c.order}</span>
-                    <span className="font-medium">{c.title}</span>
+                    <span className="w-8 font-serif text-3xl font-semibold leading-none text-peach">{c.order}</span>
+                    <span dir="auto" className="font-serif text-xl font-semibold group-hover:text-rust">{c.title}</span>
                   </span>
                   <span className="shrink-0 text-xs text-gray-400">{t('books.words', { n: c.wordCount.toLocaleString() })}</span>
                 </Link>

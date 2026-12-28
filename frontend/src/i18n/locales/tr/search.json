@@ -6,5 +6,8 @@
   "noResults": "Sonuç bulunamadı",
   "noResultsHint": "Aramanızla eşleşen makale bulunamadı. Farklı anahtar kelimeler deneyin.",
   "showAll": "Tüm sonuçları göster ({{query}})",
-  "noSuggestions": "Öneri yok"
+  "noSuggestions": "Öneri yok",
+  "browseTitle": "Tüm makaleler",
+  "browseIntro": "Platformda yayımlanan makaleler, en yenisi önce. Belirli bir konu için yukarıdaki akıllı aramayı kullanın.",
+  "browseEmpty": "Henüz yayımlanmış makale yok."
 }

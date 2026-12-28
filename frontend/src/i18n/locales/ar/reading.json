@@ -1,0 +1,13 @@
+{
+  "modeLabel": "وضع القراءة",
+  "modeDay": "نهار",
+  "modeNight": "ليل",
+  "modePaper": "ورق",
+  "contents": "المحتويات",
+  "minutesLeft": "بقي نحو {{n}} دقيقة",
+  "finished": "اكتملت القراءة",
+  "progress": "تقدّم القراءة",
+  "readingTime": "{{n}} دقيقة قراءة",
+  "assistant": "مساعد القراءة",
+  "backToTop": "العودة إلى الأعلى"
+}

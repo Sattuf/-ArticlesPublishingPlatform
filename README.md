@@ -47,9 +47,11 @@
 
 ## 🖼️ Ekran görüntüleri
 
-Tüm görüntüler platformun yerelde çalışan sürümünden, gerçek Gemini yanıtlarıyla alınmıştır.
+Görüntüler platformun yerelde çalışan sürümünden alınmıştır. Arayüz SMK kimliğiyle yenilendi: ana sayfada her tüy bir eserdir (uzunluğu okuma süresi), okuma sayfalarında ilerleme çubuğu, içindekiler ve kalan süre ile gündüz / gece / kâğıt kipleri, kütüphanede başlıktan üretilen mozaik kapaklar vardır. Menü dört bölümden oluşur: Keşfet, Makaleler, Kitaplar, Stüdyo.
 
-| Ana sayfa | Giriş (e-posta veya Google ile tek tık) |
+> 05–08 numaralı görüntüler gerçek Gemini yanıtlarını gösterir ve yeni renklerden önce alınmıştır; diğerleri yeni arayüzdendir.
+
+| Ana sayfa (tüy: her tüy bir eser) | Giriş (e-posta veya Google ile tek tık) |
 |---|---|
 | ![Ana sayfa](docs/screenshots/01-ana-sayfa.png) | ![Giriş](docs/screenshots/02-giris-google.png) |
 
@@ -67,11 +69,11 @@ Tüm görüntüler platformun yerelde çalışan sürümünden, gerçek Gemini y
 |---|---|
 | ![Stüdyo](docs/screenshots/08-ai-studyo-dil-bilgisi.png) | ![Kitaplar](docs/screenshots/09-kitaplar.png) |
 
-| Kitap bölümü okuyucu | Yazar paneli |
+| Kitap bölümü okuyucu (kâğıt kipi) | Stüdyo: yazar paneli |
 |---|---|
 | ![Bölüm](docs/screenshots/10-bolum-okuyucu.png) | ![Panel](docs/screenshots/11-yazar-paneli.png) |
 
-| Yönetici istatistikleri | Arapça arayüz (sağdan sola) | Mobil |
+| Yönetici istatistikleri | Arapça arayüz (sağdan sola, gece kipi) | Mobil |
 |---|---|---|
 | ![İstatistik](docs/screenshots/12-yonetici-istatistik.png) | ![Arapça](docs/screenshots/13-arapca-arayuz.png) | ![Mobil](docs/screenshots/14-mobil.png) |
 

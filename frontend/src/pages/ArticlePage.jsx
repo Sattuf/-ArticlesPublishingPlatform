@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom'
 import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchArticleBySlug } from '../store/slices/articlesSlice'
-import { Eye, Calendar, Heart, MessageCircle, Sparkles } from 'lucide-react'
+import { Eye, Calendar, Clock, Heart, MessageCircle, Sparkles } from 'lucide-react'
 import api from '../services/api'
 import toast from 'react-hot-toast'
 import CommentSection from '../components/Article/CommentSection'
 import { useTranslation } from 'react-i18next'
 import { localeOf } from '../i18n'
 import AcademicAssistant from '../components/Academic/AcademicAssistant'
+import ReadingLayout from '../components/Reading/ReadingLayout'
 
 // Makale okuma sayfası: içerik, yazar bilgisi, beğeni, yapay zekâ özeti ve yorumlar.
 function ArticlePage() {
@@ -79,7 +80,7 @@ function ArticlePage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto py-16 flex items-center justify-center">
+      <div className="max-w-4xl mx-auto py-32 flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary-200 border-t-primary-600" />
           <p className="mt-4 text-gray-600">{t('article.loading')}</p>
@@ -90,7 +91,7 @@ function ArticlePage() {
 
   if (!currentArticle) {
     return (
-      <div className="max-w-3xl mx-auto py-16 text-center">
+      <div className="max-w-3xl mx-auto px-5 py-24 text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-50 text-primary-600 mb-4">
           <MessageCircle className="w-8 h-8" />
         </div>
@@ -100,139 +101,90 @@ function ArticlePage() {
     )
   }
 
+  const author = currentArticle.author
+  const isNewAuthor = author.promotedToAuthorAt && new Date() - new Date(author.promotedToAuthorAt) < 12 * 60 * 60 * 1000
+  const num = (n) => (n || 0).toLocaleString(localeOf(i18n.language))
+
   return (
-    <div className="max-w-4xl mx-auto">
-      <article className="bg-white rounded-2xl shadow-soft p-6 md:p-8 lg:p-10">
-        <h1 dir="auto" className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
-          {currentArticle.title}
-        </h1>
-
-        {/* Yazar ve makale bilgileri */}
-        <div className="flex items-center justify-between mb-6 pb-6 border-b">
-          <div className="flex items-center gap-4">
-            {/* Yazar fotoğrafı */}
-            {currentArticle.author.profilePictureUrl ? (
-              <img
-                src={currentArticle.author.profilePictureUrl}
-                alt={currentArticle.author.displayName}
-                className="w-12 h-12 rounded-full object-cover border-2 border-gray-200"
-              />
-            ) : (
-              <div className="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center text-white text-lg font-bold">
-                {currentArticle.author.displayName.charAt(0)}
-              </div>
-            )}
-
-            {/* Yazar bilgisi */}
-            <div className="flex-1">
-              <Link to={`/author/${currentArticle.author.id}`} className="flex items-center gap-2 text-gray-900 font-semibold hover:text-primary-600 transition-colors">
-                {currentArticle.author.displayName}
-              </Link>
-              {currentArticle.author.promotedToAuthorAt &&
-                (new Date() - new Date(currentArticle.author.promotedToAuthorAt)) < 12 * 60 * 60 * 1000 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-md">
-                    <Sparkles size={10} />
-                    <span>{t('article.newAuthor')}</span>
-                  </span>
-                )}
-              {currentArticle.author.bio && (
-                <p className="text-sm text-gray-600 mt-1 max-w-md" title={currentArticle.author.bio}>
-                  {currentArticle.author.bio.length > 80
-                    ? `${currentArticle.author.bio.substring(0, 80)}...`
-                    : currentArticle.author.bio}
-                </p>
+    <ReadingLayout
+      html={currentArticle.content}
+      minutes={currentArticle.readingMinutes || 1}
+      eyebrow={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {currentArticle.category?.name && <span className="font-semibold uppercase tracking-[0.14em] text-[var(--r-acc)]">{currentArticle.category.name}</span>}
+          {currentArticle.seriesInfo && <span>{currentArticle.seriesInfo.title} · {num(currentArticle.seriesInfo.order)}</span>}
+        </span>
+      }
+      header={
+        <>
+          <h1 dir="auto" className="font-display text-4xl font-bold leading-[1.15] md:text-5xl">{currentArticle.title}</h1>
+          {currentArticle.excerpt && <p dir="auto" className="mt-5 font-serif text-2xl leading-snug text-[var(--r-mut)]">{currentArticle.excerpt}</p>}
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link to={`/author/${author.id}`} className="flex items-center gap-3">
+              {author.profilePictureUrl ? (
+                <img src={author.profilePictureUrl} alt="" className="h-11 w-11 rounded-full object-cover" />
+              ) : (
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--r-acc)] text-lg font-bold text-[var(--r-bg)]">{author.displayName.charAt(0)}</span>
               )}
-            </div>
-          </div>
-
-          {/* Tarih ve görüntülenme */}
-          <div className="flex items-center gap-6 text-gray-600 text-sm">
-            <span className="flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
-              {new Date(currentArticle.publishedAt).toLocaleDateString(localeOf(i18n.language))}
-            </span>
-            <span className="flex items-center gap-2">
-              <Eye className="w-4 h-4" />
-              {t('article.viewsCount', { count: currentArticle.viewCount })}
-            </span>
-          </div>
-        </div>
-
-        {
-          currentArticle.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-6">
-              {currentArticle.tags.map((tag, index) => (
-                <span
-                  key={index}
-                  className="bg-primary-50 text-primary-700 px-3 py-1 rounded-full text-sm"
-                >
-                  {tag}
+              <span>
+                <span className="flex items-center gap-2 font-semibold hover:text-[var(--r-acc)]">
+                  {author.displayName}
+                  {isNewAuthor && (
+                    <span className="inline-flex items-center gap-1 bg-peach px-2 py-0.5 text-[0.65rem] font-bold text-ink">
+                      <Sparkles size={10} /> {t('article.newAuthor')}
+                    </span>
+                  )}
                 </span>
+                {author.bio && <span dir="auto" className="block max-w-sm truncate text-sm text-[var(--r-mut)]" title={author.bio}>{author.bio}</span>}
+              </span>
+            </Link>
+            <span className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[var(--r-mut)]">
+              <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{new Date(currentArticle.publishedAt).toLocaleDateString(localeOf(i18n.language), { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{t('reading.readingTime', { n: num(currentArticle.readingMinutes || 1) })}</span>
+              <span className="flex items-center gap-1.5"><Eye className="h-4 w-4" />{t('article.viewsCount', { count: currentArticle.viewCount })}</span>
+            </span>
+          </div>
+        </>
+      }
+      assistant={<AcademicAssistant key={currentArticle.id} getSource={() => ({ articleId: currentArticle.id })} title={t('academic.readerTitle')} />}
+      after={
+        <>
+          {currentArticle.tags.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {currentArticle.tags.map((tag) => (
+                <li key={tag}>
+                  <Link to={`/search?q=${encodeURIComponent(tag)}`} className="block border border-[var(--r-line)] px-3 py-1 text-sm hover:border-[var(--r-acc)] hover:text-[var(--r-acc)]">
+                    {tag}
+                  </Link>
+                </li>
               ))}
-            </div>
-          )
-        }
+            </ul>
+          )}
 
-        <div
-          className="prose max-w-none prose-img:rounded-xl prose-img:shadow-soft prose-img:max-w-full prose-img:h-auto mb-10 leading-relaxed"
-          dir="auto"
-          dangerouslySetInnerHTML={{ __html: currentArticle.content }}
-        />
-
-        {/* LLM okuma asistanı: özet, temel kavramlar, tekrar soruları */}
-        <div className="border-t border-gray-200 pt-6 mt-10">
-          <AcademicAssistant
-            key={currentArticle.id}
-            getSource={() => ({ articleId: currentArticle.id })}
-            title={t('academic.readerTitle')}
-          />
-        </div>
-
-        {/* Etkileşim bölümü */}
-        <div className="border-t border-gray-200 pt-6 mt-8">
-          <div className="flex items-center justify-between">
-            {/* Beğeni düğmesi */}
+          {/* Etkileşim: beğeni ve sayılar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-[var(--r-line)] py-5">
             <button
               onClick={handleLike}
               disabled={isLiking}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${liked
-                ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                } disabled:opacity-50 disabled:cursor-not-allowed`}
+              aria-pressed={liked}
+              className={`flex items-center gap-2 px-5 py-2.5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                liked ? 'bg-[var(--r-acc)] text-[var(--r-bg)]' : 'border border-[var(--r-line)] hover:border-[var(--r-acc)]'
+              }`}
             >
-              <Heart
-                className={`w-5 h-5 transition-all ${liked ? 'fill-red-600' : ''
-                  }`}
-              />
+              <Heart className={`h-5 w-5 ${liked ? 'fill-current' : ''}`} />
               <span>{liked ? t('article.liked') : t('article.like')}</span>
-              <span className="bg-white px-2 py-0.5 rounded-full text-sm">
-                {likeCount}
-              </span>
+              <span className="tabular-nums">{num(likeCount)}</span>
             </button>
-
-            {/* İstatistikler */}
-            <div className="flex items-center gap-6 text-gray-600">
-              <div className="flex items-center gap-2">
-                <Eye className="w-5 h-5" />
-                <span className="font-semibold">{currentArticle.viewCount.toLocaleString(localeOf(i18n.language))}</span>
-                <span className="text-sm">{t('article.views')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MessageCircle className="w-5 h-5" />
-                <span className="font-semibold">{currentArticle.commentsCount || 0}</span>
-                <span className="text-sm">{t('article.comments')}</span>
-              </div>
+            <div className="flex items-center gap-6 text-sm text-[var(--r-mut)]">
+              <span className="flex items-center gap-2"><Eye className="h-4 w-4" />{num(currentArticle.viewCount)} {t('article.views')}</span>
+              <span className="flex items-center gap-2"><MessageCircle className="h-4 w-4" />{num(currentArticle.commentsCount)} {t('article.comments')}</span>
             </div>
           </div>
-        </div>
-      </article >
 
-      {/* Yorumlar bölümü */}
-      < CommentSection
-        articleId={currentArticle.id}
-        authorId={currentArticle.author.id}
-      />
-    </div >
+          <CommentSection articleId={currentArticle.id} authorId={author.id} />
+        </>
+      }
+    />
   )
 }
 

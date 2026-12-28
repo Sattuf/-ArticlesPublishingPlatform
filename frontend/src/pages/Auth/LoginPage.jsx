@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { QuillMark, Wordmark } from '../../components/Brand/Quill'
+import { Mosaic } from '../../components/Brand/Mosaic'
 import { Shield, CheckCircle, Star, Lock, Mail, KeyRound, User, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import GoogleLoginButton from '../../components/GoogleLoginButton'
@@ -65,23 +68,24 @@ function LoginPage({ initialMode = 'login' }) {
   }, [user, navigate])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-600 via-primary-700 to-accent-600 px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-peach px-4 py-10">
       <div className="w-full max-w-6xl">
-        <div className="flex justify-end mb-4">
-          <LanguageSwitcher className="bg-white/90 hover:bg-white" />
+        <div className="flex items-center justify-between mb-6">
+          <Link to="/" aria-label={t('nav.home')}>
+            <Wordmark markColor="#14213C" />
+          </Link>
+          <LanguageSwitcher className="text-ink hover:bg-ink/10" />
         </div>
 
         {/* Ana kart */}
-        <div className="bg-white rounded-3xl shadow-large overflow-hidden">
+        <div className="bg-white shadow-large overflow-hidden">
           <div className="grid lg:grid-cols-2">
             {/* Form tarafı */}
             <div className="order-2 lg:order-1">
               <div className="p-8 lg:p-12 flex flex-col justify-center min-h-[500px]">
                 <div className="text-center mb-8">
-                  <div className="inline-flex items-center justify-center w-20 h-20 bg-primary-100 rounded-full mb-6">
-                    <Shield className="text-primary-600" size={40} />
-                  </div>
-                  <h2 className="text-4xl font-bold text-gray-900 mb-3">
+                  <QuillMark className="mx-auto mb-6 h-16 w-12" color="#A4532F" />
+                  <h2 className="font-display text-4xl font-bold text-ink mb-3">
                     {isRegister ? t('auth.registerTitle') : t('auth.welcome')}
                   </h2>
                   <p className="text-gray-600 text-lg">
@@ -203,15 +207,14 @@ function LoginPage({ initialMode = 'login' }) {
             </div>
 
             {/* Tanıtım tarafı */}
-            <div className="order-1 lg:order-2 hidden lg:flex bg-gradient-to-br from-primary-600 to-accent-600 p-12 flex-col justify-center items-center text-white">
+            <div className="relative order-1 lg:order-2 hidden lg:flex bg-ink p-12 pt-28 flex-col justify-center items-center text-cream overflow-hidden">
+              <Mosaic seed="smk-login" cols={8} rows={1} className="absolute inset-x-0 top-0" />
               <div className="max-w-md text-center">
                 <div className="mb-8">
-                  <div className="inline-flex items-center justify-center w-24 h-24 bg-white/20 backdrop-blur-sm rounded-full mb-6">
-                    <Shield size={48} />
-                  </div>
+                  <QuillMark className="mx-auto h-24 w-[4.5rem]" />
                 </div>
-                <h3 className="text-3xl font-bold mb-4">{t('auth.sideTitle')}</h3>
-                <p className="text-white/90 mb-12 text-lg">{t('auth.sideSubtitle')}</p>
+                <h3 className="font-display text-3xl font-bold mb-4">{t('auth.sideTitle')}</h3>
+                <p className="text-cream/85 mb-12 text-lg">{t('auth.sideSubtitle')}</p>
 
                 {/* Öne çıkan özellikler */}
                 <div className="space-y-6 text-start">
@@ -220,11 +223,11 @@ function LoginPage({ initialMode = 'login' }) {
                     [CheckCircle, 'secure'],
                     [Shield, 'auth'],
                   ].map(([Icon, key]) => (
-                    <div key={key} className="flex items-start gap-4 bg-white/10 backdrop-blur-sm rounded-xl p-4">
-                      <Icon size={28} className="flex-shrink-0 mt-1" />
+                    <div key={key} className="flex items-start gap-4 border-s-[3px] border-peach bg-white/5 p-4">
+                      <Icon size={26} className="flex-shrink-0 mt-1 text-peach" />
                       <div>
                         <h6 className="font-bold text-xl mb-2">{t(`auth.benefits.${key}.title`)}</h6>
-                        <p className="text-white/80">{t(`auth.benefits.${key}.text`)}</p>
+                        <p className="text-cream/75">{t(`auth.benefits.${key}.text`)}</p>
                       </div>
                     </div>
                   ))}
@@ -235,7 +238,7 @@ function LoginPage({ initialMode = 'login' }) {
         </div>
 
         <div className="text-center mt-8">
-          <p className="text-white/90 text-sm">{t('auth.terms')}</p>
+          <p className="text-ink/80 text-sm">{t('auth.terms')}</p>
         </div>
       </div>
     </div>
