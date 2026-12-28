@@ -43,7 +43,7 @@ export default function BookPage() {
           )}
           <h1 dir="auto" className="font-display text-4xl font-bold leading-tight text-ink md:text-5xl">{book.title}</h1>
           {book.subtitle && <p dir="auto" className="font-serif text-2xl text-gray-600">{book.subtitle}</p>}
-          <Link to={`/author/${book.author.id}`} className="inline-block font-semibold text-rust hover:underline">
+          <Link to={`/author/${book.author.id}`} className="inline-block font-semibold text-pine hover:underline">
             {book.author.displayName}
           </Link>
           {book.description && <p dir="auto" className="max-w-2xl font-serif text-xl leading-relaxed text-gray-700">{book.description}</p>}
@@ -79,8 +79,8 @@ export default function BookPage() {
               <li key={c.id}>
                 <Link to={`/books/${book.id}/chapters/${c.id}`} className="group flex items-center justify-between gap-4 py-4">
                   <span className="flex items-center gap-3">
-                    <span className="w-8 font-serif text-3xl font-semibold leading-none text-peach">{c.order}</span>
-                    <span dir="auto" className="font-serif text-xl font-semibold group-hover:text-rust">{c.title}</span>
+                    <span className="w-8 font-serif text-3xl font-semibold leading-none text-pine/60">{c.order}</span>
+                    <span dir="auto" className="font-serif text-xl font-semibold group-hover:text-pine">{c.title}</span>
                   </span>
                   <span className="shrink-0 text-xs text-gray-400">{t('books.words', { n: c.wordCount.toLocaleString() })}</span>
                 </Link>

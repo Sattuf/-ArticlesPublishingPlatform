@@ -1,5 +1,5 @@
-// Kitap kapağı: yüklenmiş görsel varsa o, yoksa başlıktan üretilen mozaik kapak.
-import { Mosaic } from '../../components/Brand/Mosaic'
+// Kitap kapağı: yüklenmiş görsel varsa o, yoksa başlıktan üretilen sade manzara.
+import { CoverScene } from '../../components/Brand/Hills'
 
 export default function BookCover({
   title,
@@ -17,12 +17,12 @@ export default function BookCover({
   }
   return (
     <div className={`flex h-full w-full flex-col bg-ink [container-type:inline-size] ${className}`}>
-      <Mosaic seed={title} cols={3} rows={2} />
+      <CoverScene seed={title} className="aspect-[3/2] shrink-0" />
       <div className="flex flex-1 flex-col justify-between gap-2 p-[8%] text-start">
         <span dir="auto" className="line-clamp-4 font-display text-[clamp(0.5rem,9cqw,1.4rem)] font-semibold leading-snug text-cream">
           {title}
         </span>
-        {author && <span className="truncate text-[clamp(0.4rem,5cqw,0.72rem)] font-medium uppercase tracking-[0.14em] text-peach">{author}</span>}
+        {author && <span className="truncate text-[clamp(0.4rem,5cqw,0.72rem)] font-medium uppercase tracking-[0.14em] text-sage">{author}</span>}
       </div>
     </div>
   )

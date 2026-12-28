@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Loader2, Search } from 'lucide-react'
-import { Mosaic } from '../../components/Brand/Mosaic'
+import { Hills } from '../../components/Brand/Hills'
 import { localeOf } from '../../i18n'
 import bookService from '../../services/bookService'
 import type { BookListItem, Paged } from '../../types/models'
@@ -40,12 +40,12 @@ export default function BooksPage() {
 
   return (
     <div>
-      {/* Mozaik başlık: kütüphanenin "Fesifisa" kimliği */}
-      <section className="bg-ink text-cream">
-        <Mosaic seed="smk-library" cols={12} rows={1} />
-        <div className="mx-auto grid max-w-[90rem] gap-8 px-5 py-14 md:grid-cols-[1fr_minmax(0,28rem)] md:items-end md:px-10 md:py-20">
+      {/* Kütüphane başlığı */}
+      <section className="relative overflow-hidden bg-ink text-cream">
+        <Hills tone="onInk" className="absolute inset-x-0 bottom-0 h-2/3" />
+        <div className="relative mx-auto grid max-w-[90rem] gap-8 px-5 py-14 md:grid-cols-[1fr_minmax(0,28rem)] md:items-end md:px-10 md:py-20">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-peach">{t('nav.books')}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sage">{t('nav.books')}</p>
             <h1 className="mt-3 font-display text-4xl font-bold md:text-6xl">{t('books.libraryTitle')}</h1>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-cream/80">{t('books.libraryIntro')}</p>
           </div>
@@ -58,7 +58,7 @@ export default function BooksPage() {
               aria-label={t('books.searchPlaceholder')}
               className="h-14 min-w-0 flex-1 bg-transparent px-5 placeholder:text-ink/60 focus:outline-none"
             />
-            <button type="submit" className="bg-peach px-5 hover:bg-sand" aria-label={t('books.search')}>
+            <button type="submit" className="bg-sage px-5 hover:bg-mist" aria-label={t('books.search')}>
               <Search className="h-5 w-5" />
             </button>
           </form>
@@ -68,10 +68,10 @@ export default function BooksPage() {
       <div className="mx-auto max-w-[90rem] space-y-10 px-5 py-12 md:px-10">
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-rust" />
+            <Loader2 className="h-8 w-8 animate-spin text-pine" />
           </div>
         ) : error ? (
-          <p className="border-s-4 border-rust bg-cream p-4 text-ember">{error}</p>
+          <p className="border-s-4 border-pine bg-cream p-4 text-moss">{error}</p>
         ) : data && data.items.length === 0 ? (
           <p className="border border-ink/10 bg-white p-10 text-center text-gray-600">{search ? t('books.noBooksSearch') : t('books.noBooks')}</p>
         ) : (
@@ -82,7 +82,7 @@ export default function BooksPage() {
                   <div className="aspect-[2/3] overflow-hidden shadow-medium transition-transform duration-300 group-hover:-translate-y-1">
                     <BookCover title={book.title} author={book.author.displayName} url={book.coverImageUrl} />
                   </div>
-                  <h2 dir="auto" className="mt-4 line-clamp-2 font-semibold leading-snug text-ink group-hover:text-rust">{book.title}</h2>
+                  <h2 dir="auto" className="mt-4 line-clamp-2 font-semibold leading-snug text-ink group-hover:text-pine">{book.title}</h2>
                   {book.subtitle && <p dir="auto" className="mt-1 line-clamp-1 text-sm text-gray-600">{book.subtitle}</p>}
                   <p className="mt-1 text-sm text-gray-600">{book.author.displayName}</p>
                   <p className="mt-1 text-xs text-gray-500">

@@ -26,11 +26,11 @@ export default function ChapterPage() {
     window.scrollTo(0, 0)
   }, [bookId, chapterId, t])
 
-  if (error) return <p className="mx-auto my-16 max-w-3xl border-s-4 border-rust bg-cream p-6 text-center text-ember">{error}</p>
+  if (error) return <p className="mx-auto my-16 max-w-3xl border-s-4 border-pine bg-cream p-6 text-center text-moss">{error}</p>
   if (!chapter)
     return (
       <div className="flex justify-center py-32">
-        <Loader2 className="h-8 w-8 animate-spin text-rust" />
+        <Loader2 className="h-8 w-8 animate-spin text-pine" />
       </div>
     )
 

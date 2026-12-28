@@ -62,12 +62,12 @@ export default function AcademicAssistant({
     <section className="overflow-hidden border border-ink/10 bg-white text-ink shadow-medium">
       <header className="relative flex flex-wrap items-center gap-3 overflow-hidden bg-ink px-5 py-4 text-cream">
         <QuillMark className="pointer-events-none absolute -bottom-6 end-3 h-24 w-20 opacity-20" />
-        <span className="flex h-9 w-9 items-center justify-center bg-peach text-ink">
+        <span className="flex h-9 w-9 items-center justify-center bg-sage text-ink">
           <Sparkles className="h-5 w-5" />
         </span>
         <div className="flex-1">
           <h3 className="font-semibold text-cream">{title ?? t('academic.assistantTitle')}</h3>
-          <p className="text-xs text-sand">{t('academic.poweredBy')}</p>
+          <p className="text-xs text-mist">{t('academic.poweredBy')}</p>
         </div>
         {user && showLanguagePicker && (
           <label className="relative flex items-center gap-1.5 text-xs text-cream/85">
@@ -90,7 +90,7 @@ export default function AcademicAssistant({
 
       {!user ? (
         <div className="p-5 text-sm text-gray-700">
-          <Link to="/login" className="font-semibold text-rust hover:underline">
+          <Link to="/login" className="font-semibold text-pine hover:underline">
             {t('academic.loginLink')}
           </Link>{' '}
           {t('academic.loginToUse')}
@@ -104,7 +104,7 @@ export default function AcademicAssistant({
                 type="button"
                 onClick={() => setActive(key)}
                 className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-semibold transition ${
-                  active === key ? 'border-rust text-ink' : 'border-transparent text-gray-600 hover:text-ink'
+                  active === key ? 'border-pine text-ink' : 'border-transparent text-gray-600 hover:text-ink'
                 }`}
               >
                 <Icon className="h-4 w-4" />

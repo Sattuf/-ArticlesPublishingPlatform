@@ -43,6 +43,19 @@ else
   echo "Google ile giriş: kapalı (google.env dosyasına GOOGLE_CLIENT_ID yazarak açabilirsiniz)"
 fi
 
+# İsteğe bağlı: local.env içindeki ADMIN_EMAIL ve SMTP_* değerleri (yönetici hesabı ve şifre sıfırlama e-postaları).
+if [ -f "$root/local.env" ]; then
+  while IFS='=' read -r name value; do
+    value="${value%$'\r'}"; value="${value#\"}"; value="${value%\"}"
+    if [[ "$name" =~ ^[A-Z_]+$ && -n "$value" ]]; then export "$name=$value"; fi
+  done < "$root/local.env"
+fi
+if [ -n "$SMTP_HOST" ] && [ -n "$SMTP_PASSWORD" ]; then
+  echo "Şifre sıfırlama e-postaları: açık"
+else
+  echo "Şifre sıfırlama e-postaları: kapalı (local.env dosyasına SMTP_* değerlerini yazın)"
+fi
+
 [ -d "$root/frontend/node_modules" ] || npm --prefix "$root/frontend" ci
 
 (cd "$root/backend/ArticlesApp.API" && dotnet run --launch-profile http) &

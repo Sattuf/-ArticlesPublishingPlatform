@@ -1,16 +1,17 @@
 // Giriş ve kayıt sayfası: e-posta/şifre ile giriş, yeni hesap oluşturma,
-// (yapılandırılmışsa) Google ile giriş ve geliştirme ortamında deneme girişi.
+// şifremi unuttum bağlantısı ve (yapılandırılmışsa) Google ile giriş.
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { QuillMark, Wordmark } from '../../components/Brand/Quill'
-import { Mosaic } from '../../components/Brand/Mosaic'
-import { Shield, CheckCircle, Star, Lock, Mail, KeyRound, User, Loader } from 'lucide-react'
+import { Hills } from '../../components/Brand/Hills'
+import { Shield, CheckCircle, Star, Mail, User, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import GoogleLoginButton from '../../components/GoogleLoginButton'
-import DevLoginPanel from '../../components/Auth/DevLoginPanel'
+import ConfirmEmailCard from '../../components/Auth/ConfirmEmailCard'
+import PasswordField from '../../components/Auth/PasswordField'
 import LanguageSwitcher from '../../components/Common/LanguageSwitcher'
 import { emailLogin, register } from '../../store/slices/authSlice'
 import { isGoogleConfigured } from '../../config/google'
@@ -27,6 +28,8 @@ function LoginPage({ initialMode = 'login' }) {
   const { user, loading } = useSelector((state) => state.auth)
   const [mode, setMode] = useState(initialMode)
   const [form, setForm] = useState({ displayName: '', email: '', password: '', confirmPassword: '' })
+
+  const [awaitingCode, setAwaitingCode] = useState(false)
 
   const isRegister = mode === 'register'
   const setField = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
@@ -51,7 +54,9 @@ function LoginPage({ initialMode = 'login' }) {
       : emailLogin({ email: form.email.trim(), password: form.password })
 
     const result = await dispatch(action)
-    if (result.meta.requestStatus === 'fulfilled') {
+    if (result.payload?.requiresConfirmation) {
+      setAwaitingCode(true)
+    } else if (result.meta.requestStatus === 'fulfilled') {
       toast.success(isRegister ? t('auth.registered') : t('auth.loggedIn'))
       // Okuyucunun kontrol paneline erişimi yoktur
       navigate(result.payload.role === 'Reader' ? '/' : '/dashboard')
@@ -67,8 +72,12 @@ function LoginPage({ initialMode = 'login' }) {
     }
   }, [user, navigate])
 
+  if (awaitingCode) {
+    return <ConfirmEmailCard email={form.email.trim()} password={form.password} onBack={() => setAwaitingCode(false)} />
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-peach px-4 py-10">
+    <div className="min-h-screen flex items-center justify-center bg-sage px-4 py-10">
       <div className="w-full max-w-6xl">
         <div className="flex items-center justify-between mb-6">
           <Link to="/" aria-label={t('nav.home')}>
@@ -84,7 +93,7 @@ function LoginPage({ initialMode = 'login' }) {
             <div className="order-2 lg:order-1">
               <div className="p-8 lg:p-12 flex flex-col justify-center min-h-[500px]">
                 <div className="text-center mb-8">
-                  <QuillMark className="mx-auto mb-6 h-16 w-12" color="#A4532F" />
+                  <QuillMark className="mx-auto mb-6 h-16 w-12" color="#3F6B5E" />
                   <h2 className="font-display text-4xl font-bold text-ink mb-3">
                     {isRegister ? t('auth.registerTitle') : t('auth.welcome')}
                   </h2>
@@ -138,31 +147,29 @@ function LoginPage({ initialMode = 'login' }) {
                       className={inputClass}
                     />
                   </div>
-                  <div className="relative">
-                    <KeyRound size={20} className={iconClass} />
-                    <input
-                      type="password"
-                      required
-                      minLength={isRegister ? 8 : undefined}
-                      autoComplete={isRegister ? 'new-password' : 'current-password'}
-                      value={form.password}
-                      onChange={setField('password')}
-                      placeholder={isRegister ? t('auth.passwordNew') : t('auth.password')}
-                      className={inputClass}
+                  <PasswordField
+                    minLength={isRegister ? 8 : undefined}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    value={form.password}
+                    onChange={setField('password')}
+                    placeholder={isRegister ? t('auth.passwordNew') : t('auth.password')}
+                  />
+                  {isRegister ? (
+                    <PasswordField
+                      autoComplete="new-password"
+                      value={form.confirmPassword}
+                      onChange={setField('confirmPassword')}
+                      placeholder={t('auth.confirmPassword')}
                     />
-                  </div>
-                  {isRegister && (
-                    <div className="relative">
-                      <KeyRound size={20} className={iconClass} />
-                      <input
-                        type="password"
-                        required
-                        autoComplete="new-password"
-                        value={form.confirmPassword}
-                        onChange={setField('confirmPassword')}
-                        placeholder={t('auth.confirmPassword')}
-                        className={inputClass}
-                      />
+                  ) : (
+                    <div className="text-end">
+                      <Link
+                        to="/forgot-password"
+                        state={{ email: form.email }}
+                        className="text-sm font-semibold text-primary-700 hover:underline"
+                      >
+                        {t('auth.forgotLink')}
+                      </Link>
                     </div>
                   )}
                   <button
@@ -194,22 +201,13 @@ function LoginPage({ initialMode = 'login' }) {
                   <p className="mb-6 text-center text-xs text-gray-500">{t('auth.googleNotConfigured')}</p>
                 )}
 
-                {import.meta.env.DEV && <DevLoginPanel />}
-
-                {/* Bilgi kutusu */}
-                <div className="bg-primary-50 border border-primary-200 rounded-xl p-4">
-                  <div className="flex items-start gap-3">
-                    <Lock size={20} className="text-primary-600 flex-shrink-0 mt-1" />
-                    <p className="text-primary-800 text-sm leading-relaxed">{t('auth.securityNote')}</p>
-                  </div>
-                </div>
               </div>
             </div>
 
             {/* Tanıtım tarafı */}
-            <div className="relative order-1 lg:order-2 hidden lg:flex bg-ink p-12 pt-28 flex-col justify-center items-center text-cream overflow-hidden">
-              <Mosaic seed="smk-login" cols={8} rows={1} className="absolute inset-x-0 top-0" />
-              <div className="max-w-md text-center">
+            <div className="relative order-1 lg:order-2 hidden lg:flex bg-ink p-12 flex-col justify-center items-center text-cream overflow-hidden">
+              <Hills tone="onInk" className="absolute inset-x-0 bottom-0 h-1/3" />
+              <div className="relative max-w-md text-center">
                 <div className="mb-8">
                   <QuillMark className="mx-auto h-24 w-[4.5rem]" />
                 </div>
@@ -223,8 +221,8 @@ function LoginPage({ initialMode = 'login' }) {
                     [CheckCircle, 'secure'],
                     [Shield, 'auth'],
                   ].map(([Icon, key]) => (
-                    <div key={key} className="flex items-start gap-4 border-s-[3px] border-peach bg-white/5 p-4">
-                      <Icon size={26} className="flex-shrink-0 mt-1 text-peach" />
+                    <div key={key} className="flex items-start gap-4 border-s-[3px] border-sage bg-white/5 p-4">
+                      <Icon size={26} className="flex-shrink-0 mt-1 text-sage" />
                       <div>
                         <h6 className="font-bold text-xl mb-2">{t(`auth.benefits.${key}.title`)}</h6>
                         <p className="text-cream/75">{t(`auth.benefits.${key}.text`)}</p>

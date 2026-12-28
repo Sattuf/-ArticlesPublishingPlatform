@@ -20,7 +20,7 @@ function StudioSidebar() {
       <div className="sticky top-24 space-y-7">
         {groups.map((g) => (
           <div key={g.titleKey}>
-            <p className="mb-2 px-3 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-rust">{t(g.titleKey)}</p>
+            <p className="mb-2 px-3 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-pine">{t(g.titleKey)}</p>
             <ul className="space-y-0.5">
               {g.links.map((l) => (
                 <li key={l.to}>
@@ -29,7 +29,7 @@ function StudioSidebar() {
                     end={l.end}
                     className={({ isActive }) =>
                       `block rounded-md border-s-[3px] px-3 py-2 text-sm transition-colors ${
-                        isActive ? 'border-peach bg-ink text-cream' : 'border-transparent text-ink/80 hover:bg-cream/70 hover:text-ink'
+                        isActive ? 'border-sage bg-ink text-cream' : 'border-transparent text-ink/80 hover:bg-cream/70 hover:text-ink'
                       }`
                     }
                   >
@@ -52,7 +52,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper">
-      <Navbar tone={pathname === '/' ? 'peach' : 'paper'} />
+      <Navbar tone={pathname === '/' ? 'sage' : 'paper'} />
       <main id="main" className="flex-1">
         {full ? (
           <Outlet />

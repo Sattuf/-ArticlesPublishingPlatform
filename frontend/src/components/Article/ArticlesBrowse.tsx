@@ -61,14 +61,14 @@ export default function ArticlesBrowse() {
   return (
     <div className="space-y-14">
       <header className="border-b border-ink/15 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">{t('nav.articles')}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pine">{t('nav.articles')}</p>
         <h1 className="mt-2 font-display text-4xl font-bold md:text-5xl">{t('search.browseTitle')}</h1>
         <p className="mt-3 max-w-2xl text-lg text-gray-600">{t('search.browseIntro')}</p>
       </header>
 
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-8 w-8 animate-spin text-rust" />
+          <Loader2 className="h-8 w-8 animate-spin text-pine" />
         </div>
       ) : items.length === 0 ? (
         <p className="border border-ink/10 bg-white p-10 text-center text-gray-600">{t('search.browseEmpty')}</p>
@@ -78,9 +78,9 @@ export default function ArticlesBrowse() {
             <li key={a.id} className="border-b border-ink/10">
               <Link to={`/article/${a.slug}`} className="group block py-7">
                 {(a.category?.name || a.tags?.[0]) && (
-                  <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-rust">{a.category?.name || a.tags[0]}</span>
+                  <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-pine">{a.category?.name || a.tags[0]}</span>
                 )}
-                <span dir="auto" className="block font-serif text-[1.65rem] font-semibold leading-tight text-ink group-hover:text-rust">
+                <span dir="auto" className="block font-serif text-[1.65rem] font-semibold leading-tight text-ink group-hover:text-pine">
                   {a.title}
                 </span>
                 {a.excerpt && <span dir="auto" className="mt-2 line-clamp-2 block leading-relaxed text-gray-600">{a.excerpt}</span>}
@@ -122,8 +122,8 @@ export default function ArticlesBrowse() {
                   <ol className="mt-4 space-y-2">
                     {parts.map((p, i) => (
                       <li key={p.articleId}>
-                        <Link to={`/article/${p.slug}`} className="flex gap-3 text-sm hover:text-rust">
-                          <span className="w-5 shrink-0 font-serif text-lg font-semibold leading-none text-peach">{num(i + 1)}</span>
+                        <Link to={`/article/${p.slug}`} className="flex gap-3 text-sm hover:text-pine">
+                          <span className="w-5 shrink-0 font-serif text-lg font-semibold leading-none text-pine/60">{num(i + 1)}</span>
                           <span dir="auto">{p.title}</span>
                         </Link>
                       </li>

@@ -1,4 +1,4 @@
-// Ana sayfa ("Tüy" yönü): her tüy yayımlanmış bir eserdir, uzunluğu okuma süresini gösterir.
+// Ana sayfa: kuşun kanadındaki her tüy yayımlanmış bir eserdir, uzunluğu okuma süresini gösterir.
 // Tüye dokunmak, kaydırıcı ya da önceki/sonraki düğmeleri öne çıkan eseri değiştirir.
 // Altında son makaleler, kütüphaneden kitaplar, platform rakamları ve yazarlık daveti yer alır.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Search } from 'lucide
 import api from '../services/api'
 import bookService from '../services/bookService'
 import BookCover from './Books/BookCover'
+import WorksBird, { type WorkKind } from '../components/Brand/WorksBird'
 import { localeOf } from '../i18n'
 import { useCurrentUser } from '../store/hooks'
 import type { AuthorInfo, BookListItem } from '../types/models'
@@ -34,7 +35,7 @@ interface SeriesItem {
   items: { articleId: number; title: string; slug: string; order: number; status: number }[]
 }
 
-type Kind = 'article' | 'book' | 'series'
+type Kind = WorkKind
 type Tab = 'all' | Kind
 
 interface Work {
@@ -52,79 +53,6 @@ interface Work {
 
 const PUBLISHED = 2
 const MAX_BARBS = 24
-const KIND_COLOR: Record<Kind, string> = { article: '#14213C', book: '#7A3420', series: '#35507F' }
-
-// --------------------------------------------------------------------------- tüy çizimi
-
-/** Gövde çizgisi boyunca t (0..1) noktasındaki bir tüyün yolu; uzunluk 0..1 arası. */
-function barbPath(t: number, length: number, weight: number) {
-  const x0 = 641 + 77 * t
-  const y0 = 176 + 308 * t
-  const L = 150 + 400 * length
-  const tx = x0 - L
-  const ty = y0 + (-70 + 290 * t) * (L / 520)
-  const mx = (x0 + tx) / 2
-  const my = (y0 + ty) / 2
-  const w = 0.11 + 0.05 * length
-  // Az eser varken tüyler kalınlaşır; böylece tüy seyrek görünmez
-  const x1 = x0 + 2.6 * weight
-  const y1 = y0 + (9.5 + 3 * length) * weight
-  return `M${x0.toFixed(1)} ${y0.toFixed(1)}Q${mx.toFixed(1)} ${(my + w * L).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}Q${(mx + 2).toFixed(1)} ${(my + (w + 0.035 * weight) * L).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}Z`
-}
-
-function Feather({
-  works,
-  selected,
-  dimmed,
-  onSelect,
-  mirrored,
-  label,
-}: {
-  works: Work[]
-  selected: number
-  dimmed: (w: Work) => boolean
-  onSelect: (i: number) => void
-  mirrored: boolean
-  label: string
-}) {
-  const maxMin = Math.max(1, ...works.map((w) => w.minutes))
-  const n = works.length
-  const weight = Math.min(2.4, Math.max(1, 20 / Math.max(n, 1)))
-  return (
-    <svg
-      viewBox="0 60 900 820"
-      className="h-full w-full overflow-visible"
-      role="img"
-      aria-label={label}
-      style={mirrored ? { transform: 'scaleX(-1)' } : undefined}
-    >
-      {works.map((w, i) => {
-        const t = n === 1 ? 0.45 : i / (n - 1)
-        const len = Math.sqrt(w.minutes / maxMin)
-        const isSel = i === selected
-        return (
-          <path
-            key={w.key}
-            d={barbPath(t, len, weight)}
-            fill={isSel ? '#FFFFFF' : KIND_COLOR[w.kind]}
-            opacity={dimmed(w) && !isSel ? 0.18 : 1}
-            onClick={() => onSelect(i)}
-            className="cursor-pointer transition-[fill,opacity] duration-300 hover:opacity-80"
-          >
-            <title>{w.title}</title>
-          </path>
-        )
-      })}
-      <path
-        d="M786.6 138.9A75 75 0 1 0 640 170L720 490A290 290 0 0 1 373.5 842.8"
-        fill="none"
-        stroke="#14213C"
-        strokeWidth="27"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
 
 // --------------------------------------------------------------------------- sayfa
 
@@ -262,7 +190,7 @@ export default function HomePage() {
   return (
     <div>
       {/* ------------------------------------------------------------ Tüy */}
-      <section className="relative overflow-hidden bg-peach text-ink">
+      <section className="relative overflow-hidden bg-sage text-ink">
         <div className="mx-auto grid max-w-[90rem] gap-6 px-5 pb-12 pt-6 md:px-10 lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-[minmax(0,34rem)_1fr] lg:gap-10 lg:pb-16">
           <div className="relative z-10 flex flex-col">
             <p className="font-serif text-xl font-semibold leading-snug md:text-2xl">{t('home.tagline')}</p>
@@ -349,7 +277,7 @@ export default function HomePage() {
                 aria-label={t('home.searchPlaceholder')}
                 className="h-14 min-w-0 flex-1 bg-transparent px-5 text-ink placeholder:text-ink/60 focus:outline-none"
               />
-              <button type="submit" aria-label={t('home.searchSubmit')} className="px-5 text-ink hover:text-rust">
+              <button type="submit" aria-label={t('home.searchSubmit')} className="px-5 text-ink hover:text-pine">
                 <Search className="h-5 w-5" />
               </button>
             </form>
@@ -360,14 +288,14 @@ export default function HomePage() {
             )}
           </div>
 
-          {/* Tüy: geniş ekranda yanda, dar ekranda metnin altında */}
+          {/* Kuş: geniş ekranda yanda, dar ekranda metnin altında */}
           <div className="relative -mx-5 h-[92vw] max-h-[34rem] md:-mx-10 lg:mx-0 lg:h-auto lg:max-h-none">
             {visible.length > 0 && (
               <div className="absolute inset-0 lg:-inset-y-4">
-                <Feather
+                <WorksBird
                   works={visible}
                   selected={Math.min(selected, visible.length - 1)}
-                  dimmed={(w) => !matchesQuery(w)}
+                  dimmed={(i) => !matchesQuery(visible[i])}
                   onSelect={setSelected}
                   mirrored={!rtl}
                   label={t('home.featherLabel')}
@@ -383,10 +311,10 @@ export default function HomePage() {
         <section className="mx-auto max-w-[90rem] px-5 py-16 md:px-10 md:py-20">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/15 pb-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">{t('home.listEyebrow')}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pine">{t('home.listEyebrow')}</p>
               <h2 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{t('home.listTitle')}</h2>
             </div>
-            <Link to="/search" className="inline-flex items-center gap-2 font-medium text-ink hover:text-rust">
+            <Link to="/search" className="inline-flex items-center gap-2 font-medium text-ink hover:text-pine">
               {t('home.allArticles')} <Forward className="h-4 w-4" />
             </Link>
           </div>
@@ -394,12 +322,12 @@ export default function HomePage() {
             {latest.map((a, i) => (
               <li key={a.id} className="border-b border-ink/10">
                 <Link to={`/article/${a.slug}`} className="group flex gap-5 py-7">
-                  <span className="w-10 shrink-0 font-serif text-4xl font-semibold leading-none text-peach">{num(i + 1)}</span>
+                  <span className="w-10 shrink-0 font-serif text-4xl font-semibold leading-none text-pine/60">{num(i + 1)}</span>
                   <span className="min-w-0 flex-1">
                     {(a.category?.name || a.tags?.[0]) && (
-                      <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-rust">{a.category?.name || a.tags[0]}</span>
+                      <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-pine">{a.category?.name || a.tags[0]}</span>
                     )}
-                    <span dir="auto" className="block font-serif text-[1.65rem] font-semibold leading-tight text-ink group-hover:text-rust">
+                    <span dir="auto" className="block font-serif text-[1.65rem] font-semibold leading-tight text-ink group-hover:text-pine">
                       {a.title}
                     </span>
                     {a.excerpt && <span dir="auto" className="mt-2 line-clamp-2 block leading-relaxed text-gray-600">{a.excerpt}</span>}
@@ -420,10 +348,10 @@ export default function HomePage() {
           <div className="mx-auto max-w-[90rem] px-5 py-16 md:px-10 md:py-20">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">{t('home.libraryEyebrow')}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pine">{t('home.libraryEyebrow')}</p>
                 <h2 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{t('home.libraryTitle')}</h2>
               </div>
-              <Link to="/books" className="inline-flex items-center gap-2 font-medium text-ink hover:text-rust">
+              <Link to="/books" className="inline-flex items-center gap-2 font-medium text-ink hover:text-pine">
                 {t('home.allBooks')} <Forward className="h-4 w-4" />
               </Link>
             </div>
@@ -434,7 +362,7 @@ export default function HomePage() {
                     <div className="aspect-[2/3] overflow-hidden shadow-medium transition-transform duration-300 group-hover:-translate-y-1">
                       <BookCover title={b.title} author={b.author?.displayName} url={b.coverImageUrl} />
                     </div>
-                    <p dir="auto" className="mt-3 line-clamp-2 font-medium leading-snug text-ink group-hover:text-rust">{b.title}</p>
+                    <p dir="auto" className="mt-3 line-clamp-2 font-medium leading-snug text-ink group-hover:text-pine">{b.title}</p>
                     <p className="mt-1 text-sm text-gray-600">{t('home.chapters', { count: b.chapterCount })}</p>
                   </Link>
                 </li>
@@ -454,7 +382,7 @@ export default function HomePage() {
             [stats.totalComments, t('home.statComments')],
           ].map(([value, label]) => (
             <div key={label as string} className="border-s border-white/15 ps-5">
-              <dd className="font-serif text-5xl font-semibold leading-none text-peach md:text-6xl">{num(value as number)}</dd>
+              <dd className="font-serif text-5xl font-semibold leading-none text-sage md:text-6xl">{num(value as number)}</dd>
               <dt className="mt-2 text-sm text-cream/75">{label}</dt>
             </div>
           ))}
@@ -473,12 +401,12 @@ export default function HomePage() {
             {user ? (
               <a
                 href={`mailto:sattufmuhammedhayr@gmail.com?subject=${encodeURIComponent(t('home.upgradeSubject'))}&body=${encodeURIComponent(t('home.upgradeBody'))}`}
-                className="inline-flex h-14 items-center justify-center bg-rust px-8 font-semibold text-cream transition-colors hover:bg-ember"
+                className="inline-flex h-14 items-center justify-center bg-pine px-8 font-semibold text-cream transition-colors hover:bg-moss"
               >
                 {t('home.ctaRequest')}
               </a>
             ) : (
-              <Link to="/register" className="inline-flex h-14 items-center justify-center bg-rust px-8 font-semibold text-cream transition-colors hover:bg-ember">
+              <Link to="/register" className="inline-flex h-14 items-center justify-center bg-pine px-8 font-semibold text-cream transition-colors hover:bg-moss">
                 {t('home.ctaStart')}
               </Link>
             )}

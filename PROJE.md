@@ -130,7 +130,7 @@ npm ci
 npm run dev
 ```
 
-http://localhost:5173/login adresinden deneme hesabıyla (Yönetici / Yazar / Okuyucu) giriş yapılır. Örnek kitap "Yapay Zekâya Giriş" üç bölümüyle hazır gelir. Windows'ta `.\run-local.ps1` de kullanılabilir.
+http://localhost:5173/login adresinden kayıt olunur veya Google ile giriş yapılır. Örnek kitap "Yapay Zekâya Giriş" üç bölümüyle hazır gelir. Windows'ta `.\run-local.ps1` de kullanılabilir.
 
 ### Docker ile
 `.env.example` dosyasını `.env` olarak kopyalayıp doldurun, ardından `docker compose up -d --build`.

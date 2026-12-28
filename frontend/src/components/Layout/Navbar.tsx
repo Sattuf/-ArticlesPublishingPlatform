@@ -25,7 +25,7 @@ function LanguageToggle({ className = '' }: { className?: string }) {
   )
 }
 
-export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'peach' }) {
+export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'sage' }) {
   const { t } = useTranslation()
   const user = useCurrentUser()
   const dispatch = useAppDispatch()
@@ -70,7 +70,7 @@ export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'peach' })
     navigate('/')
   }
 
-  const bar = tone === 'peach' ? 'bg-peach' : 'bg-paper/90 backdrop-blur border-b border-ink/10'
+  const bar = tone === 'sage' ? 'bg-sage' : 'bg-paper/90 backdrop-blur border-b border-ink/10'
 
   return (
     <header className={`sticky top-0 z-50 ${bar}`}>
@@ -79,7 +79,7 @@ export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'peach' })
       </a>
       <nav aria-label={t('nav.mainMenu')} className="mx-auto flex h-16 max-w-[90rem] items-center gap-6 px-5 md:h-[4.5rem] md:px-10">
         <Link to="/" className="shrink-0" aria-label={t('nav.brand')}>
-          <Wordmark markColor={tone === 'peach' ? '#14213C' : undefined} />
+          <Wordmark markColor={tone === 'sage' ? '#14213C' : undefined} />
         </Link>
 
         {/* Dört ana bölüm */}
@@ -141,7 +141,7 @@ export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'peach' })
                     role="menuitem"
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-start text-sm text-rust hover:bg-cream/60"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-start text-sm text-pine hover:bg-cream/60"
                   >
                     <LogOut className="h-4 w-4" /> {t('nav.logout')}
                   </button>
@@ -185,7 +185,7 @@ export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'peach' })
               <li key={s.key}>
                 <Link
                   to={s.to}
-                  className={`block py-3 font-display text-3xl font-semibold ${s.match(pathname) ? 'text-peach' : 'text-cream'}`}
+                  className={`block py-3 font-display text-3xl font-semibold ${s.match(pathname) ? 'text-sage' : 'text-cream'}`}
                 >
                   {t(`nav.${s.key}`)}
                 </Link>
@@ -194,13 +194,13 @@ export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'peach' })
           </ul>
           {user && studioGroupsFor(user).length > 0 && (
             <div className="relative mt-6 border-t border-white/10 px-5 pt-5">
-              <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-sand">{t('nav.studio')}</p>
+              <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-mist">{t('nav.studio')}</p>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
                 {studioGroupsFor(user)
                   .flatMap((g) => g.links)
                   .map((l) => (
                     <li key={l.to}>
-                      <NavLink to={l.to} end={l.end} className={({ isActive }) => `block py-1.5 text-sm ${isActive ? 'text-peach' : 'text-cream/85'}`}>
+                      <NavLink to={l.to} end={l.end} className={({ isActive }) => `block py-1.5 text-sm ${isActive ? 'text-sage' : 'text-cream/85'}`}>
                         {t(l.labelKey)}
                       </NavLink>
                     </li>
@@ -215,12 +215,12 @@ export default function Navbar({ tone = 'paper' }: { tone?: 'paper' | 'peach' })
                 <Link to="/profile" className="rounded-md px-3 py-2 text-sm hover:bg-white/10">
                   {t('nav.profile')}
                 </Link>
-                <button type="button" onClick={handleLogout} className="rounded-md bg-peach px-4 py-2 text-sm font-semibold text-ink">
+                <button type="button" onClick={handleLogout} className="rounded-md bg-sage px-4 py-2 text-sm font-semibold text-ink">
                   {t('nav.logout')}
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="rounded-md bg-peach px-5 py-2.5 text-sm font-semibold text-ink">
+              <Link to="/login" className="rounded-md bg-sage px-5 py-2.5 text-sm font-semibold text-ink">
                 {t('nav.login')}
               </Link>
             )}

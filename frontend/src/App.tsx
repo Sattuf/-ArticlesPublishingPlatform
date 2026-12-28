@@ -9,6 +9,7 @@ import ProtectedRoute from './components/Auth/ProtectedRoute'
 // Sayfalar
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/Auth/LoginPage'
+import ForgotPasswordPage from './pages/Auth/ForgotPasswordPage'
 import ProfilePage from './pages/ProfilePage'
 import PrivacyPage from './pages/PrivacyPage'
 import ArticlePage from './pages/ArticlePage'
@@ -31,7 +32,6 @@ import MyBooksPage from './pages/Dashboard/MyBooksPage'
 import BookEditorPage from './pages/Dashboard/BookEditorPage'
 
 const AUTHORS: UserRole[] = ['Author', 'Admin']
-const EVERYONE: UserRole[] = ['Reader', 'Author', 'Admin']
 
 const guard = (roles: UserRole[], page: ReactNode) => <ProtectedRoute allowedRoles={roles}>{page}</ProtectedRoute>
 
@@ -43,6 +43,7 @@ function App() {
       {/* Giriş sayfaları - ortak düzen olmadan */}
       <Route path="login" element={user ? <Navigate to={user.role === 'Reader' ? '/' : '/dashboard'} replace /> : <LoginPage />} />
       <Route path="register" element={user ? <Navigate to={user.role === 'Reader' ? '/' : '/dashboard'} replace /> : <LoginPage initialMode="register" />} />
+      <Route path="forgot-password" element={<ForgotPasswordPage />} />
 
       {/* Ortak düzeni (üst menü) kullanan sayfalar */}
       <Route path="/" element={<Layout />}>
@@ -56,8 +57,8 @@ function App() {
         <Route path="books/:slug" element={<BookPage />} />
         <Route path="books/:bookId/chapters/:chapterId" element={<ChapterPage />} />
 
-        {/* Academic AI tools - all signed-in users */}
-        <Route path="ai-studio" element={guard(EVERYONE, <AIStudioPage />)} />
+        {/* Yapay zekâ stüdyosu - yazar/yönetici */}
+        <Route path="ai-studio" element={guard(AUTHORS, <AIStudioPage />)} />
 
         {/* Books - Author/Admin */}
         <Route path="dashboard/books" element={guard(AUTHORS, <MyBooksPage />)} />

@@ -14,12 +14,12 @@
   }
 
   ::selection {
-    background: #e8a481;
+    background: #CBDCD1;
     color: #14213c;
   }
 
   :focus-visible {
-    outline: 3px solid #e8a481;
+    outline: 3px solid #5e8c7d;
     outline-offset: 2px;
   }
 
@@ -67,8 +67,8 @@ code {
   --r-ink: #14213c;
   --r-mut: #55617d;
   --r-line: #e8e1d9;
-  --r-acc: #a4532f;
-  --r-mark: #f9e4d8;
+  --r-acc: #3F6B5E;
+  --r-mark: #EAF1EB;
   --r-panel: #14213c;
   --r-panel-ink: #f6e9e1;
   background: var(--r-bg);
@@ -81,21 +81,21 @@ code {
   --r-ink: #f3e9e3;
   --r-mut: #b4bfd6;
   --r-line: #3a496a;
-  --r-acc: #e8a481;
+  --r-acc: #CBDCD1;
   --r-mark: #33446b;
   --r-panel: #1c2c4f;
   --r-panel-ink: #f6e9e1;
 }
 
 .reading-surface[data-mode='paper'] {
-  --r-bg: #f0d9c6;
-  --r-ink: #3b2418;
-  --r-mut: #6f4e3c;
-  --r-line: #d3b39b;
-  --r-acc: #93421f;
-  --r-mark: #e8c4a8;
-  --r-panel: #3b2418;
-  --r-panel-ink: #f6e9e1;
+  --r-bg: #f3eddd;
+  --r-ink: #33302a;
+  --r-mut: #67614f;
+  --r-line: #dcd3bc;
+  --r-acc: #365f53;
+  --r-mark: #e3dcc3;
+  --r-panel: #2f4b5c;
+  --r-panel-ink: #f4f1e6;
 }
 
 /* Makale ve bölüm metni: tipografi eklentisi yerine kendi kurallarımız */
@@ -136,7 +136,7 @@ code {
 }
 
 .reading a {
-  color: var(--r-acc, #a4532f);
+  color: var(--r-acc, #3F6B5E);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -164,11 +164,11 @@ code {
 }
 
 .reading li::marker {
-  color: var(--r-acc, #a4532f);
+  color: var(--r-acc, #3F6B5E);
 }
 
 .reading blockquote {
-  border-inline-start: 3px solid var(--r-acc, #a4532f);
+  border-inline-start: 3px solid var(--r-acc, #3F6B5E);
   padding-inline-start: 1.1em;
   color: var(--r-mut, #55617d);
   font-style: italic;
@@ -202,7 +202,7 @@ code {
 
 .reading code {
   font-size: 0.85em;
-  background: var(--r-mark, #f9e4d8);
+  background: var(--r-mark, #EAF1EB);
   padding: 0.05em 0.3em;
   border-radius: 3px;
 }
@@ -243,7 +243,7 @@ code {
 }
 
 .ProseMirror:focus {
-  border-color: #e8a481;
+  border-color: #5e8c7d;
 }
 
 .ProseMirror p {
@@ -291,7 +291,7 @@ code {
 }
 
 .ProseMirror blockquote {
-  border-inline-start: 3px solid #a4532f;
+  border-inline-start: 3px solid #3F6B5E;
   padding-inline-start: 1rem;
   margin-bottom: 1rem;
   color: #6b7280;
@@ -370,7 +370,7 @@ code {
   margin-top: -7px;
   border-radius: 50%;
   background: #14213c;
-  border: 3px solid #f9e4d8;
+  border: 3px solid #EAF1EB;
 }
 
 .feather-range::-moz-range-thumb {
@@ -378,5 +378,70 @@ code {
   height: 14px;
   border-radius: 50%;
   background: #14213c;
-  border: 3px solid #f9e4d8;
+  border: 3px solid #EAF1EB;
+}
+
+/* Ana sayfadaki kuş: tüyler omuzdan uca doğru sırayla dalgalanır */
+.bird-feather,
+.bird-work {
+  transform-origin: 0 0;
+}
+
+.bird-work {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.bird-work:hover,
+.bird-work.is-selected {
+  transform: scale(1.07);
+}
+
+.bird-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bird-feather {
+    animation: bird-ruffle 4.5s ease-in-out infinite;
+  }
+
+  .bird-body {
+    animation: bird-breathe 4.5s ease-in-out infinite;
+  }
+
+  .bird-eye {
+    animation: bird-blink 6s linear infinite;
+  }
+}
+
+@keyframes bird-ruffle {
+  0%,
+  100% {
+    transform: rotate(-2.6deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+
+@keyframes bird-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes bird-blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
 }

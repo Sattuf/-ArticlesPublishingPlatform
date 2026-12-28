@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ArticlesApp.API.Data;
 
 /// <summary>
-/// Uygulamayı yerelde denemek için şifresiz hesaplar. Yalnızca Development ortamında erişilebilir.
+/// Örnek içeriğin sahipleri. Şifreleri yoktur, bu hesaplarla giriş yapılamaz.
 /// </summary>
 public static class DevAccounts
 {
@@ -15,8 +15,6 @@ public static class DevAccounts
         ["Author"] = ("dev-author@local.test", "Deneme Yazar"),
         ["Reader"] = ("dev-reader@local.test", "Deneme Okuyucu")
     };
-
-    public static bool IsKnownRole(string role) => Accounts.ContainsKey(role);
 
     public static async Task<ApplicationUser> EnsureAsync(UserManager<ApplicationUser> users, string role)
     {

@@ -165,7 +165,7 @@ function EditorPage() {
             <button
               onClick={() => handleSave(ArticleStatus.Published)}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-rust text-cream rounded-lg hover:bg-ember disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-pine text-cream rounded-lg hover:bg-moss disabled:opacity-50"
             >
               <Save className="w-5 h-5" />
               {saving ? t('editor.publishing') : t('editor.publish')}

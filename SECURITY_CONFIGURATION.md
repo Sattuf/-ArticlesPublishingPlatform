@@ -11,6 +11,8 @@ Bu belge, platformdaki güvenlik önlemlerini ve üretime geçmeden önce yapıl
 | Şifre saklama | ASP.NET Identity ile özetlenerek (hash) saklanır; şifre en az 8 karakter ve bir rakam içermelidir. |
 | Hesap kilitleme | 5 hatalı denemeden sonra hesap 15 dakika kilitlenir. |
 | Hesap sızdırmama | Yanlış şifre ve kayıtsız e-posta için aynı yanıt verilir. |
+| E-posta doğrulama | E-postayla açılan hesap, adrese gönderilen 6 haneli kod girilmeden kullanılamaz. Yalnızca `Development` ortamında SMTP ayarlı değilse atlanır. |
+| Şifre sıfırlama | 6 haneli kod birkaç dakika geçerlidir, bir kez kullanılır ve önceki oturumları kapatır. 5 hatalı koddan sonra hesap için kod girişi 15 dakika durur. SMTP için `SMTP_*` ayarlanmalıdır. |
 | JWT denetimi | Belirteç her istekte hesabın güncel durumuyla (aktif/pasif, rol) karşılaştırılır. |
 | İstek sınırlama | IP başına dakikada: genel 300, giriş 10, yerel yapay zekâ araçları 60 istek. Ücretli LLM araçları (`/api/academic-ai`) kullanıcı başına dakikada 20 istekle sınırlıdır (`AISettings:RequestsPerMinute`). |
 | XSS koruması | Makale HTML'i sunucuda temizlenir; yalnızca YouTube gömmelerine izin verilir. |
@@ -63,5 +65,5 @@ API yalnızca Caddy üzerinden erişilebilir olmalıdır (istemci IP'si `X-Forwa
 1. `Cors:AllowedOrigins` yalnızca gerçek alan adını içeriyor.
 2. Site HTTPS üzerinden sunuluyor.
 3. Tüm gizli bilgiler ortam değişkenlerinde; `.env` git'e eklenmemiş.
-4. `ASPNETCORE_ENVIRONMENT=Production` (deneme girişi ve örnek veriler bu ortamda yoktur).
+4. `ASPNETCORE_ENVIRONMENT=Production` (örnek veriler bu ortamda yoktur).
 5. `ADMIN_EMAIL` ilk yöneticinin e-postasıyla ayarlanmış.
