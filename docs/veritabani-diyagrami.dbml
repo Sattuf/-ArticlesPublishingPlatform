@@ -1,0 +1,227 @@
+// Varak — Veritabanı Diyagramı (Türkçe tablo adları)
+// dbdiagram.io'ya yapıştırın: sol paneldeki her şeyi silip bu dosyanın tamamını yapıştırın.
+// Tablo adları Türkçedir; parantez içindeki not, koddaki gerçek tablo adıdır.
+// Sütun adları koddaki adlarla aynı bırakılmıştır.
+
+Project Varak {
+  database_type: 'PostgreSQL'
+  Note: 'Makale ve kitap yayın platformu — Entity Framework Core ile oluşturulan tablolar'
+}
+
+// ───────── Kimlik (ASP.NET Core Identity) ─────────
+
+Table "Kullanıcılar" [headercolor: #3d5a80, note: 'AspNetUsers'] {
+  Id varchar [pk]
+  UserName varchar
+  Email varchar
+  PasswordHash varchar [note: 'şifrelenmiş parola']
+  EmailConfirmed bool
+  DisplayName varchar
+  ProfilePictureUrl varchar
+  Bio text
+  IsActive bool
+  IsOAuthUser bool [note: 'Google ile giriş']
+  HasPassword bool
+  CreatedAt timestamp
+  LastLoginAt timestamp
+}
+
+Table "Roller" [headercolor: #3d5a80, note: 'AspNetRoles — Reader, Author, Admin'] {
+  Id varchar [pk]
+  Name varchar [unique]
+}
+
+Table "Kullanıcı Rolleri" [headercolor: #3d5a80, note: 'AspNetUserRoles (ara tablo)'] {
+  UserId varchar [pk]
+  RoleId varchar [pk]
+}
+
+Table "Harici Girişler" [headercolor: #3d5a80, note: 'AspNetUserLogins'] {
+  LoginProvider varchar [pk, note: 'ör. Google']
+  ProviderKey varchar [pk]
+  UserId varchar
+}
+
+Table "Kullanıcı Talepleri" [headercolor: #3d5a80, note: 'AspNetUserClaims'] {
+  Id int [pk, increment]
+  UserId varchar
+  ClaimType varchar
+  ClaimValue varchar
+}
+
+Table "Rol Talepleri" [headercolor: #3d5a80, note: 'AspNetRoleClaims'] {
+  Id int [pk, increment]
+  RoleId varchar
+  ClaimType varchar
+  ClaimValue varchar
+}
+
+Table "Kullanıcı Belirteçleri" [headercolor: #3d5a80, note: 'AspNetUserTokens'] {
+  UserId varchar [pk]
+  LoginProvider varchar [pk]
+  Name varchar [pk]
+  Value varchar
+}
+
+// ───────── Makaleler ─────────
+
+Table "Makaleler" [headercolor: #b5651d, note: 'Articles'] {
+  Id int [pk, increment]
+  Title varchar
+  Slug varchar [unique]
+  Content text
+  Excerpt varchar
+  AuthorId varchar
+  CategoryId int
+  Status int [note: 'Taslak, İncelemede, Yayında']
+  Visibility int [note: 'Herkese açık / Özel']
+  IsFeatured bool
+  ViewCount int
+  VersionNumber int
+  IsDeleted bool
+  PublishedAt timestamp
+  CreatedAt timestamp
+  UpdatedAt timestamp
+}
+
+Table "Kategoriler" [headercolor: #b5651d, note: 'Categories'] {
+  Id int [pk, increment]
+  Name varchar
+  Slug varchar [unique]
+  Description varchar
+}
+
+Table "Etiketler" [headercolor: #b5651d, note: 'Tags'] {
+  Id int [pk, increment]
+  Name varchar
+  Slug varchar [unique]
+}
+
+Table "Makale Etiketleri" [headercolor: #b5651d, note: 'ArticleTags (ara tablo)'] {
+  ArticleId int [pk]
+  TagId int [pk]
+}
+
+Table "Yorumlar" [headercolor: #b5651d, note: 'Comments'] {
+  Id int [pk, increment]
+  ArticleId int
+  UserId varchar
+  ParentId int [note: 'yanıtlanan yorum']
+  Content text
+  IsHidden bool
+  CreatedAt timestamp
+}
+
+Table "Tepkiler" [headercolor: #b5651d, note: 'Reactions — beğeniler'] {
+  Id int [pk, increment]
+  ArticleId int
+  UserId varchar
+  Type int [note: 'Like']
+  CreatedAt timestamp
+
+  indexes {
+    (ArticleId, UserId) [unique]
+  }
+}
+
+Table "Makale Serileri" [headercolor: #b5651d, note: 'ArticleSeries'] {
+  Id int [pk, increment]
+  Title varchar
+  Description varchar
+  AuthorId varchar
+  CreatedAt timestamp
+}
+
+Table "Seri Öğeleri" [headercolor: #b5651d, note: 'ArticleSeriesItems (ara tablo)'] {
+  SeriesId int [pk]
+  ArticleId int [pk]
+  Order int
+
+  indexes {
+    (SeriesId, Order) [unique]
+  }
+}
+
+// ───────── Kitaplar ─────────
+
+Table "Kitaplar" [headercolor: #2a7f62, note: 'Books'] {
+  Id int [pk, increment]
+  Title varchar
+  Subtitle varchar
+  Slug varchar [unique]
+  Description text
+  CoverImageUrl varchar
+  Isbn varchar
+  Publisher varchar
+  PublicationYear int
+  Language varchar
+  AuthorId varchar
+  CategoryId int
+  Status int [note: 'Taslak, Yayında, Arşiv']
+  ViewCount int
+  IsDeleted bool
+  PublishedAt timestamp
+  CreatedAt timestamp
+  UpdatedAt timestamp
+}
+
+Table "Kitap Bölümleri" [headercolor: #2a7f62, note: 'BookChapters'] {
+  Id int [pk, increment]
+  BookId int
+  Title varchar
+  Content text
+  Order int
+  WordCount int
+  CreatedAt timestamp
+  UpdatedAt timestamp
+}
+
+// ───────── Sistem ─────────
+
+Table "Yüklemeler" [headercolor: #6c757d, note: 'Uploads'] {
+  Id int [pk, increment]
+  Url varchar
+  FileName varchar
+  ContentType varchar
+  FileSizeBytes bigint
+  UploadedBy varchar
+  CreatedAt timestamp
+}
+
+Table "Denetim Kayıtları" [headercolor: #6c757d, note: 'AuditLogs — yabancı anahtar yok, ActorId yalnızca kaydedilir'] {
+  Id int [pk, increment]
+  ActorId varchar
+  ActionType varchar
+  ResourceType varchar
+  ResourceId varchar
+  Data text
+  CreatedAt timestamp
+}
+
+// ───────── İlişkiler ─────────
+
+Ref: "Kullanıcı Rolleri".UserId > "Kullanıcılar".Id
+Ref: "Kullanıcı Rolleri".RoleId > "Roller".Id
+Ref: "Harici Girişler".UserId > "Kullanıcılar".Id
+Ref: "Kullanıcı Talepleri".UserId > "Kullanıcılar".Id
+Ref: "Rol Talepleri".RoleId > "Roller".Id
+Ref: "Kullanıcı Belirteçleri".UserId > "Kullanıcılar".Id
+
+Ref: "Makaleler".AuthorId > "Kullanıcılar".Id
+Ref: "Makaleler".CategoryId > "Kategoriler".Id
+Ref: "Makale Etiketleri".ArticleId > "Makaleler".Id
+Ref: "Makale Etiketleri".TagId > "Etiketler".Id
+Ref: "Yorumlar".ArticleId > "Makaleler".Id
+Ref: "Yorumlar".UserId > "Kullanıcılar".Id
+Ref: "Yorumlar".ParentId > "Yorumlar".Id
+Ref: "Tepkiler".ArticleId > "Makaleler".Id
+Ref: "Tepkiler".UserId > "Kullanıcılar".Id
+Ref: "Makale Serileri".AuthorId > "Kullanıcılar".Id
+Ref: "Seri Öğeleri".SeriesId > "Makale Serileri".Id
+Ref: "Seri Öğeleri".ArticleId > "Makaleler".Id
+
+Ref: "Kitaplar".AuthorId > "Kullanıcılar".Id
+Ref: "Kitaplar".CategoryId > "Kategoriler".Id
+Ref: "Kitap Bölümleri".BookId > "Kitaplar".Id
+
+Ref: "Yüklemeler".UploadedBy > "Kullanıcılar".Id
